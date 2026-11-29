@@ -1,5 +1,6 @@
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
+import type { Dimensionlike } from '../primitives/Dimensionlike.ts'
 import type { Rect } from '../primitives/Rect.ts'
 import { CardinalDirection } from './CardinalDirection.ts'
 
@@ -385,5 +386,14 @@ export class Grid<T> {
     const offset = boundary.position.add(margin)
     const stride = item_size.add(padding_size)
     return [offset, stride]
+  }
+
+  subgrid(start_cell: Index2D, dimensions: Dimensionlike): Grid<T> {
+    const result = new Grid<T>(dimensions.height, dimensions.width)
+    result.fill((index) => {
+      const { i, j } = index
+      return this.get(new Index2D(start_cell.i + i, start_cell.j + j))
+    })
+    return result
   }
 }

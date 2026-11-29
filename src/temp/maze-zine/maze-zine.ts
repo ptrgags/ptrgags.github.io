@@ -5,11 +5,18 @@ import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
 import { ATC_SCREEN, SWATCH } from '../../core/dimensions.ts'
 import { generate_maze, MazeCell } from '../../lib/maze/RandomDFSMaze.ts'
-import type { Grid } from '../../lib/data_structures/Grid.ts'
+import { Index2D, type Grid } from '../../lib/data_structures/Grid.ts'
 import { CardinalDirection } from '../../lib/data_structures/CardinalDirection.ts'
 import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 import { vec2 } from '../../lib/primitives/Vec2.ts'
 import { Style } from '../../lib/styling/Style.ts'
+import { Zine } from '../../lib/printables/Zine.ts'
+import { range } from '../../lib/math/iteration/range.ts'
+import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
+import { Oklch } from '../../lib/styling/Oklch.ts'
+import { Color } from '../../lib/styling/Color.ts'
+import type { Printable } from '../../lib/printables/Printable.ts'
+import { US_LETTER_INCHES } from '../../lib/printables/dimensions.ts'
 
 const CELL_SIZE = 25
 const GRID_DIMENSIONS = ATC_SCREEN.dimensions.scale(1 / CELL_SIZE)
@@ -61,6 +68,51 @@ function one_maze(): Drawable {
   return style(Style.DEFAULT_LINES, ...make_edges(maze))
 }
 
+function maze_zines(): Printable {
+  const { width, height } = ATC_SCREEN.dimensions
+  const cell_size = 25
+  const rows = height / cell_size
+  const page_cols = width / cell_size
+  const cols = 6 * page_cols
+  const maze = generate_maze(rows, cols)
+
+  const page_rect = style(Style.lines(Oklch.grey(0.9)), ATC_SCREEN)
+
+  const [page1, page2, page3, page4, page5, page6] = range(6).map((i) => {
+    const subgrid = maze.subgrid(new Index2D(0, i * page_cols), new Direction2P(page_cols, rows))
+    const walls = make_edges(subgrid)
+    return group(page_rect, style(Style.lines(Color.BLACK, 3), ...walls))
+  })
+
+  const zine = new Zine({
+    pages: {
+      page1,
+      page2,
+      page3,
+      page4,
+      page5,
+      page6,
+    },
+    pixels_per_inch: 200,
+  })
+
+  return {
+    filename: 'maze-zine.pdf',
+    pixels_per_inch: 200,
+    page_size_inches: US_LETTER_INCHES.transpose().dimensions,
+    pages: [
+      {
+        scene: zine,
+        dimensions: ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2)),
+      },
+    ],
+  }
+}
+
 export const SKETCHES = {
   template: make_static_sketch(ATC_SCREEN.dimensions, one_maze()),
+}
+
+export const PRINTABLES = {
+  maze_zine: maze_zines(),
 }
