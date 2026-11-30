@@ -89,15 +89,20 @@ function one_maze(): Drawable {
 
   const lines: LineSegment[] = []
 
-  const DEPTH_STEPS = 100
+  let max_depth = 0
+  solution.for_each((_, cell) => {
+    max_depth = Math.max(cell.depth, max_depth)
+  })
+
+  const depth_steps = max_depth + 1
   const DOT_RADIUS = 8
   const HUE = 180
-  const GRADIENT = Oklch.gradient(new Oklch(0.3, 0.1, HUE), new Oklch(0.9, 0.1, HUE), DEPTH_STEPS)
+  const GRADIENT = Oklch.gradient(new Oklch(0.3, 0.1, HUE), new Oklch(0.9, 0.1, HUE), depth_steps)
   const depth_dots: Drawable[] = []
 
   solution.for_each((index, cell) => {
     const center = cell_center(index, CELL_SIZE)
-    const depth_color = GRADIENT[cell.depth % DEPTH_STEPS]
+    const depth_color = GRADIENT[cell.depth % depth_steps]
     const depth_style = Style.flat(depth_color)
     const depth_dot = new Circle(center, DOT_RADIUS)
     depth_dots.push(style(depth_style, depth_dot))
