@@ -21,25 +21,22 @@ import { get_path, solve_maze } from '../../lib/maze/solve_maze.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
 import { by_pairs } from '../../lib/iteration/by_pairs.ts'
 
-const CELL_SIZE = 25
-const GRID_DIMENSIONS = ATC_SCREEN.dimensions.scale(1 / CELL_SIZE)
-
-function* make_edges(maze: Grid<MazeCell>): Generator<Drawable> {
+function* make_edges(maze: Grid<MazeCell>, cell_size: number): Generator<Drawable> {
   for (const edge of maze.iter_vertical_edges()) {
     if (edge.right) {
       const cell = maze.get(edge.right)
       if (!cell.is_connected(CardinalDirection.LEFT)) {
-        const x = edge.right.j * CELL_SIZE
-        const y1 = edge.right.i * CELL_SIZE
-        const y2 = (edge.right.i + 1) * CELL_SIZE
+        const x = edge.right.j * cell_size
+        const y1 = edge.right.i * cell_size
+        const y2 = (edge.right.i + 1) * cell_size
         yield new LineSegment(vec2(x, y1), vec2(x, y2))
       }
     } else if (edge.left) {
       const cell = maze.get(edge.left)
       if (!cell.is_connected(CardinalDirection.RIGHT)) {
-        const x = (edge.left.j + 1) * CELL_SIZE
-        const y1 = edge.left.i * CELL_SIZE
-        const y2 = (edge.left.i + 1) * CELL_SIZE
+        const x = (edge.left.j + 1) * cell_size
+        const y1 = edge.left.i * cell_size
+        const y2 = (edge.left.i + 1) * cell_size
         yield new LineSegment(vec2(x, y1), vec2(x, y2))
       }
     }
@@ -49,17 +46,17 @@ function* make_edges(maze: Grid<MazeCell>): Generator<Drawable> {
     if (edge.below) {
       const cell = maze.get(edge.below)
       if (!cell.is_connected(CardinalDirection.UP)) {
-        const x1 = edge.below.j * CELL_SIZE
-        const x2 = (edge.below.j + 1) * CELL_SIZE
-        const y = edge.below.i * CELL_SIZE
+        const x1 = edge.below.j * cell_size
+        const x2 = (edge.below.j + 1) * cell_size
+        const y = edge.below.i * cell_size
         yield new LineSegment(vec2(x1, y), vec2(x2, y))
       }
     } else if (edge.above) {
       const cell = maze.get(edge.above)
       if (!cell.is_connected(CardinalDirection.DOWN)) {
-        const x1 = edge.above.j * CELL_SIZE
-        const x2 = (edge.above.j + 1) * CELL_SIZE
-        const y = (edge.above.i + 1) * CELL_SIZE
+        const x1 = edge.above.j * cell_size
+        const x2 = (edge.above.j + 1) * cell_size
+        const y = (edge.above.i + 1) * cell_size
         yield new LineSegment(vec2(x1, y), vec2(x2, y))
       }
     }
@@ -84,6 +81,7 @@ function make_path(path: Index2D[], cell_size: number): LineSegment[] {
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
+  const GRID_DIMENSIONS = ATC_SCREEN.dimensions.scale(1 / CELL_SIZE)
   const maze = generate_maze(GRID_DIMENSIONS.height, GRID_DIMENSIONS.width)
   const solution = solve_maze(maze, new Index2D(0, 0))
 
@@ -116,7 +114,7 @@ function one_maze(): Drawable {
   const solution_path = get_path(solution, new Index2D(27, 19))
 
   return group(
-    style(Style.DEFAULT_LINES, ...make_edges(maze)),
+    style(Style.DEFAULT_LINES, ...make_edges(maze, CELL_SIZE)),
     style(Style.lines(Color.RED, 2), ...lines),
     ...depth_dots,
     style(Style.lines(Color.YELLOW, 4), ...make_path(solution_path, CELL_SIZE)),
@@ -126,9 +124,9 @@ function one_maze(): Drawable {
 function maze_zines(): Printable {
   // generate a big maze, 6 ATC pages wide
   const { width, height } = ATC_SCREEN.dimensions
-  const cell_size = 25
-  const rows = height / cell_size
-  const page_cols = width / cell_size
+  const BIG_CELL_SIZE = 25
+  const rows = height / BIG_CELL_SIZE
+  const page_cols = width / BIG_CELL_SIZE
   const cols = 6 * page_cols
   const maze = generate_maze(rows, cols)
 
@@ -147,28 +145,31 @@ function maze_zines(): Printable {
   // Slice the maze into 6 pages since some will be rotated upside-down
   const [page1, page2, page3, page4, page5, page6] = range(6).map((i) => {
     const subgrid = maze.subgrid(new Index2D(0, i * page_cols), new Direction2P(page_cols, rows))
-    const walls = make_edges(subgrid)
+    const walls = make_edges(subgrid, BIG_CELL_SIZE)
     return group(page_rect, style(STYLE_WALLS, ...walls))
   })
 
   // Draw the entrance and exit on the covers
-  const entrance_x = (page_cols - 1) * CELL_SIZE
-  const entrance_y = ENTRANCE.i * CELL_SIZE
+  const entrance_x = (page_cols - 1) * BIG_CELL_SIZE
+  const entrance_y = ENTRANCE.i * BIG_CELL_SIZE
   const entrance = style(
     STYLE_WALLS,
-    new LineSegment(vec2(entrance_x, entrance_y), vec2(entrance_x + CELL_SIZE, entrance_y)),
+    new LineSegment(vec2(entrance_x, entrance_y), vec2(entrance_x + BIG_CELL_SIZE, entrance_y)),
     new LineSegment(
-      vec2(entrance_x, entrance_y + CELL_SIZE),
-      vec2(entrance_x + CELL_SIZE, entrance_y + CELL_SIZE),
+      vec2(entrance_x, entrance_y + BIG_CELL_SIZE),
+      vec2(entrance_x + BIG_CELL_SIZE, entrance_y + BIG_CELL_SIZE),
     ),
   )
 
   const exit_x = 0
-  const exit_y = EXIT.i * CELL_SIZE
+  const exit_y = EXIT.i * BIG_CELL_SIZE
   const exit = style(
     STYLE_WALLS,
-    new LineSegment(vec2(exit_x, exit_y), vec2(exit_x + CELL_SIZE, exit_y)),
-    new LineSegment(vec2(exit_x, exit_y + CELL_SIZE), vec2(exit_x + CELL_SIZE, exit_y + CELL_SIZE)),
+    new LineSegment(vec2(exit_x, exit_y), vec2(exit_x + BIG_CELL_SIZE, exit_y)),
+    new LineSegment(
+      vec2(exit_x, exit_y + BIG_CELL_SIZE),
+      vec2(exit_x + BIG_CELL_SIZE, exit_y + BIG_CELL_SIZE),
+    ),
   )
 
   const zine = new Zine({
