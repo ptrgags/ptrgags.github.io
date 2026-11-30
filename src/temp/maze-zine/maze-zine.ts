@@ -69,6 +69,7 @@ function one_maze(): Drawable {
 }
 
 function maze_zines(): Printable {
+  // generate a big maze, 6 ATC pages wide
   const { width, height } = ATC_SCREEN.dimensions
   const cell_size = 25
   const rows = height / cell_size
@@ -76,22 +77,55 @@ function maze_zines(): Printable {
   const cols = 6 * page_cols
   const maze = generate_maze(rows, cols)
 
-  const page_rect = style(Style.lines(Oklch.grey(0.9)), ATC_SCREEN)
+  // Open up an entrance and exit
+  const ENTRANCE = new Index2D(rows - 4, 0)
+  const EXIT = new Index2D(2, cols - 1)
+  maze.get(ENTRANCE).connection_flags.set_flag(CardinalDirection.LEFT)
+  maze.get(EXIT).connection_flags.set_flag(CardinalDirection.RIGHT)
 
+  // Outline the pages in light grey so I know where to fold the pages,
+  // without being confused for maze walls
+  const page_rect = style(Style.lines(Oklch.grey(0.9), 1), ATC_SCREEN)
+
+  const STYLE_WALLS = Style.lines(Color.BLACK, 6)
+
+  // Slice the maze into 6 pages since some will be rotated upside-down
   const [page1, page2, page3, page4, page5, page6] = range(6).map((i) => {
     const subgrid = maze.subgrid(new Index2D(0, i * page_cols), new Direction2P(page_cols, rows))
     const walls = make_edges(subgrid)
-    return group(page_rect, style(Style.lines(Color.BLACK, 3), ...walls))
+    return group(page_rect, style(STYLE_WALLS, ...walls))
   })
+
+  // Draw the entrance and exit on the covers
+  const entrance_x = (page_cols - 1) * CELL_SIZE
+  const entrance_y = ENTRANCE.i * CELL_SIZE
+  const entrance = style(
+    STYLE_WALLS,
+    new LineSegment(vec2(entrance_x, entrance_y), vec2(entrance_x + CELL_SIZE, entrance_y)),
+    new LineSegment(
+      vec2(entrance_x, entrance_y + CELL_SIZE),
+      vec2(entrance_x + CELL_SIZE, entrance_y + CELL_SIZE),
+    ),
+  )
+
+  const exit_x = 0
+  const exit_y = EXIT.i * CELL_SIZE
+  const exit = style(
+    STYLE_WALLS,
+    new LineSegment(vec2(exit_x, exit_y), vec2(exit_x + CELL_SIZE, exit_y)),
+    new LineSegment(vec2(exit_x, exit_y + CELL_SIZE), vec2(exit_x + CELL_SIZE, exit_y + CELL_SIZE)),
+  )
 
   const zine = new Zine({
     pages: {
+      front: group(page_rect, entrance),
       page1,
       page2,
       page3,
       page4,
       page5,
       page6,
+      back: group(page_rect, exit),
     },
     pixels_per_inch: 200,
   })
