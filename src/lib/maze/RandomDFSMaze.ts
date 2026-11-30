@@ -55,13 +55,7 @@ class RandomDFSMazeTraversal implements DFSTraversal<Index2D, number> {
 
     // We want the neighbors that are _not_ yet connected
     return neighbors_in_bounds.filter((x) => {
-      const direction = index.direction_to(x)
-
-      // shouldn't happen
-      if (direction === undefined) {
-        throw new Error('impossible: undefined direction to neighbor cell')
-      }
-
+      const direction = index.adj_direction(x)
       return !current.is_connected(direction)
     })
   }

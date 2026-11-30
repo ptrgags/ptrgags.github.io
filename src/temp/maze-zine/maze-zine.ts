@@ -17,6 +17,7 @@ import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Color } from '../../lib/styling/Color.ts'
 import type { Printable } from '../../lib/printables/Printable.ts'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.ts'
+import { solve_maze } from '../../lib/maze/solve_maze.ts'
 
 const CELL_SIZE = 25
 const GRID_DIMENSIONS = ATC_SCREEN.dimensions.scale(1 / CELL_SIZE)
@@ -65,6 +66,8 @@ function* make_edges(maze: Grid<MazeCell>): Generator<Drawable> {
 
 function one_maze(): Drawable {
   const maze = generate_maze(GRID_DIMENSIONS.height, GRID_DIMENSIONS.width)
+  const solution = solve_maze(maze, new Index2D(0, 0))
+
   return style(Style.DEFAULT_LINES, ...make_edges(maze))
 }
 

@@ -123,6 +123,15 @@ export class Index2D {
     return undefined
   }
 
+  adj_direction(other: Index2D): CardinalDirection {
+    const dir = this.direction_to(other)
+    if (dir === undefined) {
+      throw new Error('other index must be adjacent to this')
+    }
+
+    return dir
+  }
+
   /**
    * Convert an index (assumed to be row-major) to a point in the world
    * @param {Point2P} offset The offset in units of the world as a Point2P
