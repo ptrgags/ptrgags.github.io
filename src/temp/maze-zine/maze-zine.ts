@@ -20,6 +20,8 @@ import { US_LETTER_INCHES } from '../../lib/printables/dimensions.ts'
 import { get_path, solve_maze } from '../../lib/maze/solve_maze.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
 import { by_pairs } from '../../lib/iteration/by_pairs.ts'
+import { Polyline } from '../../lib/primitives/Polyline.ts'
+import { Rect } from '../../lib/primitives/Rect.ts'
 
 function* make_edges(maze: Grid<MazeCell>, cell_size: number): Generator<Drawable> {
   for (const edge of maze.iter_vertical_edges()) {
@@ -130,15 +132,19 @@ function maze_zines(): Printable {
   const cols = 6 * page_cols
   const maze = generate_maze(rows, cols)
 
-  // Open up an entrance and exit
+  // Compute the solution up before we carve the entrance and exit
   const ENTRANCE = new Index2D(rows - 4, 0)
   const EXIT = new Index2D(2, cols - 1)
+  const solution = solve_maze(maze, ENTRANCE)
+
+  // Open up an entrance and exit
   maze.get(ENTRANCE).connection_flags.set_flag(CardinalDirection.LEFT)
   maze.get(EXIT).connection_flags.set_flag(CardinalDirection.RIGHT)
 
   // Outline the pages in light grey so I know where to fold the pages,
   // without being confused for maze walls
-  const page_rect = style(Style.lines(Oklch.grey(0.9), 1), ATC_SCREEN)
+  const STYLE_OUTLINE = Style.lines(Oklch.grey(0.9), 1)
+  const page_rect = style(STYLE_OUTLINE, ATC_SCREEN)
 
   const STYLE_WALLS = Style.lines(Color.BLACK, 6)
 
@@ -186,6 +192,23 @@ function maze_zines(): Printable {
     pixels_per_inch: 200,
   })
 
+  // now let's make a new page to draw the solution
+  const SMALL_CELL_SIZE = 16
+  const small_walls = make_edges(maze, SMALL_CELL_SIZE)
+  const solution_vertices = [
+    //new Index2D(ENTRANCE.i, ENTRANCE.j - 1),
+    ...get_path(solution, EXIT),
+    //new Index2D(EXIT.i, EXIT.j + 1),
+  ].map((x) => cell_center(x, SMALL_CELL_SIZE))
+
+  const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
+
+  const solution_scene = group(
+    style(STYLE_OUTLINE, Rect.from_dimensions(PRINT_AREA)),
+    style(STYLE_WALLS, ...small_walls),
+    style(Style.lines(Color.RED, 1), new Polyline({ vertices: solution_vertices, closed: false })),
+  )
+
   return {
     filename: 'maze-zine.pdf',
     pixels_per_inch: 200,
@@ -193,7 +216,11 @@ function maze_zines(): Printable {
     pages: [
       {
         scene: zine,
-        dimensions: ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2)),
+        dimensions: PRINT_AREA,
+      },
+      {
+        scene: solution_scene,
+        dimensions: PRINT_AREA,
       },
     ],
   }
