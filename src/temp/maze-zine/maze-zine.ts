@@ -18,6 +18,7 @@ import { Color } from '../../lib/styling/Color.ts'
 import type { Printable } from '../../lib/printables/Printable.ts'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.ts'
 import { solve_maze } from '../../lib/maze/solve_maze.ts'
+import { Circle } from '../../lib/primitives/Circle.ts'
 
 const CELL_SIZE = 25
 const GRID_DIMENSIONS = ATC_SCREEN.dimensions.scale(1 / CELL_SIZE)
@@ -77,18 +78,29 @@ function one_maze(): Drawable {
 
   const lines: LineSegment[] = []
 
+  const DEPTH_STEPS = 100
+  const DOT_RADIUS = 8
+  const HUE = 180
+  const GRADIENT = Oklch.gradient(new Oklch(0.3, 0.1, HUE), new Oklch(0.9, 0.1, HUE), 100)
+  const depth_dots: Drawable[] = []
+
   solution.for_each((index, cell) => {
-    if (cell.parent === undefined) {
-      return
+    const center = cell_center(index, CELL_SIZE)
+    const depth_color = GRADIENT[cell.depth % DEPTH_STEPS]
+    const depth_style = Style.flat(depth_color)
+    const depth_dot = new Circle(center, DOT_RADIUS)
+    depth_dots.push(style(depth_style, depth_dot))
+
+    if (cell.parent !== undefined) {
+      const parent_center = cell_center(cell.parent, CELL_SIZE)
+      lines.push(new LineSegment(center, parent_center))
     }
-    const a = cell_center(index, CELL_SIZE)
-    const b = cell_center(cell.parent, CELL_SIZE)
-    lines.push(new LineSegment(a, b))
   })
 
   return group(
     style(Style.DEFAULT_LINES, ...make_edges(maze)),
     style(Style.lines(Color.RED, 2), ...lines),
+    ...depth_dots,
   )
 }
 
