@@ -8,7 +8,7 @@ import { generate_maze, MazeCell } from '../../lib/maze/RandomDFSMaze.ts'
 import { Index2D, type Grid } from '../../lib/data_structures/Grid.ts'
 import { CardinalDirection } from '../../lib/data_structures/CardinalDirection.ts'
 import { LineSegment } from '../../lib/primitives/LineSegment.ts'
-import { vec2 } from '../../lib/primitives/Vec2.ts'
+import { vec2, type Vec2 } from '../../lib/primitives/Vec2.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { Zine } from '../../lib/printables/Zine.ts'
 import { range } from '../../lib/math/iteration/range.ts'
@@ -64,11 +64,32 @@ function* make_edges(maze: Grid<MazeCell>): Generator<Drawable> {
   }
 }
 
+function cell_center(index: Index2D, cell_size: number): Vec2 {
+  const x = (index.j + 0.5) * CELL_SIZE
+  const y = (index.i + 0.5) * CELL_SIZE
+  return vec2(x, y)
+}
+
 function one_maze(): Drawable {
+  const CELL_SIZE = 25
   const maze = generate_maze(GRID_DIMENSIONS.height, GRID_DIMENSIONS.width)
   const solution = solve_maze(maze, new Index2D(0, 0))
 
-  return style(Style.DEFAULT_LINES, ...make_edges(maze))
+  const lines: LineSegment[] = []
+
+  solution.for_each((index, cell) => {
+    if (cell.parent === undefined) {
+      return
+    }
+    const a = cell_center(index, CELL_SIZE)
+    const b = cell_center(cell.parent, CELL_SIZE)
+    lines.push(new LineSegment(a, b))
+  })
+
+  return group(
+    style(Style.DEFAULT_LINES, ...make_edges(maze)),
+    style(Style.lines(Color.RED, 2), ...lines),
+  )
 }
 
 function maze_zines(): Printable {
