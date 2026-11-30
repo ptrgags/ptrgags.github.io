@@ -17,8 +17,9 @@ import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Color } from '../../lib/styling/Color.ts'
 import type { Printable } from '../../lib/printables/Printable.ts'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.ts'
-import { solve_maze } from '../../lib/maze/solve_maze.ts'
+import { get_path, solve_maze } from '../../lib/maze/solve_maze.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
+import { by_pairs } from '../../lib/iteration/by_pairs.ts'
 
 const CELL_SIZE = 25
 const GRID_DIMENSIONS = ATC_SCREEN.dimensions.scale(1 / CELL_SIZE)
@@ -66,9 +67,19 @@ function* make_edges(maze: Grid<MazeCell>): Generator<Drawable> {
 }
 
 function cell_center(index: Index2D, cell_size: number): Vec2 {
-  const x = (index.j + 0.5) * CELL_SIZE
-  const y = (index.i + 0.5) * CELL_SIZE
+  const x = (index.j + 0.5) * cell_size
+  const y = (index.i + 0.5) * cell_size
   return vec2(x, y)
+}
+
+function make_path(path: Index2D[], cell_size: number): LineSegment[] {
+  return by_pairs(path)
+    .map(([idx_a, idx_b]) => {
+      const a = cell_center(idx_a, cell_size)
+      const b = cell_center(idx_b, cell_size)
+      return new LineSegment(a, b)
+    })
+    .toArray()
 }
 
 function one_maze(): Drawable {
@@ -81,7 +92,7 @@ function one_maze(): Drawable {
   const DEPTH_STEPS = 100
   const DOT_RADIUS = 8
   const HUE = 180
-  const GRADIENT = Oklch.gradient(new Oklch(0.3, 0.1, HUE), new Oklch(0.9, 0.1, HUE), 100)
+  const GRADIENT = Oklch.gradient(new Oklch(0.3, 0.1, HUE), new Oklch(0.9, 0.1, HUE), DEPTH_STEPS)
   const depth_dots: Drawable[] = []
 
   solution.for_each((index, cell) => {
@@ -97,10 +108,13 @@ function one_maze(): Drawable {
     }
   })
 
+  const solution_path = get_path(solution, new Index2D(27, 19))
+
   return group(
     style(Style.DEFAULT_LINES, ...make_edges(maze)),
     style(Style.lines(Color.RED, 2), ...lines),
     ...depth_dots,
+    style(Style.lines(Color.YELLOW, 4), ...make_path(solution_path, CELL_SIZE)),
   )
 }
 
