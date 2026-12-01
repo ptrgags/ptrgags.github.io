@@ -6,18 +6,6 @@ import { Point2P } from '../math/pga2d/Point2P.ts'
 import { Rect } from '../primitives/Rect.ts'
 
 describe('Index2D', () => {
-  it('throws for negative row', () => {
-    expect(() => {
-      new Index2D(-1, 1)
-    }).toThrow('i must be non-negative')
-  })
-
-  it('throws for negative column', () => {
-    expect(() => {
-      new Index2D(3, -1)
-    }).toThrow('j must be non-negative')
-  })
-
   it('left returns undefined at left boundary', () => {
     const index = new Index2D(1, 0)
 

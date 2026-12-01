@@ -27,7 +27,7 @@ export function griderator(
 }
 
 /**
- * 2D index (i, j) into a Grid. The indices must be non-negative.
+ * 2D index (i, j) into a Grid.
  * The naming convention assumes row-major order as this is sketchlib for 2D
  * arrays.
  */
@@ -41,13 +41,6 @@ export class Index2D {
    * @param {number} j The second index, usually the column
    */
   constructor(i: number, j: number) {
-    if (i < 0) {
-      throw new Error('i must be non-negative')
-    }
-    if (j < 0) {
-      throw new Error('j must be non-negative')
-    }
-
     this.i = i
     this.j = j
   }
