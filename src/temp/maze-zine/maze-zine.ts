@@ -6,8 +6,6 @@ import { ATC_SCREEN } from '../../core/dimensions.ts'
 import { generate_maze } from '../../lib/maze/RandomDFSMaze.ts'
 import { GridIndex } from '../../lib/data_structures/Grid.ts'
 import { CardinalDirection } from '../../lib/data_structures/CardinalDirection.ts'
-import { LineSegment } from '../../lib/primitives/LineSegment.ts'
-import { vec2 } from '../../lib/primitives/Vec2.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { Zine } from '../../lib/printables/Zine.ts'
 import { range } from '../../lib/math/iteration/range.ts'
@@ -81,8 +79,8 @@ function maze_zines(): Printable {
     return group(page_rect, style(STYLE_WALLS, ...render_walls(subgrid, BIG_CELL_SIZE)))
   })
 
-  // ...versatile?
-  const TOP_AND_BOTTOM = new FlagSet(0, 4)
+  // On the front/back cover, draw a one-cell long corridor
+  const TOP_AND_BOTTOM = new FlagSet(0, 4) // ...versatile? lol
   TOP_AND_BOTTOM.set_flag(CardinalDirection.UP)
   TOP_AND_BOTTOM.set_flag(CardinalDirection.DOWN)
 
@@ -113,15 +111,15 @@ function maze_zines(): Printable {
 
   // now let's make a new page to draw the solution
   const SMALL_CELL_SIZE = 16
-  const small_walls = render_walls(maze, SMALL_CELL_SIZE)
-
-  const solution_path = render_path(get_path(solution, EXIT), SMALL_CELL_SIZE)
-
   const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
+  const STYLE_WALLS_SMALL = Style.lines(Color.BLACK, 2)
+
+  const small_walls = render_walls(maze, SMALL_CELL_SIZE)
+  const solution_path = render_path(get_path(solution, EXIT), SMALL_CELL_SIZE)
 
   const solution_scene = group(
     style(STYLE_OUTLINE, Rect.from_dimensions(PRINT_AREA)),
-    style(STYLE_WALLS, ...small_walls),
+    style(STYLE_WALLS_SMALL, ...small_walls),
     style(Style.lines(Color.RED, 1), solution_path),
   )
 
