@@ -26,7 +26,7 @@ import {
 } from './render_maze.ts'
 import { FlagSet } from '../../lib/binary/FlagSet.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
-import { mark_branches } from './maze_locks.ts'
+import { mark_branches, place_locks_keys } from './maze_locks.ts'
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
@@ -52,6 +52,8 @@ function one_maze(): Drawable {
     new Oklch(0.3, 0.1, 0),
     new Oklch(0.9, 0.1, 360),
   )
+
+  const locks_and_keys = place_locks_keys(branches, 10, EXIT)
 
   return group(
     style(Style.DEFAULT_LINES, ...render_walls(maze, CELL_SIZE)),

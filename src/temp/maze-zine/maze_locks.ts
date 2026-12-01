@@ -1,4 +1,6 @@
+import { FrequencyDistribution } from '../../lib/data_structures/FrequencyDistribution.ts'
 import { Grid, type GridIndex } from '../../lib/data_structures/Grid.ts'
+import { take } from '../../lib/iteration/take.ts'
 import { get_path, type SolutionCell } from '../../lib/maze/solve_maze.ts'
 
 export interface MazeBranchCell {
@@ -65,4 +67,35 @@ export function mark_branches(solution: Grid<SolutionCell>, exit: GridIndex): Gr
   })
 
   return branches
+}
+
+export interface LockAndKey {
+  lock: GridIndex
+  key: GridIndex
+}
+
+const MIN_BRANCH_SIZE = 16
+
+export function place_locks_keys(
+  branches: Grid<MazeBranchCell>,
+  num_keys: number,
+  exit: GridIndex,
+): LockAndKey[] {
+  const max_depth = branches.get(exit).branch
+
+  const branch_sizes = new FrequencyDistribution<number>()
+  branches.for_each((_, cell) => {
+    branch_sizes.count(cell.branch)
+  })
+
+  const candidates = take(
+    num_keys,
+    branch_sizes.frequencies.filter(([, count]) => count > MIN_BRANCH_SIZE),
+  )
+    .map(([x]) => x)
+    .toArray()
+
+  console.log(candidates)
+
+  return []
 }
