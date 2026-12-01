@@ -1,3 +1,4 @@
+import type { Index2D } from '../math/Index2D.ts'
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
 import type { Dimensionlike } from '../primitives/Dimensionlike.ts'
@@ -31,7 +32,7 @@ export function griderator(
  * The naming convention assumes row-major order as this is sketchlib for 2D
  * arrays.
  */
-export class GridIndex {
+export class GridIndex implements Index2D {
   i: number
   j: number
 
