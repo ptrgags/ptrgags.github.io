@@ -254,6 +254,17 @@ export class Grid<T> {
   }
 
   /**
+   * Perform an Array.reduce over the underlying values. Values are accumulated in row-major order
+   * @template U
+   * @param callback a function that takes the accumulator and the current value and returns the new accumulator
+   * @param start The start value (always required because otherwise U would have to equal T)
+   * @returns The reduced values
+   */
+  reduce<U>(callback: (acc: U, x: T) => U, start: U): U {
+    return this.values.reduce(callback, start)
+  }
+
+  /**
    * Like map, but return an Array instead of a grid
    * @template U
    * @param {function(Index2D, T): U} callback  A function that takes the index and current value and computes a new value
