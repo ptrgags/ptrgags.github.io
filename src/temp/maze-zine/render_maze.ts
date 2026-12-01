@@ -10,8 +10,10 @@ import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 import { Polyline } from '../../lib/primitives/Polyline.ts'
 import { Rect } from '../../lib/primitives/Rect.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
+import { Text } from '../../lib/primitives/Text.ts'
 import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Style } from '../../lib/styling/Style.ts'
+import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { cell_center, cell_corners } from './cell_positions.ts'
 import type { MazeBranchCell } from './maze_locks.ts'
 
@@ -128,14 +130,18 @@ export function render_branches(
   const scale_factor = 0.75
   const marker_dimensions = new Direction2P(cell_size, cell_size).scale(scale_factor)
 
-  const depth_gradient = branches.map_array((index, cell) => {
+  const text_style = new TextStyle(cell_size * 0.5, 'center', 'center')
+
+  const labels = branches.map_array((index, cell) => {
     const center = cell_center(index, cell_size)
+    const label = new Text(`${cell.branch}`, center)
+
     // Mark missing cells in white, that would indicate a bug.
     const depth_color = cell.branch !== -1 ? gradient[cell.branch % depth_steps] : Oklch.grey(1.0)
     const depth_style = Style.flat(depth_color)
     const depth_rect = Rect.from_center(center, marker_dimensions)
-    return style(depth_style, depth_rect)
+    return group(style(depth_style, depth_rect), style(Style.DEFAULT_FLAT, label))
   })
 
-  return group(...depth_gradient)
+  return style(text_style, ...labels)
 }
