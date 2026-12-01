@@ -13,7 +13,7 @@ export function cell_corners(
   return {
     top_left: vec2(left, top),
     top_right: vec2(right, top),
-    bottom_left: vec2(right, bottom),
+    bottom_left: vec2(left, bottom),
     bottom_right: vec2(right, bottom),
   }
 }
