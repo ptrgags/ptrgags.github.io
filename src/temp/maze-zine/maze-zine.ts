@@ -20,10 +20,12 @@ import { get_path, solve_maze } from '../../lib/maze/solve_maze.ts'
 import { Rect } from '../../lib/primitives/Rect.ts'
 import {
   render_all_paths,
+  render_cell_walls,
   render_depth_gradient,
   render_path,
   render_walls,
 } from './render_maze.ts'
+import { FlagSet } from '../../lib/binary/FlagSet.ts'
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
@@ -79,42 +81,32 @@ function maze_zines(): Printable {
     return group(page_rect, style(STYLE_WALLS, ...render_walls(subgrid, BIG_CELL_SIZE)))
   })
 
-  // versatile?
-  const TOP_AND_BOTTOM = rend
+  // ...versatile?
+  const TOP_AND_BOTTOM = new FlagSet(0, 4)
+  TOP_AND_BOTTOM.set_flag(CardinalDirection.UP)
+  TOP_AND_BOTTOM.set_flag(CardinalDirection.DOWN)
 
-  // Draw the entrance and exit on the covers
-  const entrance_x = (page_cols - 1) * BIG_CELL_SIZE
-  const entrance_y = ENTRANCE.i * BIG_CELL_SIZE
-  const entrance = style(
+  const before_entrance = new GridIndex(ENTRANCE.i, page_cols - 1)
+  const after_exit = new GridIndex(EXIT.i, 0)
+  const entrance_walls = style(
     STYLE_WALLS,
-    new LineSegment(vec2(entrance_x, entrance_y), vec2(entrance_x + BIG_CELL_SIZE, entrance_y)),
-    new LineSegment(
-      vec2(entrance_x, entrance_y + BIG_CELL_SIZE),
-      vec2(entrance_x + BIG_CELL_SIZE, entrance_y + BIG_CELL_SIZE),
-    ),
+    ...render_cell_walls(before_entrance, BIG_CELL_SIZE, TOP_AND_BOTTOM),
   )
-
-  const exit_x = 0
-  const exit_y = EXIT.i * BIG_CELL_SIZE
-  const exit = style(
+  const exit_walls = style(
     STYLE_WALLS,
-    new LineSegment(vec2(exit_x, exit_y), vec2(exit_x + BIG_CELL_SIZE, exit_y)),
-    new LineSegment(
-      vec2(exit_x, exit_y + BIG_CELL_SIZE),
-      vec2(exit_x + BIG_CELL_SIZE, exit_y + BIG_CELL_SIZE),
-    ),
+    ...render_cell_walls(after_exit, BIG_CELL_SIZE, TOP_AND_BOTTOM),
   )
 
   const zine = new Zine({
     pages: {
-      front: group(page_rect, entrance),
+      front: group(page_rect, entrance_walls),
       page1,
       page2,
       page3,
       page4,
       page5,
       page6,
-      back: group(page_rect, exit),
+      back: group(page_rect, exit_walls),
     },
     pixels_per_inch: 200,
   })
