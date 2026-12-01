@@ -1,7 +1,7 @@
 import type p5 from 'p5'
 import { make_static_sketch } from '../../lib/p5-helpers/sketches.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
-import { group, style } from '../../lib/primitives/shorthand.ts'
+import { group, style, xform } from '../../lib/primitives/shorthand.ts'
 import { ATC_SCREEN } from '../../core/dimensions.ts'
 import { generate_maze } from '../../lib/maze/RandomDFSMaze.ts'
 import { GridIndex } from '../../lib/data_structures/Grid.ts'
@@ -12,7 +12,7 @@ import { range } from '../../lib/math/iteration/range.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Color } from '../../lib/styling/Color.ts'
-import type { Printable } from '../../lib/printables/Printable.ts'
+import type { Printable, PrintablePage } from '../../lib/printables/Printable.ts'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.ts'
 import { get_path, solve_maze } from '../../lib/maze/solve_maze.ts'
 import { Rect } from '../../lib/primitives/Rect.ts'
@@ -24,6 +24,7 @@ import {
   render_walls,
 } from './render_maze.ts'
 import { FlagSet } from '../../lib/binary/FlagSet.ts'
+import { Rigid } from '../../lib/primitives/Rigid.ts'
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
@@ -109,18 +110,35 @@ function maze_zines(): Printable {
     pixels_per_inch: 200,
   })
 
-  // now let's make a new page to draw the solution
+  // Second page: solution
   const SMALL_CELL_SIZE = 16
   const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
-  const STYLE_WALLS_SMALL = Style.lines(Color.BLACK, 2)
 
+  // Draw the walls small enough to fit in the top half of the printed page.
+  // This way the solution doesn't get cut off when folded and cut
+  const STYLE_WALLS_SMALL = Style.lines(Color.BLACK, 2)
   const small_walls = render_walls(maze, SMALL_CELL_SIZE)
-  const solution_path = render_path(get_path(solution, EXIT), SMALL_CELL_SIZE)
+
+  // Draw the solution path, extending it a little outside the entrance
+  // and exit for clarity
+  const path = get_path(solution, EXIT)
+  const extended_path = [EXIT.right().right(), ...path, ENTRANCE.left().left()]
+  const solution_path = render_path(extended_path, SMALL_CELL_SIZE)
+
+  // Center everything within the top half of the page. This will help compensate
+  // for imprecise alignment when double-sided printing on a consumer-grade printer.
+  const SOLUTION_DIMENSIONS = new Direction2P(cols * SMALL_CELL_SIZE, rows * SMALL_CELL_SIZE)
+  const TOP_HALF = Rect.from_dimensions(ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 1)))
+  const centered_solution = TOP_HALF.align(SOLUTION_DIMENSIONS, 'center', 'center')
+  const translate_center = Rigid.translation(centered_solution.position)
 
   const solution_scene = group(
     style(STYLE_OUTLINE, Rect.from_dimensions(PRINT_AREA)),
-    style(STYLE_WALLS_SMALL, ...small_walls),
-    style(Style.lines(Color.RED, 1), solution_path),
+    xform(
+      translate_center,
+      style(STYLE_WALLS_SMALL, ...small_walls),
+      style(Style.lines(Color.RED, 1), solution_path),
+    ),
   )
 
   return {
