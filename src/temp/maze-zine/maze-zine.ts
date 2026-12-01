@@ -195,11 +195,8 @@ function maze_zines(): Printable {
   // now let's make a new page to draw the solution
   const SMALL_CELL_SIZE = 16
   const small_walls = make_edges(maze, SMALL_CELL_SIZE)
-  const solution_vertices = [
-    //new Index2D(ENTRANCE.i, ENTRANCE.j - 1),
-    ...get_path(solution, EXIT),
-    //new Index2D(EXIT.i, EXIT.j + 1),
-  ].map((x) => cell_center(x, SMALL_CELL_SIZE))
+
+  const solution_vertices = get_path(solution, EXIT).map((x) => cell_center(x, SMALL_CELL_SIZE))
 
   const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
 
