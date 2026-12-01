@@ -5,7 +5,7 @@ import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
 import { Rect } from '../primitives/Rect.ts'
 
-describe('Index2D', () => {
+describe('GridIndex', () => {
   it('left returns undefined at left boundary', () => {
     const index = new GridIndex(1, 0)
 
