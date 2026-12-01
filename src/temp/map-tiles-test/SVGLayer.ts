@@ -1,6 +1,5 @@
 import { GridLayer, type Coords, type DoneCallback, type GridLayerOptions } from 'leaflet'
 import { DrawSVG } from '../../lib/svg/DrawSVG.ts'
-import { Rect } from '../../lib/primitives/Rect.ts'
 import { SWATCH } from '../../core/dimensions.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 

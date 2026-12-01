@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue'
-import { DebugCoordsLayer } from './DebugCoordsLayer.ts'
-import { SVGLayer } from './SVGLayer.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
@@ -17,7 +15,11 @@ import { mod } from '../../lib/math/mod.ts'
 const container = useTemplateRef<HTMLDivElement>('container')
 
 onMounted(async () => {
+  // These need to be imported async else it breaks the build
   const L = await import('leaflet')
+  const { DebugCoordsLayer } = await import('./DebugCoordsLayer')
+  const { SVGLayer } = await import('./SVGLayer')
+
   if (container.value === null) {
     return
   }
