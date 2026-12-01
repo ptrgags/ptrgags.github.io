@@ -4,14 +4,19 @@ import type { Grid, GridIndex } from '../../lib/data_structures/Grid.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import type { MazeCell } from '../../lib/maze/RandomDFSMaze.ts'
 import type { SolutionCell } from '../../lib/maze/solve_maze.ts'
+import { Circle } from '../../lib/primitives/Circle.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
+import { Group } from '../../lib/primitives/Group.ts'
 import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 import { Polyline } from '../../lib/primitives/Polyline.ts'
 import { Rect } from '../../lib/primitives/Rect.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
+import { Text } from '../../lib/primitives/Text.ts'
 import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Style } from '../../lib/styling/Style.ts'
+import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { cell_center, cell_corners } from './cell_positions.ts'
+import type { LockAndKey, MazeBranchCell } from './maze_locks.ts'
 
 export function render_cell_walls(
   index: GridIndex,
@@ -111,4 +116,56 @@ export function render_depth_gradient(
   })
 
   return group(...depth_gradient)
+}
+
+export function render_branches(
+  branches: Grid<MazeBranchCell>,
+  cell_size: number,
+  start_color: Oklch,
+  end_color: Oklch,
+): Drawable {
+  const max_branch = branches.reduce((acc, cell) => Math.max(acc, cell.branch), 0)
+  const depth_steps = max_branch + 1
+  const gradient = Oklch.gradient(start_color, end_color, depth_steps)
+
+  const scale_factor = 0.75
+  const marker_dimensions = new Direction2P(cell_size, cell_size).scale(scale_factor)
+
+  const text_style = new TextStyle(cell_size * 0.5, 'center', 'center')
+
+  const labels = branches.map_array((index, cell) => {
+    const center = cell_center(index, cell_size)
+    const label = new Text(`${cell.branch}`, center)
+
+    // Mark missing cells in white, that would indicate a bug.
+    const depth_color = cell.branch !== -1 ? gradient[cell.branch % depth_steps] : Oklch.grey(1.0)
+    const depth_style = cell.on_solution_path
+      ? Style.flat(depth_color)
+      : Style.lines(depth_color, 2)
+    const depth_rect = Rect.from_center(center, marker_dimensions)
+    return group(style(depth_style, depth_rect), style(Style.DEFAULT_FLAT, label))
+  })
+
+  return style(text_style, ...labels)
+}
+
+export function render_locks_and_keys(
+  locks_and_keys: LockAndKey[],
+  styles: Style[],
+  cell_size: number,
+): Drawable {
+  const color_layers: Drawable[] = []
+
+  const LOCK_DIMENSIONS = new Direction2P(cell_size, cell_size)
+
+  locks_and_keys.forEach(({ key, lock }, i) => {
+    const key_center = cell_center(key, cell_size)
+    const lock_center = cell_center(lock, cell_size)
+
+    const lock_rect = Rect.from_center(lock_center, LOCK_DIMENSIONS)
+    const key_circle = new Circle(key_center, 0.5 * cell_size)
+    color_layers.push(style(styles[i], lock_rect, key_circle))
+  })
+
+  return group(...color_layers)
 }
