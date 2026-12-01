@@ -1,6 +1,9 @@
 import { FrequencyDistribution } from '../../lib/data_structures/FrequencyDistribution.ts'
 import { Grid, type GridIndex } from '../../lib/data_structures/Grid.ts'
+import { by_pairs } from '../../lib/iteration/by_pairs.ts'
 import { take } from '../../lib/iteration/take.ts'
+import type { Index2D } from '../../lib/math/Index2D.ts'
+import { Random } from '../../lib/math/Random.ts'
 import { get_path, type SolutionCell } from '../../lib/maze/solve_maze.ts'
 
 export interface MazeBranchCell {
@@ -76,26 +79,83 @@ export interface LockAndKey {
 
 const MIN_BRANCH_SIZE = 16
 
+/**
+ * Put the key in a branch at a random leaf
+ * @param branches Data structure with branch data
+ * @param branch The branch we want to put the key in
+ * @returns the cell index where the key will go
+ */
+function place_key(branches: Grid<MazeBranchCell>, branch: number): GridIndex {
+  const has_children = new Set<number>()
+
+  const candidates: GridIndex[] = []
+
+  branches.for_each((index, cell) => {
+    // the key must go in the selected branch, and not on the solution path.
+    if (cell.branch !== branch || cell.on_solution_path) {
+      return
+    }
+    candidates.push(index)
+
+    // Unfortunately, we only have a parent pointer, so each cell points
+    // at the parent
+    if (cell.parent) {
+      has_children.add(branches.hash(cell.parent))
+    }
+  })
+
+  const leaf_candidates = candidates.filter((x) => {
+    const hash = branches.hash(x)
+    return !has_children.has(hash)
+  })
+
+  return Random.rand_choice(leaf_candidates)
+}
+
 export function place_locks_keys(
   branches: Grid<MazeBranchCell>,
   num_keys: number,
   exit: GridIndex,
 ): LockAndKey[] {
-  const max_depth = branches.get(exit).branch
-
+  // Count up how many cells per branch
   const branch_sizes = new FrequencyDistribution<number>()
   branches.for_each((_, cell) => {
     branch_sizes.count(cell.branch)
   })
 
-  const candidates = take(
+  // find branches with many cells, these are good spots to bury the keys
+  const key_regions_by_size = take(
     num_keys,
     branch_sizes.frequencies.filter(([, count]) => count > MIN_BRANCH_SIZE),
   )
     .map(([x]) => x)
     .toArray()
+  const key_regions_ordered = key_regions_by_size.toSorted()
 
-  console.log(candidates)
+  const solution_path = get_path(branches, exit).reverse()
 
-  return []
+  const result: LockAndKey[] = []
+
+  // if key is in branch k, then the lock can go anywhere on the solution path > k.
+  // To make a linear progression, we'll put the lock in [k + 1, next_key] except for the
+  // last one which will go in [k+1, depth(exit)] so long as these intervals are non-empty.
+  for (const [key_branch, next_key_branch] of by_pairs(key_regions_ordered)) {
+    const min_lock = key_branch + 1
+    const max_lock = next_key_branch
+    if (min_lock > max_lock) {
+      console.warn(min_lock, max_lock, 'empty interval, skipping')
+      continue
+    }
+
+    // this will be a valid key & lock, so now we need to randomly place them.
+    const lock_depth = Random.rand_int(min_lock, max_lock + 1)
+
+    const lock_and_key: LockAndKey = {
+      key: place_key(branches, key_branch),
+      lock: solution_path[lock_depth],
+    }
+    result.push(lock_and_key)
+  }
+
+  return result
 }

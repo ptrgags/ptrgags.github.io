@@ -53,7 +53,8 @@ function one_maze(): Drawable {
     new Oklch(0.9, 0.1, 360),
   )
 
-  const locks_and_keys = place_locks_keys(branches, 10, EXIT)
+  const locks_and_keys = place_locks_keys(branches, 5, EXIT)
+  console.log(locks_and_keys)
 
   return group(
     style(Style.DEFAULT_LINES, ...render_walls(maze, CELL_SIZE)),
