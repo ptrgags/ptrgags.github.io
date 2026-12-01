@@ -130,7 +130,7 @@ export function place_locks_keys(
   )
     .map(([x]) => x)
     .toArray()
-  const key_regions_ordered = key_regions_by_size.toSorted()
+  const key_regions_ordered = key_regions_by_size.toSorted((a, b) => a - b)
 
   const solution_path = get_path(branches, exit).reverse()
 
