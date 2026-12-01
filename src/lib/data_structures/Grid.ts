@@ -1,3 +1,4 @@
+import type { Index2D } from '../math/Index2D.ts'
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
 import type { Dimensionlike } from '../primitives/Dimensionlike.ts'
@@ -27,11 +28,11 @@ export function griderator(
 }
 
 /**
- * 2D index (i, j) into a Grid. The indices must be non-negative.
+ * 2D index (i, j) into a Grid.
  * The naming convention assumes row-major order as this is sketchlib for 2D
  * arrays.
  */
-export class Index2D {
+export class GridIndex implements Index2D {
   i: number
   j: number
 
@@ -41,63 +42,48 @@ export class Index2D {
    * @param {number} j The second index, usually the column
    */
   constructor(i: number, j: number) {
-    if (i < 0) {
-      throw new Error('i must be non-negative')
-    }
-    if (j < 0) {
-      throw new Error('j must be non-negative')
-    }
-
     this.i = i
     this.j = j
   }
 
   /**
    * Get the coordinates of the left neighbor
-   * @returns {Index2D | undefined} The left neighbor, or undefined if at the edge of the grid
+   * @returns {GridIndex} The left neighbor
    */
-  left(): Index2D | undefined {
-    if (this.j === 0) {
-      return undefined
-    }
-
-    return new Index2D(this.i, this.j - 1)
+  left(): GridIndex {
+    return new GridIndex(this.i, this.j - 1)
   }
 
   /**
    * Get the coordinates of the neighbor to the right
-   * @returns {Index2D} The neighbor to the right
+   * @returns {GridIndex} The neighbor to the right
    */
-  right(): Index2D {
-    return new Index2D(this.i, this.j + 1)
+  right(): GridIndex {
+    return new GridIndex(this.i, this.j + 1)
   }
 
   /**
    * Get the coordinates of the neighbor one row above
-   * @returns {Index2D | undefined} The upwards neighbor, or undefined if at the edge of the grid
+   * @returns The upwards neighbor
    */
-  up(): Index2D | undefined {
-    if (this.i === 0) {
-      return undefined
-    }
-
-    return new Index2D(this.i - 1, this.j)
+  up(): GridIndex {
+    return new GridIndex(this.i - 1, this.j)
   }
 
   /**
    * Get the coordinates of the neighbor one row below
-   * @returns {Index2D} The downwards neighbor
+   * @returns {GridIndex} The downwards neighbor
    */
-  down(): Index2D {
-    return new Index2D(this.i + 1, this.j)
+  down(): GridIndex {
+    return new GridIndex(this.i + 1, this.j)
   }
 
   /**
    * Compute the direction to a neighboring cell.
-   * @param {Index2D} other Another cell
+   * @param {GridIndex} other Another cell
    * @returns {CardinalDirection|undefined} If the cell neighbors this one, the grid direction is returned. Else undefined is returned to indicate not adjacent.
    */
-  direction_to(other: Index2D): CardinalDirection | undefined {
+  direction_to(other: GridIndex): CardinalDirection | undefined {
     const { i: ai, j: aj } = this
     const { i: bi, j: bj } = other
 
@@ -123,6 +109,15 @@ export class Index2D {
     return undefined
   }
 
+  adj_direction(other: GridIndex): CardinalDirection {
+    const dir = this.direction_to(other)
+    if (dir === undefined) {
+      throw new Error('other index must be adjacent to this')
+    }
+
+    return dir
+  }
+
   /**
    * Convert an index (assumed to be row-major) to a point in the world
    * @param {Point2P} offset The offset in units of the world as a Point2P
@@ -138,12 +133,12 @@ export class Index2D {
 }
 
 export interface VerticalEdge {
-  left?: Index2D
-  right?: Index2D
+  left?: GridIndex
+  right?: GridIndex
 }
 export interface HorizontalEdge {
-  above?: Index2D
-  below?: Index2D
+  above?: GridIndex
+  below?: GridIndex
 }
 
 /**
@@ -175,29 +170,29 @@ export class Grid<T> {
 
   *iter_vertical_edges(): Generator<VerticalEdge> {
     for (let i = 0; i < this.rows; i++) {
-      yield { right: new Index2D(i, 0) }
+      yield { right: new GridIndex(i, 0) }
 
       for (let j = 1; j < this.cols; j++) {
         yield {
-          left: new Index2D(i, j - 1),
-          right: new Index2D(i, j),
+          left: new GridIndex(i, j - 1),
+          right: new GridIndex(i, j),
         }
       }
-      yield { left: new Index2D(i, this.cols - 1) }
+      yield { left: new GridIndex(i, this.cols - 1) }
     }
   }
 
   *iter_horizontal_edges(): Generator<HorizontalEdge> {
     for (let j = 0; j < this.cols; j++) {
-      yield { below: new Index2D(0, j) }
+      yield { below: new GridIndex(0, j) }
 
       for (let i = 1; i < this.rows; i++) {
         yield {
-          above: new Index2D(i - 1, j),
-          below: new Index2D(i, j),
+          above: new GridIndex(i - 1, j),
+          below: new GridIndex(i, j),
         }
       }
-      yield { above: new Index2D(this.rows - 1, j) }
+      yield { above: new GridIndex(this.rows - 1, j) }
     }
   }
 
@@ -207,25 +202,25 @@ export class Grid<T> {
 
   /**
    * Fill the grid by applying a callback function at every grid cell.
-   * @param {function(Index2D): T} callback A function that takes an index and
+   * @param {function(GridIndex): T} callback A function that takes an index and
    * computes the value to store at that point in the grid.
    */
-  fill(callback: (arg0: Index2D) => T) {
+  fill(callback: (arg0: GridIndex) => T) {
     for (let i = 0; i < this.rows; i++) {
       for (let j = 0; j < this.cols; j++) {
-        this.values[i * this.cols + j] = callback(new Index2D(i, j))
+        this.values[i * this.cols + j] = callback(new GridIndex(i, j))
       }
     }
   }
 
   /**
    * Call a function at each cell of the grid
-   * @param {function(Index2D, T): void} callback A function to call with the given index and cell value
+   * @param {function(GridIndex, T): void} callback A function to call with the given index and cell value
    */
-  for_each(callback: (arg0: Index2D, arg1: T) => void) {
+  for_each(callback: (arg0: GridIndex, arg1: T) => void) {
     for (let i = 0; i < this.rows; i++) {
       for (let j = 0; j < this.cols; j++) {
-        const index = new Index2D(i, j)
+        const index = new GridIndex(i, j)
         callback(index, this.get(index))
       }
     }
@@ -235,26 +230,37 @@ export class Grid<T> {
    * Iterate over the grid, and produce a new grid of the same size by
    * calling a function at each cell
    * @template U
-   * @param {function(Index2D, T): U} callback A function that takes an index and the current value and computes a corresponding value in the new grid
+   * @param {function(GridIndex, T): U} callback A function that takes an index and the current value and computes a corresponding value in the new grid
    * @returns {Grid<U>} A new grid
    */
-  map<U>(callback: (arg0: Index2D, arg1: T) => U): Grid<U> {
+  map<U>(callback: (arg0: GridIndex, arg1: T) => U): Grid<U> {
     const result: Grid<U> = new Grid(this.rows, this.cols)
     result.fill((index) => callback(index, this.get(index)))
     return result
   }
 
   /**
+   * Perform an Array.reduce over the underlying values. Values are accumulated in row-major order
+   * @template U
+   * @param callback a function that takes the accumulator and the current value and returns the new accumulator
+   * @param start The start value (always required because otherwise U would have to equal T)
+   * @returns The reduced values
+   */
+  reduce<U>(callback: (acc: U, x: T) => U, start: U): U {
+    return this.values.reduce(callback, start)
+  }
+
+  /**
    * Like map, but return an Array instead of a grid
    * @template U
-   * @param {function(Index2D, T): U} callback  A function that takes the index and current value and computes a new value
+   * @param {function(GridIndex, T): U} callback  A function that takes the index and current value and computes a new value
    * @returns {Array<U>} an array of computed values, flattened in row-major order
    */
-  map_array<U>(callback: (arg0: Index2D, arg1: T) => U): Array<U> {
+  map_array<U>(callback: (arg0: GridIndex, arg1: T) => U): Array<U> {
     const result = new Array(this.rows * this.cols)
     for (let i = 0; i < this.rows; i++) {
       for (let j = 0; j < this.cols; j++) {
-        const index = new Index2D(i, j)
+        const index = new GridIndex(i, j)
         result[i * this.cols + j] = callback(index, this.get(index))
       }
     }
@@ -270,7 +276,7 @@ export class Grid<T> {
     return this.values.length
   }
 
-  set(index: Index2D, value: T) {
+  set(index: GridIndex, value: T) {
     const i = this.hash(index)
     if (i >= this.values.length) {
       throw new Error('index out of bounds')
@@ -278,7 +284,7 @@ export class Grid<T> {
     this.values[i] = value
   }
 
-  get(index: Index2D): T {
+  get(index: GridIndex): T {
     const i = this.hash(index)
     if (i >= this.values.length) {
       throw new Error('index out of bounds')
@@ -286,18 +292,18 @@ export class Grid<T> {
     return this.values[i]
   }
 
-  hash(index: Index2D): number {
+  hash(index: GridIndex): number {
     const { i, j } = index
     return i * this.cols + j
   }
 
   /**
    * Get the right neighbor of an index, performing bounds checking
-   * @param {Index2D} index The index to check
-   * @returns {Index2D | undefined} The right neighbor, or undefined if at the
+   * @param {GridIndex} index The index to check
+   * @returns {GridIndex | undefined} The right neighbor, or undefined if at the
    * edge of the grid
    */
-  right(index: Index2D): Index2D | undefined {
+  right(index: GridIndex): GridIndex | undefined {
     if (index.j >= this.cols - 1) {
       return undefined
     }
@@ -307,11 +313,11 @@ export class Grid<T> {
 
   /**
    * Get the neighbor one row below, performing bounds checking.
-   * @param {Index2D} index the index to check
-   * @returns {Index2D | undefined} The downwards neighbor, or undefined if at
+   * @param {GridIndex} index the index to check
+   * @returns {GridIndex | undefined} The downwards neighbor, or undefined if at
    * the edge of the grid
    */
-  down(index: Index2D): Index2D | undefined {
+  down(index: GridIndex): GridIndex | undefined {
     if (index.i >= this.rows - 1) {
       return undefined
     }
@@ -321,12 +327,12 @@ export class Grid<T> {
 
   /**
    * Get a neighbor from the grid.
-   * @param {Index2D} index the index to check
+   * @param {GridIndex} index the index to check
    * @param {CardinalDirection} direction The direction to the adjacent cell
-   * @returns {Index2D | undefined} The neighbor, or undefined if at the edge
+   * @returns {GridIndex | undefined} The neighbor, or undefined if at the edge
    * of the grid.
    */
-  get_neighbor(index: Index2D, direction: CardinalDirection): Index2D | undefined {
+  get_neighbor(index: GridIndex, direction: CardinalDirection): GridIndex | undefined {
     switch (direction) {
       case CardinalDirection.RIGHT:
         return this.right(index)
@@ -341,10 +347,10 @@ export class Grid<T> {
 
   /**
    * Check if an index is in the bounds of the grid
-   * @param {Index2D} index The index to check
+   * @param {GridIndex} index The index to check
    * @returns {boolean} true if the index is in bounds
    */
-  in_bounds(index: Index2D): boolean {
+  in_bounds(index: GridIndex): boolean {
     const { i, j } = index
 
     return i >= 0 && i < this.rows && j >= 0 && j < this.cols
@@ -353,10 +359,10 @@ export class Grid<T> {
   /**
    * Get neighbor indices that are in bounds. Results are returned in
    * counterclockwise order starting from the right.
-   * @param {Index2D} index The current cell index
-   * @returns {Index2D[]} List of all in-bounds neighbors accessible from this cell.
+   * @param {GridIndex} index The current cell index
+   * @returns {GridIndex[]} List of all in-bounds neighbors accessible from this cell.
    */
-  get_neighbors(index: Index2D): Index2D[] {
+  get_neighbors(index: GridIndex): GridIndex[] {
     return [this.right(index), index.up(), index.left(), this.down(index)]
       .filter((x) => x !== undefined)
       .filter((x) => this.in_bounds(x))
@@ -388,11 +394,11 @@ export class Grid<T> {
     return [offset, stride]
   }
 
-  subgrid(start_cell: Index2D, dimensions: Dimensionlike): Grid<T> {
+  subgrid(start_cell: GridIndex, dimensions: Dimensionlike): Grid<T> {
     const result = new Grid<T>(dimensions.height, dimensions.width)
     result.fill((index) => {
       const { i, j } = index
-      return this.get(new Index2D(start_cell.i + i, start_cell.j + j))
+      return this.get(new GridIndex(start_cell.i + i, start_cell.j + j))
     })
     return result
   }

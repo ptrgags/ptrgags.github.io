@@ -3,7 +3,7 @@ import { ImageFrames } from './ImageFrames.js'
 import { Rect } from '../primitives/Rect.js'
 import { Point2P } from '../math/pga2d/Point2P.js'
 import { Direction2P } from '../math/pga2d/Direction2P.js'
-import { Index2D } from '../data_structures/Grid.js'
+import { GridIndex } from '../data_structures/Grid.js'
 
 describe('ImageFrames', () => {
   it('Throws for frame size not evenly divisible', () => {
@@ -30,7 +30,7 @@ describe('ImageFrames', () => {
     // two cells tall
     const frame_size = new Direction2P(16, 32)
     const frames = new ImageFrames(new Direction2P(64, 128), frame_size)
-    const frame_index = new Index2D(1, 2)
+    const frame_index = new GridIndex(1, 2)
 
     const result = frames.get_frame_2d(frame_index)
 

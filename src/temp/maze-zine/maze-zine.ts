@@ -1,134 +1,145 @@
 import type p5 from 'p5'
-import type { DrawP5 } from '../../lib/p5-helpers/DrawP5.ts'
-import { make_sketch, make_static_sketch, type SceneP5 } from '../../lib/p5-helpers/sketches.ts'
+import { make_static_sketch } from '../../lib/p5-helpers/sketches.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
-import { group, style } from '../../lib/primitives/shorthand.ts'
-import { ATC_SCREEN, SWATCH } from '../../core/dimensions.ts'
-import { generate_maze, MazeCell } from '../../lib/maze/RandomDFSMaze.ts'
-import { Index2D, type Grid } from '../../lib/data_structures/Grid.ts'
+import { group, style, xform } from '../../lib/primitives/shorthand.ts'
+import { ATC_SCREEN } from '../../core/dimensions.ts'
+import { generate_maze } from '../../lib/maze/RandomDFSMaze.ts'
+import { GridIndex } from '../../lib/data_structures/Grid.ts'
 import { CardinalDirection } from '../../lib/data_structures/CardinalDirection.ts'
-import { LineSegment } from '../../lib/primitives/LineSegment.ts'
-import { vec2 } from '../../lib/primitives/Vec2.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { Zine } from '../../lib/printables/Zine.ts'
 import { range } from '../../lib/math/iteration/range.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Color } from '../../lib/styling/Color.ts'
-import type { Printable } from '../../lib/printables/Printable.ts'
+import type { Printable, PrintablePage } from '../../lib/printables/Printable.ts'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.ts'
-
-const CELL_SIZE = 25
-const GRID_DIMENSIONS = ATC_SCREEN.dimensions.scale(1 / CELL_SIZE)
-
-function* make_edges(maze: Grid<MazeCell>): Generator<Drawable> {
-  for (const edge of maze.iter_vertical_edges()) {
-    if (edge.right) {
-      const cell = maze.get(edge.right)
-      if (!cell.is_connected(CardinalDirection.LEFT)) {
-        const x = edge.right.j * CELL_SIZE
-        const y1 = edge.right.i * CELL_SIZE
-        const y2 = (edge.right.i + 1) * CELL_SIZE
-        yield new LineSegment(vec2(x, y1), vec2(x, y2))
-      }
-    } else if (edge.left) {
-      const cell = maze.get(edge.left)
-      if (!cell.is_connected(CardinalDirection.RIGHT)) {
-        const x = (edge.left.j + 1) * CELL_SIZE
-        const y1 = edge.left.i * CELL_SIZE
-        const y2 = (edge.left.i + 1) * CELL_SIZE
-        yield new LineSegment(vec2(x, y1), vec2(x, y2))
-      }
-    }
-  }
-
-  for (const edge of maze.iter_horizontal_edges()) {
-    if (edge.below) {
-      const cell = maze.get(edge.below)
-      if (!cell.is_connected(CardinalDirection.UP)) {
-        const x1 = edge.below.j * CELL_SIZE
-        const x2 = (edge.below.j + 1) * CELL_SIZE
-        const y = edge.below.i * CELL_SIZE
-        yield new LineSegment(vec2(x1, y), vec2(x2, y))
-      }
-    } else if (edge.above) {
-      const cell = maze.get(edge.above)
-      if (!cell.is_connected(CardinalDirection.DOWN)) {
-        const x1 = edge.above.j * CELL_SIZE
-        const x2 = (edge.above.j + 1) * CELL_SIZE
-        const y = (edge.above.i + 1) * CELL_SIZE
-        yield new LineSegment(vec2(x1, y), vec2(x2, y))
-      }
-    }
-  }
-}
+import { get_path, solve_maze } from '../../lib/maze/solve_maze.ts'
+import { Rect } from '../../lib/primitives/Rect.ts'
+import {
+  render_all_paths,
+  render_cell_walls,
+  render_depth_gradient,
+  render_path,
+  render_walls,
+} from './render_maze.ts'
+import { FlagSet } from '../../lib/binary/FlagSet.ts'
+import { Rigid } from '../../lib/primitives/Rigid.ts'
 
 function one_maze(): Drawable {
+  const CELL_SIZE = 25
+  const GRID_DIMENSIONS = ATC_SCREEN.dimensions.scale(1 / CELL_SIZE)
   const maze = generate_maze(GRID_DIMENSIONS.height, GRID_DIMENSIONS.width)
-  return style(Style.DEFAULT_LINES, ...make_edges(maze))
+  const solution = solve_maze(maze, new GridIndex(0, 0))
+
+  const all_paths = render_all_paths(solution, CELL_SIZE)
+
+  const HUE = 180
+  const START_COLOR = new Oklch(0.3, 0.1, HUE)
+  const END_COLOR = new Oklch(0.9, 0.1, HUE)
+
+  const depth_gradient = render_depth_gradient(solution, CELL_SIZE, START_COLOR, END_COLOR)
+  const solution_path = get_path(solution, new GridIndex(27, 19))
+
+  return group(
+    style(Style.DEFAULT_LINES, ...render_walls(maze, CELL_SIZE)),
+    style(Style.lines(Color.RED, 2), ...all_paths),
+    depth_gradient,
+    style(Style.lines(Color.YELLOW, 4), render_path(solution_path, CELL_SIZE)),
+  )
 }
 
 function maze_zines(): Printable {
   // generate a big maze, 6 ATC pages wide
   const { width, height } = ATC_SCREEN.dimensions
-  const cell_size = 25
-  const rows = height / cell_size
-  const page_cols = width / cell_size
+  const BIG_CELL_SIZE = 25
+  const rows = height / BIG_CELL_SIZE
+  const page_cols = width / BIG_CELL_SIZE
   const cols = 6 * page_cols
   const maze = generate_maze(rows, cols)
 
+  // Compute the solution up before we carve the entrance and exit
+  const ENTRANCE = new GridIndex(rows - 4, 0)
+  const EXIT = new GridIndex(2, cols - 1)
+  const solution = solve_maze(maze, ENTRANCE)
+
   // Open up an entrance and exit
-  const ENTRANCE = new Index2D(rows - 4, 0)
-  const EXIT = new Index2D(2, cols - 1)
   maze.get(ENTRANCE).connection_flags.set_flag(CardinalDirection.LEFT)
   maze.get(EXIT).connection_flags.set_flag(CardinalDirection.RIGHT)
 
   // Outline the pages in light grey so I know where to fold the pages,
   // without being confused for maze walls
-  const page_rect = style(Style.lines(Oklch.grey(0.9), 1), ATC_SCREEN)
+  const STYLE_OUTLINE = Style.lines(Oklch.grey(0.9), 1)
+  const page_rect = style(STYLE_OUTLINE, ATC_SCREEN)
 
   const STYLE_WALLS = Style.lines(Color.BLACK, 6)
 
   // Slice the maze into 6 pages since some will be rotated upside-down
   const [page1, page2, page3, page4, page5, page6] = range(6).map((i) => {
-    const subgrid = maze.subgrid(new Index2D(0, i * page_cols), new Direction2P(page_cols, rows))
-    const walls = make_edges(subgrid)
-    return group(page_rect, style(STYLE_WALLS, ...walls))
+    const subgrid = maze.subgrid(new GridIndex(0, i * page_cols), new Direction2P(page_cols, rows))
+    return group(page_rect, style(STYLE_WALLS, ...render_walls(subgrid, BIG_CELL_SIZE)))
   })
 
-  // Draw the entrance and exit on the covers
-  const entrance_x = (page_cols - 1) * CELL_SIZE
-  const entrance_y = ENTRANCE.i * CELL_SIZE
-  const entrance = style(
-    STYLE_WALLS,
-    new LineSegment(vec2(entrance_x, entrance_y), vec2(entrance_x + CELL_SIZE, entrance_y)),
-    new LineSegment(
-      vec2(entrance_x, entrance_y + CELL_SIZE),
-      vec2(entrance_x + CELL_SIZE, entrance_y + CELL_SIZE),
-    ),
-  )
+  // On the front/back cover, draw a one-cell long corridor
+  const TOP_AND_BOTTOM = new FlagSet(0, 4) // ...versatile? lol
+  TOP_AND_BOTTOM.set_flag(CardinalDirection.UP)
+  TOP_AND_BOTTOM.set_flag(CardinalDirection.DOWN)
 
-  const exit_x = 0
-  const exit_y = EXIT.i * CELL_SIZE
-  const exit = style(
+  const before_entrance = new GridIndex(ENTRANCE.i, page_cols - 1)
+  const after_exit = new GridIndex(EXIT.i, 0)
+  const entrance_walls = style(
     STYLE_WALLS,
-    new LineSegment(vec2(exit_x, exit_y), vec2(exit_x + CELL_SIZE, exit_y)),
-    new LineSegment(vec2(exit_x, exit_y + CELL_SIZE), vec2(exit_x + CELL_SIZE, exit_y + CELL_SIZE)),
+    ...render_cell_walls(before_entrance, BIG_CELL_SIZE, TOP_AND_BOTTOM),
+  )
+  const exit_walls = style(
+    STYLE_WALLS,
+    ...render_cell_walls(after_exit, BIG_CELL_SIZE, TOP_AND_BOTTOM),
   )
 
   const zine = new Zine({
     pages: {
-      front: group(page_rect, entrance),
+      front: group(page_rect, entrance_walls),
       page1,
       page2,
       page3,
       page4,
       page5,
       page6,
-      back: group(page_rect, exit),
+      back: group(page_rect, exit_walls),
     },
     pixels_per_inch: 200,
   })
+
+  // Second page: solution
+  const SMALL_CELL_SIZE = 16
+  const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
+
+  // Draw the walls small enough to fit in the top half of the printed page.
+  // This way the solution doesn't get cut off when folded and cut
+  const STYLE_WALLS_SMALL = Style.lines(Color.BLACK, 2)
+  const small_walls = render_walls(maze, SMALL_CELL_SIZE)
+
+  // Draw the solution path, extending it a little outside the entrance
+  // and exit for clarity
+  const path = get_path(solution, EXIT)
+  const extended_path = [EXIT.right().right(), ...path, ENTRANCE.left().left()]
+  const solution_path = render_path(extended_path, SMALL_CELL_SIZE)
+
+  // Center everything within the top half of the page. This will help compensate
+  // for imprecise alignment when double-sided printing on a consumer-grade printer.
+  const SOLUTION_DIMENSIONS = new Direction2P(cols * SMALL_CELL_SIZE, rows * SMALL_CELL_SIZE)
+  const TOP_HALF = Rect.from_dimensions(ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 1)))
+  const centered_solution = TOP_HALF.align(SOLUTION_DIMENSIONS, 'center', 'center')
+  const translate_center = Rigid.translation(centered_solution.position)
+
+  const solution_scene = group(
+    style(STYLE_OUTLINE, Rect.from_dimensions(PRINT_AREA)),
+    xform(
+      translate_center,
+      style(STYLE_WALLS_SMALL, ...small_walls),
+      style(Style.lines(Color.RED, 1), solution_path),
+    ),
+  )
 
   return {
     filename: 'maze-zine.pdf',
@@ -137,7 +148,11 @@ function maze_zines(): Printable {
     pages: [
       {
         scene: zine,
-        dimensions: ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2)),
+        dimensions: PRINT_AREA,
+      },
+      {
+        scene: solution_scene,
+        dimensions: PRINT_AREA,
       },
     ],
   }

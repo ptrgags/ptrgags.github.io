@@ -1,5 +1,5 @@
 import { FlagSet } from '../binary/FlagSet.js'
-import { Grid, type Index2D } from '../data_structures/Grid.js'
+import { Grid, type GridIndex } from '../data_structures/Grid.js'
 import { CardinalDirection, opposite } from '../data_structures/CardinalDirection.js'
 import { Random } from '../math/Random.js'
 import { DFS } from './DFS.js'
@@ -7,9 +7,9 @@ import { GridDFSTraversal } from '../data_structures/GridDFSTraversal.ts'
 import type { DFSTraversal } from './DFSTraversal.ts'
 
 export class MazeCell {
-  index: Index2D
+  index: GridIndex
   connection_flags: FlagSet
-  constructor(index: Index2D) {
+  constructor(index: GridIndex) {
     this.index = index
     this.connection_flags = new FlagSet(0, CardinalDirection.COUNT)
   }
@@ -29,7 +29,7 @@ export class MazeCell {
  * DFSTraversal to create a maze via the random DFS algorithm presented in
  * _Mazes for Programmers_ by Jamis Buck
  */
-class RandomDFSMazeTraversal implements DFSTraversal<Index2D, number> {
+class RandomDFSMazeTraversal implements DFSTraversal<GridIndex, number> {
   grid: Grid<MazeCell>
   grid_traversal: GridDFSTraversal<MazeCell>
   constructor(grid: Grid<MazeCell>) {
@@ -41,32 +41,26 @@ class RandomDFSMazeTraversal implements DFSTraversal<Index2D, number> {
     return this.grid_traversal.get_vertex_count()
   }
 
-  pick_start(visited_set: Set<number>): Index2D | undefined {
+  pick_start(visited_set: Set<number>): GridIndex | undefined {
     return this.grid_traversal.pick_start(visited_set)
   }
 
-  hash(index: Index2D): number {
+  hash(index: GridIndex): number {
     return this.grid_traversal.hash(index)
   }
 
-  get_neighbors(index: Index2D): Index2D[] {
+  get_neighbors(index: GridIndex): GridIndex[] {
     const neighbors_in_bounds = this.grid_traversal.get_neighbors(index)
     const current = this.grid.get(index)
 
     // We want the neighbors that are _not_ yet connected
     return neighbors_in_bounds.filter((x) => {
-      const direction = index.direction_to(x)
-
-      // shouldn't happen
-      if (direction === undefined) {
-        throw new Error('impossible: undefined direction to neighbor cell')
-      }
-
+      const direction = index.adj_direction(x)
       return !current.is_connected(direction)
     })
   }
 
-  order_neighbors(neighbor_indices: Index2D[]): Index2D[] {
+  order_neighbors(neighbor_indices: GridIndex[]): GridIndex[] {
     return Random.shuffle(neighbor_indices)
   }
 }

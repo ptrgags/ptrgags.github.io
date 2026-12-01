@@ -1,0 +1,114 @@
+import { FlagSet } from '../../lib/binary/FlagSet.ts'
+import { CardinalDirection } from '../../lib/data_structures/CardinalDirection.ts'
+import type { Grid, GridIndex } from '../../lib/data_structures/Grid.ts'
+import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
+import type { MazeCell } from '../../lib/maze/RandomDFSMaze.ts'
+import type { SolutionCell } from '../../lib/maze/solve_maze.ts'
+import type { Drawable } from '../../lib/primitives/Drawable.ts'
+import { LineSegment } from '../../lib/primitives/LineSegment.ts'
+import { Polyline } from '../../lib/primitives/Polyline.ts'
+import { Rect } from '../../lib/primitives/Rect.ts'
+import { group, style } from '../../lib/primitives/shorthand.ts'
+import { Oklch } from '../../lib/styling/Oklch.ts'
+import { Style } from '../../lib/styling/Style.ts'
+import { cell_center, cell_corners } from './cell_positions.ts'
+
+export function render_cell_walls(
+  index: GridIndex,
+  cell_size: number,
+  wall_flags: FlagSet,
+): LineSegment[] {
+  const { top_left, top_right, bottom_left, bottom_right } = cell_corners(index, cell_size)
+  const walls: LineSegment[] = []
+
+  if (wall_flags.has_flag(CardinalDirection.UP)) {
+    walls.push(new LineSegment(top_left, top_right))
+  }
+
+  if (wall_flags.has_flag(CardinalDirection.DOWN)) {
+    walls.push(new LineSegment(bottom_left, bottom_right))
+  }
+
+  if (wall_flags.has_flag(CardinalDirection.LEFT)) {
+    walls.push(new LineSegment(top_left, bottom_left))
+  }
+
+  if (wall_flags.has_flag(CardinalDirection.RIGHT)) {
+    walls.push(new LineSegment(top_right, bottom_right))
+  }
+
+  return walls
+}
+
+export function render_walls(maze: Grid<MazeCell>, cell_size: number): LineSegment[] {
+  const walls: LineSegment[] = []
+
+  maze.for_each((index, cell) => {
+    const wall_flags = new FlagSet(0, 4)
+
+    // always check the top and left sides
+    if (!cell.is_connected(CardinalDirection.LEFT)) {
+      wall_flags.set_flag(CardinalDirection.LEFT)
+    }
+    if (!cell.is_connected(CardinalDirection.UP)) {
+      wall_flags.set_flag(CardinalDirection.UP)
+    }
+
+    // if we're at the right/bottom edges, then also check the relevant
+    // boundary edges
+    const { i, j } = index
+    if (i === maze.rows - 1 && !cell.is_connected(CardinalDirection.DOWN)) {
+      wall_flags.set_flag(CardinalDirection.DOWN)
+    }
+    if (j === maze.cols - 1 && !cell.is_connected(CardinalDirection.RIGHT)) {
+      wall_flags.set_flag(CardinalDirection.RIGHT)
+    }
+
+    walls.push(...render_cell_walls(index, cell_size, wall_flags))
+  })
+
+  return walls
+}
+
+export function render_path(path: GridIndex[], cell_size: number): Polyline {
+  const vertices = path.map((x) => cell_center(x, cell_size))
+  return new Polyline({ vertices, closed: false })
+}
+
+export function render_all_paths(solution: Grid<SolutionCell>, cell_size: number): LineSegment[] {
+  const lines: LineSegment[] = []
+  solution.for_each((index, cell) => {
+    if (cell.parent === undefined) {
+      return
+    }
+
+    const center = cell_center(index, cell_size)
+    const parent_center = cell_center(cell.parent, cell_size)
+    lines.push(new LineSegment(center, parent_center))
+  })
+  return lines
+}
+
+export function render_depth_gradient(
+  solution: Grid<SolutionCell>,
+  cell_size: number,
+  start_color: Oklch,
+  end_color: Oklch,
+): Drawable {
+  const max_depth = solution.reduce((acc, cell) => Math.max(acc, cell.depth), 0)
+  const depth_steps = max_depth + 1
+  const gradient = Oklch.gradient(start_color, end_color, depth_steps)
+
+  const scale_factor = 0.5
+  const marker_dimensions = new Direction2P(cell_size, cell_size).scale(scale_factor)
+
+  const depth_gradient = solution.map_array((index, cell) => {
+    const center = cell_center(index, cell_size)
+    const depth_color = gradient[cell.depth % depth_steps]
+    const depth_style = Style.flat(depth_color)
+    const depth_rect = Rect.from_center(center, marker_dimensions)
+    return style(depth_style, depth_rect)
+  })
+
+  return group(...depth_gradient)
+}

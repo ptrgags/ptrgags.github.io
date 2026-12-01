@@ -48,8 +48,8 @@ export class DFS<I, H extends number | string> {
    * @param {function(I[])} callback A function to call at each visited cell. The value is a path to the current cell.
    * @param {Set<H> | undefined} visited A set of hashed indices to indicate which cells were visited
    */
-  dfs_tree(start_index: I, callback: (arg0: I[]) => any, visited: Set<H> | undefined) {
-    visited = visited ?? new Set()
+  dfs_tree(start_index: I, callback: (arg0: I[]) => any, visited?: Set<H>) {
+    visited = visited ?? new Set<H>()
 
     const stack: StackEntry<I>[] = [{ index: start_index, path: [start_index] }]
     while (stack.length > 0) {

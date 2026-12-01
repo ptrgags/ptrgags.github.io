@@ -1,27 +1,27 @@
 import { describe, it, expect } from 'vitest'
 import { DFS } from './DFS'
-import { Grid, Index2D } from '../data_structures/Grid.ts'
+import { Grid, GridIndex } from '../data_structures/Grid.ts'
 import { GridDFSTraversal } from '../data_structures/GridDFSTraversal.ts'
 
 // Make a grid that stores the index of each cell in the cell itself.
-function make_grid(): Grid<Index2D> {
-  const grid = new Grid<Index2D>(4, 4)
+function make_grid(): Grid<GridIndex> {
+  const grid = new Grid<GridIndex>(4, 4)
   grid.fill((index) => index)
   return grid
 }
 
-function make_simple_dfs<T>(grid: Grid<T>): DFS<Index2D, number> {
+function make_simple_dfs<T>(grid: Grid<T>): DFS<GridIndex, number> {
   const traversal = new GridDFSTraversal(grid)
   const dfs = new DFS(traversal)
   return dfs
 }
 
-function make_up_right_dfs<T>(grid: Grid<T>): DFS<Index2D, number> {
+function make_up_right_dfs<T>(grid: Grid<T>): DFS<GridIndex, number> {
   // Restrict the traversal to only use up and right. This will exercise
   // the DFS forest code as each row will be visited on a separate
   // tree traversal
   class UpRightTraversal<T> extends GridDFSTraversal<T> {
-    get_neighbors(index: Index2D): Index2D[] {
+    get_neighbors(index: GridIndex): GridIndex[] {
       return [this.grid.right(index), index.up()]
         .filter((x) => x !== undefined)
         .filter((x) => this.grid.in_bounds(x))
