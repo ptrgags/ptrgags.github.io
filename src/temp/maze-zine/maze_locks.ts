@@ -7,6 +7,30 @@ export interface MazeBranchCell {
   parent: GridIndex | undefined
 }
 
+function find_branch(branches: Grid<MazeBranchCell>, current: GridIndex): number {
+  const cell = branches.get(current)
+  if (cell.branch !== -1) {
+    return cell.branch
+  }
+
+  if (!cell.parent) {
+    throw new Error('find_branch called on entrance cell')
+  }
+  return find_branch(branches, cell.parent)
+}
+
+function mark_path(branches: Grid<MazeBranchCell>, start: GridIndex, branch_number: number) {
+  const cell = branches.get(start)
+  if (cell.branch !== -1) {
+    return
+  }
+
+  cell.branch = branch_number
+  if (cell.parent) {
+    mark_path(branches, cell.parent, branch_number)
+  }
+}
+
 export function mark_branches(solution: Grid<SolutionCell>, exit: GridIndex): Grid<MazeBranchCell> {
   const branches = new Grid<MazeBranchCell>(solution.rows, solution.cols)
   branches.fill((index) => {
@@ -22,6 +46,22 @@ export function mark_branches(solution: Grid<SolutionCell>, exit: GridIndex): Gr
     const cell = branches.get(index)
     cell.on_solution_path = true
     cell.branch = solution.get(index).depth
+  })
+
+  // now iterate over the grid
+  branches.for_each((index, cell) => {
+    if (cell.branch !== -1) {
+      // we've already visited this cell, skip it!
+      return
+    }
+
+    // follow the path backwards until we find the branch number on the
+    // solution path
+    const branch_number = find_branch(branches, index)
+
+    // now trace the path a second time, marking the number in every cell
+    // so we don't have to repeat work in future iterations.
+    mark_path(branches, index, branch_number)
   })
 
   return branches
