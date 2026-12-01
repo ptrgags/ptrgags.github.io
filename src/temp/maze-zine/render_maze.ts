@@ -4,6 +4,7 @@ import type { Grid, GridIndex } from '../../lib/data_structures/Grid.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import type { MazeCell } from '../../lib/maze/RandomDFSMaze.ts'
 import type { SolutionCell } from '../../lib/maze/solve_maze.ts'
+import { Circle } from '../../lib/primitives/Circle.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import { Group } from '../../lib/primitives/Group.ts'
 import { LineSegment } from '../../lib/primitives/LineSegment.ts'
@@ -15,7 +16,7 @@ import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { cell_center, cell_corners } from './cell_positions.ts'
-import type { MazeBranchCell } from './maze_locks.ts'
+import type { LockAndKey, MazeBranchCell } from './maze_locks.ts'
 
 export function render_cell_walls(
   index: GridIndex,
@@ -146,4 +147,25 @@ export function render_branches(
   })
 
   return style(text_style, ...labels)
+}
+
+export function render_locks_and_keys(
+  locks_and_keys: LockAndKey[],
+  styles: Style[],
+  cell_size: number,
+): Drawable {
+  const color_layers: Drawable[] = []
+
+  const LOCK_DIMENSIONS = new Direction2P(cell_size, cell_size)
+
+  locks_and_keys.forEach(({ key, lock }, i) => {
+    const key_center = cell_center(key, cell_size)
+    const lock_center = cell_center(lock, cell_size)
+
+    const lock_rect = Rect.from_center(lock_center, LOCK_DIMENSIONS)
+    const key_circle = new Circle(key_center, 0.5 * cell_size)
+    color_layers.push(style(styles[i], lock_rect, key_circle))
+  })
+
+  return group(...color_layers)
 }

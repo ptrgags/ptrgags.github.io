@@ -21,6 +21,7 @@ import {
   render_branches,
   render_cell_walls,
   render_depth_gradient,
+  render_locks_and_keys,
   render_path,
   render_walls,
 } from './render_maze.ts'
@@ -53,14 +54,20 @@ function one_maze(): Drawable {
     new Oklch(0.9, 0.1, 360),
   )
 
-  const locks_and_keys = place_locks_keys(branches, 5, EXIT)
-  console.log(locks_and_keys)
+  const LOCK_STYLES = [Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.MAGENTA].map((x) =>
+    Style.flat(x),
+  )
+
+  const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)
+  const lock_and_key_icons = render_locks_and_keys(locks_and_keys, LOCK_STYLES, CELL_SIZE)
 
   return group(
     style(Style.DEFAULT_LINES, ...render_walls(maze, CELL_SIZE)),
     style(Style.lines(Color.RED, 2), ...all_paths),
     //depth_gradient,
     branch_gradient,
+    lock_and_key_icons,
+    //branch_gradient,
     //style(Style.lines(Color.YELLOW, 4), render_path(solution_path, CELL_SIZE)),
   )
 }
