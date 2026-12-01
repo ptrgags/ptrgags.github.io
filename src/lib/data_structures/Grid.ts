@@ -48,13 +48,9 @@ export class GridIndex implements Index2D {
 
   /**
    * Get the coordinates of the left neighbor
-   * @returns {GridIndex | undefined} The left neighbor, or undefined if at the edge of the grid
+   * @returns {GridIndex} The left neighbor
    */
-  left(): GridIndex | undefined {
-    if (this.j === 0) {
-      return undefined
-    }
-
+  left(): GridIndex {
     return new GridIndex(this.i, this.j - 1)
   }
 
@@ -68,13 +64,9 @@ export class GridIndex implements Index2D {
 
   /**
    * Get the coordinates of the neighbor one row above
-   * @returns {GridIndex | undefined} The upwards neighbor, or undefined if at the edge of the grid
+   * @returns The upwards neighbor
    */
-  up(): GridIndex | undefined {
-    if (this.i === 0) {
-      return undefined
-    }
-
+  up(): GridIndex {
     return new GridIndex(this.i - 1, this.j)
   }
 

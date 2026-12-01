@@ -6,12 +6,13 @@ import { Point2P } from '../math/pga2d/Point2P.ts'
 import { Rect } from '../primitives/Rect.ts'
 
 describe('GridIndex', () => {
-  it('left returns undefined at left boundary', () => {
+  it('left returns negative value at left boundary', () => {
     const index = new GridIndex(1, 0)
 
     const result = index.left()
 
-    expect(result).toBeUndefined()
+    const expected = new GridIndex(1, -1)
+    expect(result).toEqual(expected)
   })
 
   it('left computes left neighbor', () => {
@@ -32,12 +33,13 @@ describe('GridIndex', () => {
     expect(result).toEqual(expected)
   })
 
-  it('up returns undefined at top boundary', () => {
+  it('up returns negative value at top boundary', () => {
     const index = new GridIndex(0, 1)
 
     const result = index.up()
 
-    expect(result).toBeUndefined()
+    const expected = new GridIndex(-1, 1)
+    expect(result).toEqual(expected)
   })
 
   it('up computes upwards neighbor', () => {
