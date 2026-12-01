@@ -1,4 +1,4 @@
-import { Index2D } from '../data_structures/Grid.ts'
+import { GridIndex } from '../data_structures/Grid.ts'
 import type { Dimensionlike } from '../primitives/Dimensionlike.ts'
 import type { Drawable } from '../primitives/Drawable.ts'
 import type { DrawingLibrary } from '../primitives/DrawingLibrary.ts'
@@ -11,10 +11,14 @@ import { ImageFrames } from './ImageFrames.ts'
  * Check if a patch of tiles will fit in the buffer and that there
  * are no mismatched row lengths
  * @param {Direction} grid_dimensions How many tiles wide/tall is the tilemap
- * @param {Index2D} dst_coord The top left corner of where the patch will be pasted
+ * @param {GridIndex} dst_coord The top left corner of where the patch will be pasted
  * @param {number[][]} src_indices
  */
-function check_patch(grid_dimensions: Dimensionlike, dst_coord: Index2D, src_indices: number[][]) {
+function check_patch(
+  grid_dimensions: Dimensionlike,
+  dst_coord: GridIndex,
+  src_indices: number[][],
+) {
   const { i, j } = dst_coord
   const max_width = grid_dimensions.width - j
   const max_height = grid_dimensions.height - i
@@ -63,7 +67,7 @@ export class Tilemap implements Drawable {
     this.map.position = value
   }
 
-  blit_tile(dst_coords: Index2D, src_index: number) {
+  blit_tile(dst_coords: GridIndex, src_index: number) {
     const dst_rect = this.map_frames.get_frame_2d(dst_coords)
     const src_rect = this.tileset_frames.get_frame(src_index)
 
@@ -71,7 +75,7 @@ export class Tilemap implements Drawable {
     lib.image_frame(this.tileset.image_id, src_rect, dst_rect.position)
   }
 
-  blit_patch(dst_coord: Index2D, src_indices: number[][]) {
+  blit_patch(dst_coord: GridIndex, src_indices: number[][]) {
     check_patch(this.map_frames.grid_dimensions, dst_coord, src_indices)
     const { i: start_row, j: start_col } = dst_coord
 
@@ -79,7 +83,7 @@ export class Tilemap implements Drawable {
     for (const [d_row, row] of src_indices.entries()) {
       for (const [d_col, index] of row.entries()) {
         const dst_rect = this.map_frames.get_frame_2d(
-          new Index2D(start_row + d_row, start_col + d_col),
+          new GridIndex(start_row + d_row, start_col + d_col),
         )
         const src_rect = this.tileset_frames.get_frame(index)
 
@@ -101,7 +105,7 @@ export class Tilemap implements Drawable {
       throw new Error('src_indices must match tilemap size!')
     }
 
-    this.blit_patch(new Index2D(0, 0), src_indices)
+    this.blit_patch(new GridIndex(0, 0), src_indices)
   }
 
   draw(lib: DrawingLibrary): void {

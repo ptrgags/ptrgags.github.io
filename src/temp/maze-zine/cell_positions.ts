@@ -1,8 +1,8 @@
-import type { Index2D } from '../../lib/data_structures/Grid.ts'
+import type { GridIndex } from '../../lib/data_structures/Grid.ts'
 import { vec2, type Vec2 } from '../../lib/primitives/Vec2.ts'
 
 export function cell_corners(
-  index: Index2D,
+  index: GridIndex,
   cell_size: number,
 ): { top_left: Vec2; top_right: Vec2; bottom_left: Vec2; bottom_right: Vec2 } {
   const left = index.j * cell_size
@@ -18,7 +18,7 @@ export function cell_corners(
   }
 }
 
-export function cell_center(index: Index2D, cell_size: number): Vec2 {
+export function cell_center(index: GridIndex, cell_size: number): Vec2 {
   const x = (index.j + 0.5) * cell_size
   const y = (index.i + 0.5) * cell_size
   return vec2(x, y)

@@ -1,4 +1,4 @@
-import type { Index2D } from '../data_structures/Grid.js'
+import type { GridIndex } from '../data_structures/Grid.js'
 import { Direction2P } from '../math/pga2d/Direction2P.js'
 import { Point2P } from '../math/pga2d/Point2P.js'
 import type { Dimensionlike } from '../primitives/Dimensionlike.js'
@@ -50,10 +50,10 @@ export class ImageFrames {
 
   /**
    * like get_frame() but indexed in 2D instead of 1D for convenience
-   * @param {Index2D} frame_index The (row, col) of the frame
+   * @param {GridIndex} frame_index The (row, col) of the frame
    * @returns {Rect} The bounds for that frame
    */
-  get_frame_2d(frame_index: Index2D): Rect {
+  get_frame_2d(frame_index: GridIndex): Rect {
     const { i, j } = frame_index
     const id = i * this.grid_dimensions.x + j
     return this.get_frame(id)

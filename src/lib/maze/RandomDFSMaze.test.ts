@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { generate_maze } from './RandomDFSMaze'
-import { griderator, Index2D } from '../data_structures/Grid.ts'
+import { griderator, GridIndex } from '../data_structures/Grid.ts'
 import { CardinalDirection } from '../data_structures/CardinalDirection.ts'
 
 describe('generate_maze', () => {
@@ -32,8 +32,8 @@ describe('generate_maze', () => {
 
     // First let's check the left/right connections
     griderator(maze.rows, maze.cols - 1, (i, j) => {
-      const left = new Index2D(i, j)
-      const right = new Index2D(i, j + 1)
+      const left = new GridIndex(i, j)
+      const right = new GridIndex(i, j + 1)
 
       // Either these both will be set or just one
       const connected_lr = maze.get(left).is_connected(CardinalDirection.RIGHT)
@@ -43,8 +43,8 @@ describe('generate_maze', () => {
 
     // Now the up/down connections
     griderator(maze.rows - 1, maze.cols, (i, j) => {
-      const up = new Index2D(i, j)
-      const down = new Index2D(i + 1, j)
+      const up = new GridIndex(i, j)
+      const down = new GridIndex(i + 1, j)
 
       // Either these both will be set or just one
       const connected_ud = maze.get(up).is_connected(CardinalDirection.DOWN)
@@ -58,9 +58,9 @@ describe('generate_maze', () => {
 
     // Check the left/right connections
     for (let i = 0; i < maze.rows; i++) {
-      const connected_left_edge = maze.get(new Index2D(i, 0)).is_connected(CardinalDirection.LEFT)
+      const connected_left_edge = maze.get(new GridIndex(i, 0)).is_connected(CardinalDirection.LEFT)
       const connected_right_edge = maze
-        .get(new Index2D(i, maze.cols - 1))
+        .get(new GridIndex(i, maze.cols - 1))
         .is_connected(CardinalDirection.RIGHT)
 
       expect(connected_left_edge).toBe(false)
@@ -69,9 +69,9 @@ describe('generate_maze', () => {
 
     // Check the up/down connections
     for (let i = 0; i < maze.cols; i++) {
-      const connected_top_edge = maze.get(new Index2D(0, i)).is_connected(CardinalDirection.UP)
+      const connected_top_edge = maze.get(new GridIndex(0, i)).is_connected(CardinalDirection.UP)
       const connected_bottom_edge = maze
-        .get(new Index2D(maze.rows - 1, i))
+        .get(new GridIndex(maze.rows - 1, i))
         .is_connected(CardinalDirection.DOWN)
 
       expect(connected_top_edge).toBe(false)

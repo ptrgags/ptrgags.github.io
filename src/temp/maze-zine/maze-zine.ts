@@ -4,7 +4,7 @@ import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
 import { ATC_SCREEN } from '../../core/dimensions.ts'
 import { generate_maze } from '../../lib/maze/RandomDFSMaze.ts'
-import { Index2D } from '../../lib/data_structures/Grid.ts'
+import { GridIndex } from '../../lib/data_structures/Grid.ts'
 import { CardinalDirection } from '../../lib/data_structures/CardinalDirection.ts'
 import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 import { vec2 } from '../../lib/primitives/Vec2.ts'
@@ -29,7 +29,7 @@ function one_maze(): Drawable {
   const CELL_SIZE = 25
   const GRID_DIMENSIONS = ATC_SCREEN.dimensions.scale(1 / CELL_SIZE)
   const maze = generate_maze(GRID_DIMENSIONS.height, GRID_DIMENSIONS.width)
-  const solution = solve_maze(maze, new Index2D(0, 0))
+  const solution = solve_maze(maze, new GridIndex(0, 0))
 
   const all_paths = render_all_paths(solution, CELL_SIZE)
 
@@ -38,7 +38,7 @@ function one_maze(): Drawable {
   const END_COLOR = new Oklch(0.9, 0.1, HUE)
 
   const depth_gradient = render_depth_gradient(solution, CELL_SIZE, START_COLOR, END_COLOR)
-  const solution_path = get_path(solution, new Index2D(27, 19))
+  const solution_path = get_path(solution, new GridIndex(27, 19))
 
   return group(
     style(Style.DEFAULT_LINES, ...render_walls(maze, CELL_SIZE)),
@@ -58,8 +58,8 @@ function maze_zines(): Printable {
   const maze = generate_maze(rows, cols)
 
   // Compute the solution up before we carve the entrance and exit
-  const ENTRANCE = new Index2D(rows - 4, 0)
-  const EXIT = new Index2D(2, cols - 1)
+  const ENTRANCE = new GridIndex(rows - 4, 0)
+  const EXIT = new GridIndex(2, cols - 1)
   const solution = solve_maze(maze, ENTRANCE)
 
   // Open up an entrance and exit
@@ -75,9 +75,12 @@ function maze_zines(): Printable {
 
   // Slice the maze into 6 pages since some will be rotated upside-down
   const [page1, page2, page3, page4, page5, page6] = range(6).map((i) => {
-    const subgrid = maze.subgrid(new Index2D(0, i * page_cols), new Direction2P(page_cols, rows))
+    const subgrid = maze.subgrid(new GridIndex(0, i * page_cols), new Direction2P(page_cols, rows))
     return group(page_rect, style(STYLE_WALLS, ...render_walls(subgrid, BIG_CELL_SIZE)))
   })
+
+  // versatile?
+  const TOP_AND_BOTTOM = rend
 
   // Draw the entrance and exit on the covers
   const entrance_x = (page_cols - 1) * BIG_CELL_SIZE

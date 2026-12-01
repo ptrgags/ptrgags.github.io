@@ -1,14 +1,14 @@
-import { Grid, type Index2D } from '../data_structures/Grid.ts'
+import { Grid, type GridIndex } from '../data_structures/Grid.ts'
 import { GridDFSTraversal } from '../data_structures/GridDFSTraversal.ts'
 import { DFS } from './DFS.ts'
 import type { DFSTraversal } from './DFSTraversal.ts'
 import type { MazeCell } from './RandomDFSMaze.ts'
 
-class SingleSourceTraversal implements DFSTraversal<Index2D, number> {
-  source: Index2D
+class SingleSourceTraversal implements DFSTraversal<GridIndex, number> {
+  source: GridIndex
   grid: Grid<MazeCell>
   grid_traversal: GridDFSTraversal<MazeCell>
-  constructor(grid: Grid<MazeCell>, source: Index2D) {
+  constructor(grid: Grid<MazeCell>, source: GridIndex) {
     this.grid = grid
     this.grid_traversal = new GridDFSTraversal(grid)
     this.source = source
@@ -18,11 +18,11 @@ class SingleSourceTraversal implements DFSTraversal<Index2D, number> {
     return this.grid_traversal.get_vertex_count()
   }
 
-  hash(index: Index2D): number {
+  hash(index: GridIndex): number {
     return this.grid_traversal.hash(index)
   }
 
-  pick_start(visited_set: Set<number>): Index2D | undefined {
+  pick_start(visited_set: Set<number>): GridIndex | undefined {
     if (visited_set.has(this.hash(this.source))) {
       return undefined
     }
@@ -30,7 +30,7 @@ class SingleSourceTraversal implements DFSTraversal<Index2D, number> {
     return this.source
   }
 
-  get_neighbors(index: Index2D): Index2D[] {
+  get_neighbors(index: GridIndex): GridIndex[] {
     const neighbors_in_bounds = this.grid_traversal.get_neighbors(index)
     const current = this.grid.get(index)
 
@@ -41,7 +41,7 @@ class SingleSourceTraversal implements DFSTraversal<Index2D, number> {
     })
   }
 
-  order_neighbors(neighbor_indices: Index2D[]): Index2D[] {
+  order_neighbors(neighbor_indices: GridIndex[]): GridIndex[] {
     // order isn't important here
     return neighbor_indices
   }
@@ -49,7 +49,7 @@ class SingleSourceTraversal implements DFSTraversal<Index2D, number> {
 
 export interface SolutionCell {
   // parent cell. undefined for the parent cell
-  parent: Index2D | undefined
+  parent: GridIndex | undefined
   // how many steps to reach the entrance along the shortest path
   depth: number
 }
@@ -60,7 +60,7 @@ export interface SolutionCell {
  * @param entrance
  * @returns
  */
-export function solve_maze(maze: Grid<MazeCell>, entrance: Index2D): Grid<SolutionCell> {
+export function solve_maze(maze: Grid<MazeCell>, entrance: GridIndex): Grid<SolutionCell> {
   const traversal = new SingleSourceTraversal(maze, entrance)
   const dfs = new DFS(traversal)
 
@@ -91,7 +91,7 @@ export function solve_maze(maze: Grid<MazeCell>, entrance: Index2D): Grid<Soluti
  * @param destination The desired destination from the entrance
  * @returns path [entrance, cell1, cell2, ..., cellk, destination]
  */
-export function get_path(solution: Grid<SolutionCell>, destination: Index2D): Index2D[] {
+export function get_path(solution: Grid<SolutionCell>, destination: GridIndex): GridIndex[] {
   let current_index = destination
   let current = solution.get(current_index)
   const path = [current_index]

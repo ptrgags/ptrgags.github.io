@@ -1,6 +1,6 @@
 import { FlagSet } from '../../lib/binary/FlagSet.ts'
 import { CardinalDirection } from '../../lib/data_structures/CardinalDirection.ts'
-import type { Grid, Index2D } from '../../lib/data_structures/Grid.ts'
+import type { Grid, GridIndex } from '../../lib/data_structures/Grid.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import type { MazeCell } from '../../lib/maze/RandomDFSMaze.ts'
 import type { SolutionCell } from '../../lib/maze/solve_maze.ts'
@@ -14,7 +14,7 @@ import { Style } from '../../lib/styling/Style.ts'
 import { cell_center, cell_corners } from './cell_positions.ts'
 
 export function render_cell_walls(
-  index: Index2D,
+  index: GridIndex,
   cell_size: number,
   wall_flags: FlagSet,
 ): LineSegment[] {
@@ -70,7 +70,7 @@ export function render_walls(maze: Grid<MazeCell>, cell_size: number): LineSegme
   return walls
 }
 
-export function render_path(path: Index2D[], cell_size: number): Polyline {
+export function render_path(path: GridIndex[], cell_size: number): Polyline {
   const vertices = path.map((x) => cell_center(x, cell_size))
   return new Polyline({ vertices, closed: false })
 }

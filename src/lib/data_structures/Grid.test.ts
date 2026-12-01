@@ -1,5 +1,5 @@
 import { describe, it, expect, test } from 'vitest'
-import { Grid, griderator, Index2D } from './Grid'
+import { Grid, griderator, GridIndex } from './Grid'
 import { CardinalDirection } from './CardinalDirection'
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
@@ -7,7 +7,7 @@ import { Rect } from '../primitives/Rect.ts'
 
 describe('Index2D', () => {
   it('left returns undefined at left boundary', () => {
-    const index = new Index2D(1, 0)
+    const index = new GridIndex(1, 0)
 
     const result = index.left()
 
@@ -15,25 +15,25 @@ describe('Index2D', () => {
   })
 
   it('left computes left neighbor', () => {
-    const index = new Index2D(1, 5)
+    const index = new GridIndex(1, 5)
 
     const result = index.left()
 
-    const expected = new Index2D(1, 4)
+    const expected = new GridIndex(1, 4)
     expect(result).toEqual(expected)
   })
 
   it('right computes right neighbor', () => {
-    const index = new Index2D(1, 5)
+    const index = new GridIndex(1, 5)
 
     const result = index.right()
 
-    const expected = new Index2D(1, 6)
+    const expected = new GridIndex(1, 6)
     expect(result).toEqual(expected)
   })
 
   it('up returns undefined at top boundary', () => {
-    const index = new Index2D(0, 1)
+    const index = new GridIndex(0, 1)
 
     const result = index.up()
 
@@ -41,26 +41,26 @@ describe('Index2D', () => {
   })
 
   it('up computes upwards neighbor', () => {
-    const index = new Index2D(1, 5)
+    const index = new GridIndex(1, 5)
 
     const result = index.up()
 
-    const expected = new Index2D(0, 5)
+    const expected = new GridIndex(0, 5)
     expect(result).toEqual(expected)
   })
 
   it('down computes downwards neighbor', () => {
-    const index = new Index2D(1, 5)
+    const index = new GridIndex(1, 5)
 
     const result = index.down()
 
-    const expected = new Index2D(2, 5)
+    const expected = new GridIndex(2, 5)
     expect(result).toEqual(expected)
   })
 
   describe('direction_to', () => {
     it('with same index returns undefined', () => {
-      const index = new Index2D(1, 5)
+      const index = new GridIndex(1, 5)
 
       const result = index.direction_to(index)
 
@@ -68,8 +68,8 @@ describe('Index2D', () => {
     })
 
     it('with non-adjacent index returns undefined', () => {
-      const a = new Index2D(1, 5)
-      const b = new Index2D(3, 5)
+      const a = new GridIndex(1, 5)
+      const b = new GridIndex(3, 5)
 
       const result = a.direction_to(b)
 
@@ -82,8 +82,8 @@ describe('Index2D', () => {
       ['left', 1, 4, CardinalDirection.LEFT],
       ['down', 2, 5, CardinalDirection.DOWN],
     ])('with adjacent cell returns the correct direction: %s', (label, i, j, expected) => {
-      const a = new Index2D(1, 5)
-      const neighbor = new Index2D(i, j)
+      const a = new GridIndex(1, 5)
+      const neighbor = new GridIndex(i, j)
 
       const result = a.direction_to(neighbor)
 
@@ -93,7 +93,7 @@ describe('Index2D', () => {
 
   describe('to_world', () => {
     it('computes correct position without offset', () => {
-      const index = new Index2D(1, 3)
+      const index = new GridIndex(1, 3)
       const offset = Point2P.ORIGIN
       const stride = new Direction2P(2, 4)
 
@@ -104,7 +104,7 @@ describe('Index2D', () => {
     })
 
     it('computes correct position with offset', () => {
-      const index = new Index2D(1, 3)
+      const index = new GridIndex(1, 3)
       const offset = new Point2P(4, 4)
       const stride = new Direction2P(2, 4)
 
@@ -171,13 +171,13 @@ describe('Grid', () => {
 
     const expected = [
       // first row
-      { right: new Index2D(0, 0) },
-      { left: new Index2D(0, 0), right: new Index2D(0, 1) },
-      { left: new Index2D(0, 1) },
+      { right: new GridIndex(0, 0) },
+      { left: new GridIndex(0, 0), right: new GridIndex(0, 1) },
+      { left: new GridIndex(0, 1) },
       // second row
-      { right: new Index2D(1, 0) },
-      { left: new Index2D(1, 0), right: new Index2D(1, 1) },
-      { left: new Index2D(1, 1) },
+      { right: new GridIndex(1, 0) },
+      { left: new GridIndex(1, 0), right: new GridIndex(1, 1) },
+      { left: new GridIndex(1, 1) },
     ]
     expect(result).toEqual(expected)
   })
@@ -189,13 +189,13 @@ describe('Grid', () => {
 
     const expected = [
       // first column
-      { below: new Index2D(0, 0) },
-      { above: new Index2D(0, 0), below: new Index2D(1, 0) },
-      { above: new Index2D(1, 0) },
+      { below: new GridIndex(0, 0) },
+      { above: new GridIndex(0, 0), below: new GridIndex(1, 0) },
+      { above: new GridIndex(1, 0) },
       // second column
-      { below: new Index2D(0, 1) },
-      { above: new Index2D(0, 1), below: new Index2D(1, 1) },
-      { above: new Index2D(1, 1) },
+      { below: new GridIndex(0, 1) },
+      { above: new GridIndex(0, 1), below: new GridIndex(1, 1) },
+      { above: new GridIndex(1, 1) },
     ]
     expect(result).toEqual(expected)
   })
@@ -222,7 +222,7 @@ describe('Grid', () => {
       return i * 2 + j
     })
 
-    const indices: Index2D[] = []
+    const indices: GridIndex[] = []
     const values: number[] = []
     grid.for_each((index, value) => {
       indices.push(index)
@@ -230,10 +230,10 @@ describe('Grid', () => {
     })
 
     const expected_indices = [
-      new Index2D(0, 0),
-      new Index2D(0, 1),
-      new Index2D(1, 0),
-      new Index2D(1, 1),
+      new GridIndex(0, 0),
+      new GridIndex(0, 1),
+      new GridIndex(1, 0),
+      new GridIndex(1, 1),
     ]
     const expected_values = [0, 1, 2, 3]
     expect(indices).toEqual(expected_indices)
@@ -279,13 +279,13 @@ describe('Grid', () => {
     const grid = new Grid(4, 4)
 
     expect(() => {
-      grid.set(new Index2D(4, 0), 'oops')
+      grid.set(new GridIndex(4, 0), 'oops')
     }).toThrow('index out of bounds')
   })
 
   it('set_2d sets value', () => {
     const grid = new Grid(4, 4)
-    const index = new Index2D(2, 1)
+    const index = new GridIndex(2, 1)
 
     grid.set(index, 'foo')
     const result = grid.get(index)
@@ -297,7 +297,7 @@ describe('Grid', () => {
     const grid = new Grid(4, 4)
 
     expect(() => {
-      grid.get(new Index2D(4, 0))
+      grid.get(new GridIndex(4, 0))
     }).toThrow('index out of bounds')
   })
 
@@ -306,7 +306,7 @@ describe('Grid', () => {
     grid.fill((index) => {
       return index
     })
-    const index = new Index2D(2, 1)
+    const index = new GridIndex(2, 1)
 
     const result = grid.get(index)
     expect(result).toEqual(index)
@@ -314,7 +314,7 @@ describe('Grid', () => {
 
   it('hash with 2D index returns 1D array index', () => {
     const grid = new Grid(2, 3)
-    const index = new Index2D(1, 1)
+    const index = new GridIndex(1, 1)
 
     const result = grid.hash(index)
 
@@ -325,7 +325,7 @@ describe('Grid', () => {
 
   it('right with index at right edge returns undefined', () => {
     const grid = new Grid(4, 4)
-    const on_edge = new Index2D(0, 3)
+    const on_edge = new GridIndex(0, 3)
 
     const result = grid.right(on_edge)
 
@@ -334,17 +334,17 @@ describe('Grid', () => {
 
   it('right with index in bounds returns right neighbor', () => {
     const grid = new Grid(4, 4)
-    const index = new Index2D(0, 2)
+    const index = new GridIndex(0, 2)
 
     const result = grid.right(index)
 
-    const expected = new Index2D(0, 3)
+    const expected = new GridIndex(0, 3)
     expect(result).toEqual(expected)
   })
 
   it('down with index at bottom edge returns undefined', () => {
     const grid = new Grid(4, 4)
-    const on_edge = new Index2D(3, 0)
+    const on_edge = new GridIndex(3, 0)
 
     const result = grid.down(on_edge)
 
@@ -353,65 +353,70 @@ describe('Grid', () => {
 
   it('down with index in bounds returns downward neighbor', () => {
     const grid = new Grid(4, 4)
-    const index = new Index2D(2, 0)
+    const index = new GridIndex(2, 0)
 
     const result = grid.down(index)
 
-    const expected = new Index2D(3, 0)
+    const expected = new GridIndex(3, 0)
     expect(result).toEqual(expected)
   })
 
   it('get_neighbors with index out of bounds returns empty array', () => {
     const grid = new Grid(4, 4)
-    const index = new Index2D(10, 5)
+    const index = new GridIndex(10, 5)
 
     const result = grid.get_neighbors(index)
 
-    const expected: Index2D[] = []
+    const expected: GridIndex[] = []
     expect(result).toEqual(expected)
   })
 
   it('get_neighbors with index in the middle of the grid returns 4 neighbors in CCW order', () => {
     const grid = new Grid(4, 4)
-    const index = new Index2D(2, 1)
+    const index = new GridIndex(2, 1)
 
     const result = grid.get_neighbors(index)
 
-    const expected = [new Index2D(2, 2), new Index2D(1, 1), new Index2D(2, 0), new Index2D(3, 1)]
+    const expected = [
+      new GridIndex(2, 2),
+      new GridIndex(1, 1),
+      new GridIndex(2, 0),
+      new GridIndex(3, 1),
+    ]
     expect(result).toEqual(expected)
   })
 
   it('get_neighbors with index on right edge returns 3 neighbors in CCW order', () => {
     const grid = new Grid(4, 4)
-    const index = new Index2D(2, 3)
+    const index = new GridIndex(2, 3)
 
     const result = grid.get_neighbors(index)
 
-    const expected = [new Index2D(1, 3), new Index2D(2, 2), new Index2D(3, 3)]
+    const expected = [new GridIndex(1, 3), new GridIndex(2, 2), new GridIndex(3, 3)]
     expect(result).toEqual(expected)
   })
 
   it('get_neighbors with index on bottom edge returns 3 neighbors in CCW order', () => {
     const grid = new Grid(4, 4)
-    const index = new Index2D(3, 2)
+    const index = new GridIndex(3, 2)
 
     const result = grid.get_neighbors(index)
 
-    const expected = [new Index2D(3, 3), new Index2D(2, 2), new Index2D(3, 1)]
+    const expected = [new GridIndex(3, 3), new GridIndex(2, 2), new GridIndex(3, 1)]
     expect(result).toEqual(expected)
   })
 
   it('get_neighbors with index in corner returns 2 neighbors in CCW order', () => {
     const grid = new Grid(4, 4)
-    const index = new Index2D(3, 0)
+    const index = new GridIndex(3, 0)
 
     const result = grid.get_neighbors(index)
 
     const expected = [
       // right
-      new Index2D(3, 1),
+      new GridIndex(3, 1),
       // up
-      new Index2D(2, 0),
+      new GridIndex(2, 0),
     ]
     expect(result).toEqual(expected)
   })
