@@ -138,7 +138,9 @@ export function render_branches(
 
     // Mark missing cells in white, that would indicate a bug.
     const depth_color = cell.branch !== -1 ? gradient[cell.branch % depth_steps] : Oklch.grey(1.0)
-    const depth_style = Style.flat(depth_color)
+    const depth_style = cell.on_solution_path
+      ? Style.flat(depth_color)
+      : Style.lines(depth_color, 2)
     const depth_rect = Rect.from_center(center, marker_dimensions)
     return group(style(depth_style, depth_rect), style(Style.DEFAULT_FLAT, label))
   })
