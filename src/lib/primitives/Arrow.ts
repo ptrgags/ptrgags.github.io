@@ -9,8 +9,8 @@ import type { Vec2 } from './Vec2.ts'
  * unit normal and unit tangent at the end points
  */
 export interface ArrowCompatible {
-  start_frame: CRS2
-  end_frame: CRS2
+  get start_frame(): CRS2
+  get end_frame(): CRS2
 }
 
 export enum ArrowParts {
