@@ -6,11 +6,9 @@ import { zip } from '../../lib/iteration/zip.ts'
 import { CRS12 } from '../../lib/math/CRS12.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { AngleOrientation, ArcAngles } from '../../lib/primitives/ArcAngles.ts'
-import { ArcArrow, type ArrowOptions } from '../../lib/primitives/ArcArrow.ts'
+import { Arrow, type ArrowOptions } from '../../lib/primitives/Arrow.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
 import { CircularArc } from '../../lib/primitives/CircularArc.ts'
-import type { Drawable } from '../../lib/primitives/Drawable.ts'
-import type { DrawingLibrary } from '../../lib/primitives/DrawingLibrary.ts'
 import { Path } from '../../lib/primitives/Path.ts'
 import type { Vec2 } from '../../lib/primitives/Vec2.ts'
 
@@ -142,23 +140,21 @@ export class NumberLineArcs {
     return new Path({ parts: arcs, closed })
   }
 
-  make_arrow(a: number, b: number, arrow_options: Partial<ArrowOptions> = {}): ArcArrow {
+  make_arrow(a: number, b: number, arrow_options: Partial<ArrowOptions> = {}): Arrow {
     const arc = this.make_arc(a, b)
 
-    return new ArcArrow({
-      circle: arc.circle,
-      angles: arc.angles,
+    return new Arrow({
+      curve: arc,
       ...arrow_options,
     })
   }
 
-  make_arrows(points: number[], arrow_options: Partial<ArrowOptions> = {}): ArcArrow[] {
+  make_arrows(points: number[], arrow_options: Partial<ArrowOptions> = {}): Arrow[] {
     const arcs = make_arcs(this.crs, points, this.arc_convention)
     return arcs.map(
       (x) =>
-        new ArcArrow({
-          circle: x.circle,
-          angles: x.angles,
+        new Arrow({
+          curve: x,
           ...arrow_options,
         }),
     )

@@ -9,7 +9,6 @@ import { Oklch } from '../../lib/styling/Oklch.ts'
 import { CircularArc } from '../../lib/primitives/CircularArc.ts'
 import { AngleOrientation, ArcAngles } from '../../lib/primitives/ArcAngles.ts'
 import { Color } from '../../lib/styling/Color.ts'
-import { ArcArrow, ArrowParts } from '../../lib/primitives/ArcArrow.ts'
 import { CircularMotion } from '../../lib/animation/CircularMotion.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { Text } from '../../lib/primitives/Text.ts'
@@ -18,6 +17,7 @@ import type { Vec2 } from '../../lib/primitives/Vec2.ts'
 import { Wave } from '../../lib/animation/Wave.ts'
 import { AngleAnnotation } from '../../lib/primitives/AngleAnnotation.ts'
 import { SWATCH } from '../../core/dimensions.ts'
+import { Arrow } from '../../lib/primitives/Arrow.ts'
 
 const MAIN_CIRCLE = new Circle({ x: 128, y: 128 }, 64)
 const LABEL_CIRCLE = new Circle(MAIN_CIRCLE.center, 96)
@@ -45,8 +45,8 @@ function arc_concept(): Drawable {
 }
 
 class StartEndOrientation implements SceneP5 {
-  pos_arc: ArcArrow
-  neg_arc: ArcArrow
+  pos_arc: CircularArc
+  neg_arc: CircularArc
 
   start_label: Text
   end_label: Text
@@ -68,22 +68,14 @@ class StartEndOrientation implements SceneP5 {
     this.anim_start = new CircularMotion(circle, 1 / 16)
     this.anim_end = new CircularMotion(circle, 1 / 4, Math.PI / 4)
 
-    this.pos_arc = new ArcArrow({
-      circle,
-      angles: new ArcAngles(0, 0, AngleOrientation.POSITIVE),
-    })
-
-    this.neg_arc = new ArcArrow({
-      circle,
-      angles: new ArcAngles(0, 0, AngleOrientation.NEGATIVE),
-    })
-
-    this.annotation_start = new AngleAnnotation({
-      center: MAIN_CIRCLE.center,
-      angle: 0,
-      radius_arc: 16,
-      radius_tip: 80,
-    })
+    ;((this.pos_arc = new CircularArc(circle, new ArcAngles(0, 0, AngleOrientation.POSITIVE))),
+      (this.neg_arc = new CircularArc(circle, new ArcAngles(0, 0, AngleOrientation.NEGATIVE))),
+      (this.annotation_start = new AngleAnnotation({
+        center: MAIN_CIRCLE.center,
+        angle: 0,
+        radius_arc: 16,
+        radius_tip: 80,
+      })))
     this.annotation_end = new AngleAnnotation({
       center: MAIN_CIRCLE.center,
       angle: 0,
@@ -98,7 +90,7 @@ class StartEndOrientation implements SceneP5 {
 
     this.primitive = group(
       style(Style.lines(COLOR_GREY, 2), circle, this.annotation_start, this.annotation_end),
-      style(Style.lines(COLOR_POSITIVE, 2), this.pos_arc),
+      style(Style.lines(COLOR_POSITIVE, 2), new Arrow({ curve: this.pos_arc })),
       style(Style.lines(COLOR_NEGATIVE, 2), this.neg_arc),
       style(Style.lines(COLOR_NEUTRAL, 2)),
       style(STYLE_LABEL_NEUTRAL, this.start_label, this.end_label),
