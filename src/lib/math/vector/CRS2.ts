@@ -12,6 +12,24 @@ export class CRS2 {
     this.basis_y = Direction2P.from_vec2(basis_y)
   }
 
+  /**
+   * Compute a tangent frame with
+   * origin = origin
+   * x = unit_tangent
+   * y = unit_normal = rot4(unit_tangent)
+   *
+   * NOTE: the y direction is always rotated in the positive direction from
+   * the x-axis. On the screen, this will be CLOCKWISE
+   * @param origin Origin of the basis
+   * @param unit_tangent Tangent direction
+   * @returns CRS with both tangent and normal
+   */
+  static tangent_frame(origin: Vec2, unit_tangent: Vec2): CRS2 {
+    const tangent_dir = Direction2P.from_vec2(unit_tangent)
+    const normal_dir = tangent_dir.rot90()
+    return new CRS2(origin, tangent_dir, normal_dir)
+  }
+
   position(coords: Vec2): Point2P {
     return this.origin.add(this.offset(coords))
   }
