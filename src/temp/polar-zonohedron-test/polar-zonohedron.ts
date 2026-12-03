@@ -5,7 +5,9 @@ import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { Point2P } from '../../lib/math/pga2d/Point2P.ts'
 import { vec3, VSVec3, type Vec3 } from '../../lib/math/vector/Vec3.ts'
 import { Mesh } from '../../lib/mesh/Mesh.ts'
+import { Arrow, ArrowParts } from '../../lib/primitives/Arrow.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
+import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 import { Polyline } from '../../lib/primitives/Polyline.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
 import { Text } from '../../lib/primitives/Text.ts'
@@ -20,7 +22,6 @@ import type { LazyShader } from '../../lib/webgpu/LazyShader.ts'
 import type { ShapeMachineSketch } from '../../lib/webgpu/machines/ShapeMachine.ts'
 import { SHADER_LIBRARY } from '../../lib/webgpu/ShaderLibrary.ts'
 import { make_shape_sketch } from '../../lib/webgpu/sketches.ts'
-import { Arrow, ArrowParts } from './Arrow.ts'
 import SHADER from './polar-zonohedron-mango.wgsl?url'
 
 export class PolarZonohedron {
@@ -285,11 +286,13 @@ export function printable_pattern(pixels_per_inch: number): [Drawable, Direction
   }
 
   const grain_arrow = new Arrow({
-    start: VSVec2.add(visual_center, new Direction2P(-25, 20)),
-    end: VSVec2.add(visual_center, new Direction2P(25, 20)),
+    curve: new LineSegment(
+      VSVec2.add(visual_center, new Direction2P(-25, 20)),
+      VSVec2.add(visual_center, new Direction2P(25, 20)),
+    ),
     tip: ArrowParts.ARROW_BOTH,
     tail: ArrowParts.ARROW_BOTH,
-    arrow_radii: new Direction2P(10, 5),
+    radii: new Direction2P(10, 5),
   })
 
   return [
