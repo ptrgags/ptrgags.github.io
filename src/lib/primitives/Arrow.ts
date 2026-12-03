@@ -76,7 +76,7 @@ export class Arrow implements Drawable {
     }
 
     if (this.tail > 0) {
-      const tail_frame = this.curve.end_frame
+      const tail_frame = this.curve.start_frame
       const start = tail_frame.origin
 
       if ((this.tail & ArrowParts.BOUNDARY_UPPER) === ArrowParts.BOUNDARY_UPPER) {
