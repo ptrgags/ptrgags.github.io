@@ -92,18 +92,13 @@ export class BezierCurve implements Equals<BezierCurve>, Drawable, ArrowCompatib
 
   get start_frame(): CRS2 {
     // control point a sets the origin, the direction ab sets the tangent direction
-    const a = Direction2P.from_vec2(this.a)
-    const b = Direction2P.from_vec2(this.b)
-    const tangent = Direction2P.direction_between(a, b)
-    return CRS2.tangent_frame(a, tangent)
+    const tangent = Direction2P.direction_between(this.a, this.b)
+    return CRS2.tangent_frame(this.a, tangent)
   }
 
   get end_frame(): CRS2 {
     // control point d sets the origin, direction cd sets the tangent direction
-    const c = Direction2P.from_vec2(this.c)
-    const d = Direction2P.from_vec2(this.d)
-
-    const tangent = Direction2P.direction_between(c, d)
-    return CRS2.tangent_frame(d, tangent)
+    const tangent = Direction2P.direction_between(this.c, this.d)
+    return CRS2.tangent_frame(this.d, tangent)
   }
 }
