@@ -1,5 +1,5 @@
 import { ATC_SCREEN, SWATCH, SWATCH_WIDE } from '../../core/dimensions.ts'
-import { CRS12 } from '../../lib/math/CRS12.ts'
+import { CRS12 } from '../../lib/math/vector/CRS12.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { Point2P } from '../../lib/math/pga2d/Point2P.ts'
 import {

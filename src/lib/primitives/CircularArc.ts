@@ -1,13 +1,15 @@
 import { divmod } from '../math/divmod.ts'
 import { is_nearly } from '../math/is_nearly.ts'
+import { CRS2 } from '../math/vector/CRS2.ts'
 import { quarter_circle_bezier, small_arc_bezier } from './arc_to_bezier.ts'
 import { AngleOrientation, type ArcAngles } from './ArcAngles.ts'
+import type { ArrowCompatible } from './Arrow.ts'
 import { BezierCurve } from './BezierCurve.ts'
 import type { Circle } from './Circle.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 
-export class CircularArc implements Drawable {
+export class CircularArc implements Drawable, ArrowCompatible {
   circle: Circle
   angles: ArcAngles
 
@@ -76,5 +78,17 @@ export class CircularArc implements Drawable {
     const r = this.circle.radius
     const { start_angle, end_angle, orientation } = this.angles
     lib.arc(x, y, r, start_angle, end_angle, orientation)
+  }
+
+  get start_frame(): CRS2 {
+    const origin = this.circle.position(this.angles.start_angle)
+    const tangent = this.angles.unit_tangent(0)
+    return CRS2.tangent_frame(origin, tangent)
+  }
+
+  get end_frame(): CRS2 {
+    const origin = this.circle.position(this.angles.end_angle)
+    const tangent = this.angles.unit_tangent(1)
+    return CRS2.tangent_frame(origin, tangent)
   }
 }
