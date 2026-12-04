@@ -78,7 +78,7 @@ export class Direction2P implements Vec2, Dimensionlike {
    * @param a the first point
    * @param b the second point
    */
-  static unit_tangent(a: Vec2, b: Vec2): Direction2P {
+  static direction_between(a: Vec2, b: Vec2): Direction2P {
     const displacement_a = Direction2P.from_vec2(a)
     const displacement_b = Direction2P.from_vec2(b)
     return displacement_b.sub(displacement_a).normalize()

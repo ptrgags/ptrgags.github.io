@@ -27,7 +27,7 @@ export class Polyline implements Drawable, ArrowCompatible {
       throw new Error('Polyline tangent frames require at least 2 points')
     }
 
-    const unit_tangent = Direction2P.unit_tangent(this.points[0], this.points[1])
+    const unit_tangent = Direction2P.direction_between(this.points[0], this.points[1])
     return CRS2.tangent_frame(this.points[0], unit_tangent)
   }
 
@@ -39,7 +39,7 @@ export class Polyline implements Drawable, ArrowCompatible {
     const last = this.points[this.points.length - 1]
     const next_to_last = this.points[this.points.length - 2]
 
-    const unit_tangent = Direction2P.unit_tangent(next_to_last, last)
+    const unit_tangent = Direction2P.direction_between(next_to_last, last)
     return CRS2.tangent_frame(last, unit_tangent)
   }
 }
