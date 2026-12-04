@@ -31,14 +31,10 @@ export class LineSegment implements Drawable, ArrowCompatible {
   }
 
   get start_frame(): CRS2 {
-    const tangent = this.unit_tangent
-    const normal = tangent.rot270()
-    return new CRS2(this.start, tangent, normal)
+    return CRS2.tangent_frame(this.start, this.unit_tangent)
   }
 
   get end_frame(): CRS2 {
-    const tangent = this.unit_tangent
-    const normal = tangent.rot270()
-    return new CRS2(this.end, tangent, normal)
+    return CRS2.tangent_frame(this.end, this.unit_tangent)
   }
 }

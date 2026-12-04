@@ -83,14 +83,12 @@ export class CircularArc implements Drawable, ArrowCompatible {
   get start_frame(): CRS2 {
     const origin = this.circle.position(this.angles.start_angle)
     const tangent = this.angles.unit_tangent(0)
-    const normal = tangent.rot270()
-    return new CRS2(origin, tangent, normal)
+    return CRS2.tangent_frame(origin, tangent)
   }
 
   get end_frame(): CRS2 {
     const origin = this.circle.position(this.angles.end_angle)
     const tangent = this.angles.unit_tangent(1)
-    const normal = tangent.rot270()
-    return new CRS2(origin, tangent, normal)
+    return CRS2.tangent_frame(origin, tangent)
   }
 }
