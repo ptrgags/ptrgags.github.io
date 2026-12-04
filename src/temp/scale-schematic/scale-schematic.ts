@@ -8,7 +8,7 @@ import { MAJOR_SCALE } from '../../lib/music/scales.ts'
 import { type PitchClass } from '../../lib/music/pitches.ts'
 import { scale_to_note_names } from '../../lib/music/scale_note_names.ts'
 import { FriezeP1 } from '../../lib/symmetry/frieze_groups.ts'
-import { CRS12 } from '../../lib/math/CRS12.ts'
+import { CRS12 } from '../../lib/math/vector/CRS12.ts'
 import { group } from '../../lib/primitives/shorthand.ts'
 
 const SCALE_SPACING = new Direction2P(0, 32)

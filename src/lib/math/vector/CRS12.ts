@@ -1,6 +1,6 @@
-import type { Vec2 } from '../primitives/Vec2.ts'
-import { Direction2P } from './pga2d/Direction2P.ts'
-import { Point2P } from './pga2d/Point2P.ts'
+import type { Vec2 } from '../../primitives/Vec2.ts'
+import { Direction2P } from '../pga2d/Direction2P.ts'
+import { Point2P } from '../pga2d/Point2P.ts'
 
 /**
  * 1D coordinate reference system in a 2D world space (e.g. screen space)
