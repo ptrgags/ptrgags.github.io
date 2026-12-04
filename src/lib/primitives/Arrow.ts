@@ -14,11 +14,13 @@ export interface ArrowCompatible {
 }
 
 export enum ArrowParts {
-  ARROW_UPPER = 0b0001,
-  ARROW_LOWER = 0b0010,
+  // Put the arrow on the side of the curve where the normal points (rotated positive from the tangent)
+  ARROW_POSITIVE = 0b0001,
+  // Put the arrow on the other side, away from the normal.
+  ARROW_NEGATIVE = 0b0010,
   ARROW_BOTH = 0b0011,
-  BOUNDARY_UPPER = 0b0100,
-  BOUNDARY_LOWER = 0b1000,
+  BOUNDARY_POSITIVE = 0b0100,
+  BOUNDARY_NEGATIVE = 0b1000,
   BOUNDARY_BOTH = 0b1100,
 }
 
@@ -54,22 +56,22 @@ export class Arrow implements Drawable {
       const tip_frame = this.curve.end_frame
       const start = tip_frame.origin
 
-      if ((this.tip & ArrowParts.BOUNDARY_UPPER) === ArrowParts.BOUNDARY_UPPER) {
+      if ((this.tip & ArrowParts.BOUNDARY_POSITIVE) === ArrowParts.BOUNDARY_POSITIVE) {
         const end = tip_frame.position(new Direction2P(0, ry))
         lib.segment(start.x, start.y, end.x, end.y)
       }
 
-      if ((this.tip & ArrowParts.BOUNDARY_LOWER) === ArrowParts.BOUNDARY_LOWER) {
+      if ((this.tip & ArrowParts.BOUNDARY_NEGATIVE) === ArrowParts.BOUNDARY_NEGATIVE) {
         const end = tip_frame.position(new Direction2P(0, -ry))
         lib.segment(start.x, start.y, end.x, end.y)
       }
 
-      if ((this.tip & ArrowParts.ARROW_LOWER) === ArrowParts.ARROW_LOWER) {
+      if ((this.tip & ArrowParts.ARROW_NEGATIVE) === ArrowParts.ARROW_NEGATIVE) {
         const end = tip_frame.position(new Direction2P(-rx, -ry))
         lib.segment(start.x, start.y, end.x, end.y)
       }
 
-      if ((this.tip & ArrowParts.ARROW_UPPER) === ArrowParts.ARROW_UPPER) {
+      if ((this.tip & ArrowParts.ARROW_POSITIVE) === ArrowParts.ARROW_POSITIVE) {
         const end = tip_frame.position(new Direction2P(-rx, ry))
         lib.segment(start.x, start.y, end.x, end.y)
       }
@@ -79,22 +81,22 @@ export class Arrow implements Drawable {
       const tail_frame = this.curve.start_frame
       const start = tail_frame.origin
 
-      if ((this.tail & ArrowParts.BOUNDARY_UPPER) === ArrowParts.BOUNDARY_UPPER) {
+      if ((this.tail & ArrowParts.BOUNDARY_POSITIVE) === ArrowParts.BOUNDARY_POSITIVE) {
         const end = tail_frame.position(new Direction2P(0, ry))
         lib.segment(start.x, start.y, end.x, end.y)
       }
 
-      if ((this.tail & ArrowParts.BOUNDARY_LOWER) === ArrowParts.BOUNDARY_LOWER) {
+      if ((this.tail & ArrowParts.BOUNDARY_NEGATIVE) === ArrowParts.BOUNDARY_NEGATIVE) {
         const end = tail_frame.position(new Direction2P(0, -ry))
         lib.segment(start.x, start.y, end.x, end.y)
       }
 
-      if ((this.tail & ArrowParts.ARROW_LOWER) === ArrowParts.ARROW_LOWER) {
+      if ((this.tail & ArrowParts.ARROW_NEGATIVE) === ArrowParts.ARROW_NEGATIVE) {
         const end = tail_frame.position(new Direction2P(rx, -ry))
         lib.segment(start.x, start.y, end.x, end.y)
       }
 
-      if ((this.tail & ArrowParts.ARROW_UPPER) === ArrowParts.ARROW_UPPER) {
+      if ((this.tail & ArrowParts.ARROW_POSITIVE) === ArrowParts.ARROW_POSITIVE) {
         const end = tail_frame.position(new Direction2P(rx, ry))
         lib.segment(start.x, start.y, end.x, end.y)
       }

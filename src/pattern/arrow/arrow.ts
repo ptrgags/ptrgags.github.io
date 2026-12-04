@@ -24,8 +24,8 @@ function arrow_thumbnail(): Drawable {
 
   const bezier_arrow = new Arrow({
     curve: new BezierCurve(vec2(64, 128), vec2(192, 128), vec2(64, 192), vec2(192, 192)),
-    tip: ArrowParts.ARROW_UPPER,
-    tail: ArrowParts.ARROW_LOWER,
+    tip: ArrowParts.ARROW_POSITIVE,
+    tail: ArrowParts.ARROW_NEGATIVE,
   })
 
   const arc_arrow = new Arrow({
@@ -33,7 +33,7 @@ function arrow_thumbnail(): Drawable {
       new Circle(vec2(128, 128), 64),
       new ArcAngles(0, Math.PI / 4, AngleOrientation.POSITIVE),
     ),
-    tip: ArrowParts.ARROW_UPPER,
+    tip: ArrowParts.ARROW_POSITIVE,
     tail: ArrowParts.BOUNDARY_BOTH,
   })
 
