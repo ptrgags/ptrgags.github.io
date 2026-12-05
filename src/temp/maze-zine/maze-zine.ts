@@ -55,7 +55,7 @@ function one_maze(): Drawable {
   )
 
   const LOCK_STYLES = [Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.MAGENTA].map((x) =>
-    Style.flat(x),
+    Style.lines(x, 2),
   )
 
   const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)

@@ -4,7 +4,9 @@ import type { Grid, GridIndex } from '../../lib/data_structures/Grid.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import type { MazeCell } from '../../lib/maze/RandomDFSMaze.ts'
 import type { SolutionCell } from '../../lib/maze/solve_maze.ts'
+import { AngleOrientation, ArcAngles } from '../../lib/primitives/ArcAngles.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
+import { CircularArc } from '../../lib/primitives/CircularArc.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import { Group } from '../../lib/primitives/Group.ts'
 import { LineSegment } from '../../lib/primitives/LineSegment.ts'
@@ -12,6 +14,7 @@ import { Polyline } from '../../lib/primitives/Polyline.ts'
 import { Rect } from '../../lib/primitives/Rect.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
 import { Text } from '../../lib/primitives/Text.ts'
+import { vec2, VSVec2, type Vec2 } from '../../lib/primitives/Vec2.ts'
 import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
@@ -149,6 +152,20 @@ export function render_branches(
   return style(text_style, ...labels)
 }
 
+function lock_motif(cell_center: Vec2, cell_size: number): Drawable {
+  const r = 0.5 * cell_size
+  const body = new Rect(
+    VSVec2.add(cell_center, vec2(-0.5 * r, 0)),
+    new Direction2P(0.5 * cell_size, 0.75 * r),
+  )
+  const shackle = new CircularArc(
+    new Circle(cell_center, 0.5 * r),
+    new ArcAngles(0, Math.PI, AngleOrientation.NEGATIVE),
+  )
+
+  return group(body, shackle)
+}
+
 export function render_locks_and_keys(
   locks_and_keys: LockAndKey[],
   styles: Style[],
@@ -156,15 +173,14 @@ export function render_locks_and_keys(
 ): Drawable {
   const color_layers: Drawable[] = []
 
-  const LOCK_DIMENSIONS = new Direction2P(cell_size, cell_size)
-
   locks_and_keys.forEach(({ key, lock }, i) => {
     const key_center = cell_center(key, cell_size)
     const lock_center = cell_center(lock, cell_size)
 
-    const lock_rect = Rect.from_center(lock_center, LOCK_DIMENSIONS)
+    const lock_icon = lock_motif(lock_center, cell_size)
+
     const key_circle = new Circle(key_center, 0.5 * cell_size)
-    color_layers.push(style(styles[i], lock_rect, key_circle))
+    color_layers.push(style(styles[i], lock_icon, key_circle))
   })
 
   return group(...color_layers)
