@@ -166,6 +166,16 @@ function lock_motif(cell_center: Vec2, cell_size: number): Drawable {
   return group(body, shackle)
 }
 
+function key_motif(cell_center: Vec2, cell_size: number): Drawable {
+  const r = 0.5 * cell_size
+  const bow_center = VSVec2.add(cell_center, vec2(0.5 * r, -0.5 * r))
+  const bow = new Circle(bow_center, 0.25 * r)
+
+  const shank = new LineSegment(bow_center, VSVec2.add(cell_center, vec2(-0.5 * r, 0.5 * r)))
+
+  return group(shank, bow)
+}
+
 export function render_locks_and_keys(
   locks_and_keys: LockAndKey[],
   styles: Style[],
@@ -179,8 +189,8 @@ export function render_locks_and_keys(
 
     const lock_icon = lock_motif(lock_center, cell_size)
 
-    const key_circle = new Circle(key_center, 0.5 * cell_size)
-    color_layers.push(style(styles[i], lock_icon, key_circle))
+    const key_icon = key_motif(key_center, cell_size)
+    color_layers.push(style(styles[i], lock_icon, key_icon))
   })
 
   return group(...color_layers)
