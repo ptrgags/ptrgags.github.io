@@ -1,3 +1,4 @@
+import type { Transformation2 } from '../math/Transformable2.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 import type { Vec2 } from './Vec2.ts'
@@ -19,5 +20,11 @@ export class LineSegment implements Drawable {
     const { x: x1, y: y1 } = this.start
     const { x: x2, y: y2 } = this.end
     lib.segment(x1, y1, x2, y2)
+  }
+
+  transform(transformation: Transformation2): LineSegment {
+    const start = transformation.transform_point(this.start)
+    const end = transformation.transform_point(this.end)
+    return new LineSegment(start, end)
   }
 }

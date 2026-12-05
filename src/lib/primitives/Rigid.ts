@@ -7,6 +7,8 @@ import type { Vec2 } from './Vec2.js'
 import type { Transformation } from './TransformationOp.js'
 import { Group } from '../math/Group.js'
 import { Versor2P } from '../math/pga2d/Versor2P.js'
+import { Point2P } from '../math/pga2d/Point2P.js'
+import type { TransformAngle2, Transformation2, TransformLength2 } from '../math/Transformable2.js'
 
 export interface RigidOptions {
   translation?: Vec2
@@ -21,7 +23,7 @@ export interface RigidOptions {
  *
  * The rotation angle will always be reduced to be in [0, 2pi]
  */
-export class Rigid implements Transformation {
+export class Rigid implements Transformation, Transformation2, TransformLength2, TransformAngle2 {
   translation: Direction2P
   rotation: number
   flip: boolean
@@ -90,6 +92,38 @@ export class Rigid implements Transformation {
       // using !== as logical XOR
       flip: this.flip !== other.flip,
     })
+  }
+
+  versor(): Versor2P {
+    const t = Versor2P.translation(this.translation)
+    const r = Versor2P.rotation(this.rotation)
+    const y = this.flip ? Versor2P.FLIP_Y : Versor2P.IDENTITY
+    return t.compose(r).compose(y)
+  }
+
+  transform_point(p: Vec2): Point2P {
+    const point = Point2P.from_vec2(p)
+    return this.versor().transform_point(point)
+  }
+
+  transform_length(l: number): number {
+    // rigid transformations preserve lengths by definition
+    return l
+  }
+
+  transform_angle(angle: number): number {
+    if (this.flip) {
+      return -angle + this.rotation
+    }
+
+    return angle + this.rotation
+  }
+
+  transform_orientation(orientation: 1 | -1): 1 | -1 {
+    if (this.flip) {
+      return orientation === -1 ? 1 : -1
+    }
+    return orientation
   }
 
   /**
