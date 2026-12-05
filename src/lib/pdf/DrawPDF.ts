@@ -339,10 +339,14 @@ export class DrawPDF implements DrawingLibrary {
 
   image(image_id: string, position: Vec2): void {
     const img = this.image_library.get_pdf_image(image_id)
-    this.page.drawImage(img, {
-      x: position.x,
-      y: position.y,
-    })
+
+    this.page.pushOperators(
+      pushGraphicsState(),
+      translate(position.x, position.y + img.height),
+      scale(1, -1),
+    )
+    this.page.drawImage(img)
+    this.page.pushOperators(popGraphicsState())
   }
 
   image_frame(image_id: string, src_rect: Rect, position: Vec2): void {

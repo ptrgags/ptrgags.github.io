@@ -106,7 +106,6 @@ onMounted(async () => {
   PDF.add_page(DEFAULT_ZINE)
 
   const img = IMAGES.make_image('dungeon')
-  img.position = Point2P.ORIGIN
   PDF.add_page(
     new Zine({
       pages: {
