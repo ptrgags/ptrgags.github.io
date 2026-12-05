@@ -305,6 +305,10 @@ export class Direction2P implements Vec2, Dimensionlike {
     return this.bivec.equals(other.bivec)
   }
 
+  angle(): number {
+    return Math.atan2(this.y, this.x)
+  }
+
   /**
    * Linearly interpolate between two directions
    * @param {Direction2P} a The first point
