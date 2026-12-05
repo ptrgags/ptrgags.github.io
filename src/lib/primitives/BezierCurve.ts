@@ -1,5 +1,5 @@
 import { Point2P } from '../math/pga2d/Point2P.ts'
-import type { Transformation2 } from '../math/Transformable2.ts'
+import type { TransformPoints2 } from '../math/Transformable2.ts'
 import type { Equals } from '../types/Equals.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
@@ -88,7 +88,7 @@ export class BezierCurve implements Equals<BezierCurve>, Drawable {
     return new Polyline({ vertices: [this.a, this.b, this.c, this.d], closed: false })
   }
 
-  transform(transformation: Transformation2): BezierCurve {
+  transform(transformation: TransformPoints2): BezierCurve {
     const a = transformation.transform_point(this.a)
     const b = transformation.transform_point(this.b)
     const c = transformation.transform_point(this.c)

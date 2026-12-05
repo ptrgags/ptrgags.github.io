@@ -1,6 +1,10 @@
 import { divmod } from '../math/divmod.ts'
 import { is_nearly } from '../math/is_nearly.ts'
-import type { TransformAngle2, Transformation2, TransformLength2 } from '../math/Transformable2.ts'
+import type {
+  TransformAngles2,
+  TransformPoints2,
+  TransformLengths2,
+} from '../math/Transformable2.ts'
 import { quarter_circle_bezier, small_arc_bezier } from './arc_to_bezier.ts'
 import { AngleOrientation, type ArcAngles } from './ArcAngles.ts'
 import { BezierCurve } from './BezierCurve.ts'
@@ -79,7 +83,7 @@ export class CircularArc implements Drawable {
     lib.arc(x, y, r, start_angle, end_angle, orientation)
   }
 
-  transform(transformation: Transformation2 & TransformLength2 & TransformAngle2): CircularArc {
+  transform(transformation: TransformPoints2 & TransformLengths2 & TransformAngles2): CircularArc {
     const circle = this.circle.transform(transformation)
     const angles = this.angles.transform(transformation)
     return new CircularArc(circle, angles)

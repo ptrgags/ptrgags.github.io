@@ -8,7 +8,11 @@ import type { Transformation } from './TransformationOp.js'
 import { Group } from '../math/Group.js'
 import { Versor2P } from '../math/pga2d/Versor2P.js'
 import { Point2P } from '../math/pga2d/Point2P.js'
-import type { TransformAngle2, Transformation2, TransformLength2 } from '../math/Transformable2.js'
+import type {
+  TransformAngles2,
+  TransformPoints2,
+  TransformLengths2,
+} from '../math/Transformable2.js'
 
 export interface RigidOptions {
   translation?: Vec2
@@ -23,7 +27,9 @@ export interface RigidOptions {
  *
  * The rotation angle will always be reduced to be in [0, 2pi]
  */
-export class Rigid implements Transformation, Transformation2, TransformLength2, TransformAngle2 {
+export class Rigid
+  implements Transformation, TransformPoints2, TransformLengths2, TransformAngles2
+{
   translation: Direction2P
   rotation: number
   flip: boolean

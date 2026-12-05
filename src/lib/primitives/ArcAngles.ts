@@ -1,5 +1,5 @@
 import { mod } from '../math/mod.ts'
-import type { TransformAngle2 } from '../math/Transformable2.ts'
+import type { TransformAngles2 } from '../math/Transformable2.ts'
 
 export enum AngleOrientation {
   NEGATIVE = -1,
@@ -43,7 +43,7 @@ export class ArcAngles {
     return new ArcAngles(this.start_angle + delta, this.end_angle + delta, this.orientation)
   }
 
-  transform(transformation: TransformAngle2): ArcAngles {
+  transform(transformation: TransformAngles2): ArcAngles {
     const start_angle = transformation.transform_angle(this.start_angle)
     const end_angle = transformation.transform_angle(this.end_angle)
     const orientation = transformation.transform_orientation(this.orientation)
