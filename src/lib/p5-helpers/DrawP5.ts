@@ -8,7 +8,7 @@ import type { BezierCurve } from '../primitives/BezierCurve.ts'
 import { LineSegment } from '../primitives/LineSegment.ts'
 import type { Circle } from '../primitives/Circle.ts'
 import type { Rect } from '../primitives/Rect.ts'
-import { ImageLibraryP5, type ImageManifest } from './ImageLibraryP5.ts'
+import { ImageLibraryP5 } from './ImageLibraryP5.ts'
 
 /**
  * Convert string align values to p5.js constants
