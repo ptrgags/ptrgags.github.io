@@ -6,6 +6,7 @@ import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 import { Path } from './Path.ts'
 import type { Vec2 } from './Vec2.ts'
+import type { Transformable2, TransformPoints2, TransformLengths2 } from '../math/Transformable2.ts'
 
 export class Circle implements Drawable {
   center: Point2P
@@ -56,6 +57,12 @@ export class Circle implements Drawable {
 
   draw(lib: DrawingLibrary): void {
     lib.circle(this)
+  }
+
+  transform(transform: TransformPoints2 & TransformLengths2): Circle {
+    const center = transform.transform_point(this.center)
+    const radius = transform.transform_length(this.radius)
+    return new Circle(center, radius)
   }
 
   static readonly UNIT_CIRCLE = new Circle(Point2P.ORIGIN, 1)
