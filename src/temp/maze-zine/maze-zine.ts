@@ -66,7 +66,7 @@ function one_maze(): Drawable {
     style(Style.lines(Color.RED, 2), ...all_paths),
     //depth_gradient,
     branch_gradient,
-    lock_and_key_icons,
+    //lock_and_key_icons,
     //branch_gradient,
     //style(Style.lines(Color.YELLOW, 4), render_path(solution_path, CELL_SIZE)),
   )
@@ -97,10 +97,22 @@ function maze_zines(): Printable {
 
   const STYLE_WALLS = Style.lines(Color.BLACK, 6)
 
+  const LOCK_STYLES = [Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.MAGENTA].map((x) =>
+    Style.lines(x, 2),
+  )
+  const branches = mark_branches(solution, EXIT)
+  const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)
+  const lock_and_key_icons = render_locks_and_keys(locks_and_keys, LOCK_STYLES, BIG_CELL_SIZE)
+
   // Slice the maze into 6 pages since some will be rotated upside-down
   const [page1, page2, page3, page4, page5, page6] = range(6).map((i) => {
     const subgrid = maze.subgrid(new GridIndex(0, i * page_cols), new Direction2P(page_cols, rows))
-    return group(page_rect, style(STYLE_WALLS, ...render_walls(subgrid, BIG_CELL_SIZE)))
+
+    return group(
+      page_rect,
+      style(STYLE_WALLS, ...render_walls(subgrid, BIG_CELL_SIZE)),
+      lock_and_key_icons,
+    )
   })
 
   // On the front/back cover, draw a one-cell long corridor
@@ -155,12 +167,15 @@ function maze_zines(): Printable {
   const centered_solution = TOP_HALF.align(SOLUTION_DIMENSIONS, 'center', 'center')
   const translate_center = Rigid.translation(centered_solution.position)
 
+  const small_locks_and_keys = render_locks_and_keys(locks_and_keys, LOCK_STYLES, SMALL_CELL_SIZE)
+
   const solution_scene = group(
     style(STYLE_OUTLINE, Rect.from_dimensions(PRINT_AREA)),
     xform(
       translate_center,
       style(STYLE_WALLS_SMALL, ...small_walls),
       style(Style.lines(Color.RED, 1), solution_path),
+      small_locks_and_keys,
     ),
   )
 
