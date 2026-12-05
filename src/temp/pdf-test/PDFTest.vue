@@ -24,7 +24,7 @@ import { ATC3x3 } from '../../lib/printables/ATC3x3.ts'
 const pdf_file: Ref<File | undefined> = ref(undefined)
 
 const TEST_SCENE = group(
-  Zine.DEFAULT_PAGE,
+  Zine.BLANK,
   style(Style.lines(Color.RED, 2), new Rect(new Point2P(10, 10), new Direction2P(100, 200))),
   style(
     Style.flat(Color.BLUE),
@@ -43,7 +43,7 @@ const TEST_SCENE = group(
 )
 
 const TEST_CIRCLE = group(
-  Zine.DEFAULT_PAGE,
+  Zine.BLANK,
   style(
     new Style({ stroke: Color.RED, width: 4, fill: Color.YELLOW }),
     new Circle(ATC_SCREEN.center, 100),
@@ -51,7 +51,7 @@ const TEST_CIRCLE = group(
 )
 
 const TEST_TEXT = group(
-  Zine.DEFAULT_PAGE,
+  Zine.BLANK,
   style(
     Style.lines(Color.CYAN, 2),
     new LineSegment(new Point2P(250, 0), new Point2P(250, 700)),
