@@ -343,9 +343,6 @@ export class DrawPDF implements DrawingLibrary {
       x: position.x,
       y: position.y,
     })
-
-    // I need to figure out how to embed an image in the PDF (which will be async)
-    throw new Error('not implemented')
   }
 
   image_frame(image_id: string, src_rect: Rect, position: Vec2): void {

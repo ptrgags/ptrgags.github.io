@@ -26,14 +26,15 @@ export class ImageLibraryPDF {
   async preload(doc: PDFDocument) {
     const promises = []
     for (const [id, url] of Object.entries(this.manifest)) {
-      promises.push(async () => {
+      const load_func = async () => {
         const extension = get_extension(url)
 
         const buffer = await fetch(url).then((res) => res.arrayBuffer())
 
         const image = extension === 'jpg' ? await doc.embedJpg(buffer) : await doc.embedPng(buffer)
         this.images[id] = image
-      })
+      }
+      promises.push(load_func())
     }
     await Promise.all(promises)
   }
