@@ -34,6 +34,7 @@ import {
   stroke,
   translate,
 } from 'pdf-lib'
+import type { ImageLibraryPDF } from './ImageLibraryPDF.ts'
 
 function get_x_align(
   text: string,
@@ -111,6 +112,9 @@ const OBNOXIOUSLY_PINK = new Style({
 
 const POINTS_PER_INCH = 72
 
+/**
+ * Drawing library implementation for PDF files
+ */
 export class DrawPDF implements DrawingLibrary {
   page: PDFPage
   font: PDFFont
@@ -118,10 +122,17 @@ export class DrawPDF implements DrawingLibrary {
   pixels_per_point: number
   style_stack: Style[]
   text_style_stack: TextStyle[]
+  image_library: ImageLibraryPDF
 
-  constructor(page: PDFPage, pixels_per_inch: number, font: PDFFont) {
+  constructor(
+    page: PDFPage,
+    pixels_per_inch: number,
+    font: PDFFont,
+    image_library: ImageLibraryPDF,
+  ) {
     this.page = page
     this.font = font
+    this.image_library = image_library
 
     // translate to top left corner and flip y so the coordinate system
     // becomes like a screen
@@ -327,8 +338,15 @@ export class DrawPDF implements DrawingLibrary {
   }
 
   image(image_id: string, position: Vec2): void {
-    // I need to figure out how to embed an image in the PDF (which will be async)
-    throw new Error('not implemented')
+    const img = this.image_library.get_pdf_image(image_id)
+
+    this.page.pushOperators(
+      pushGraphicsState(),
+      translate(position.x, position.y + img.height),
+      scale(1, -1),
+    )
+    this.page.drawImage(img)
+    this.page.pushOperators(popGraphicsState())
   }
 
   image_frame(image_id: string, src_rect: Rect, position: Vec2): void {
