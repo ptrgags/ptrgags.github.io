@@ -1,8 +1,8 @@
-import { mod } from '../math/mod.ts'
-import { Direction2P } from '../math/pga2d/Direction2P.ts'
-import { vec3 } from '../math/vector/Vec3.ts'
-import { vec2 } from '../primitives/Vec2.ts'
-import { Mesh } from './Mesh.ts'
+import { mod } from '../../math/mod.ts'
+import { Direction2P } from '../../math/pga2d/Direction2P.ts'
+import { vec3 } from '../../math/vector/Vec3.ts'
+import { vec2 } from '../../primitives/Vec2.ts'
+import { Mesh } from '../Mesh.ts'
 
 /**
  * Cone with base in the plane parallel to the xy-plane at -1
