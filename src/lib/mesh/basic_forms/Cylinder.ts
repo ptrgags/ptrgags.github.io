@@ -35,7 +35,7 @@ export class Cylinder {
 
     // bottom face is an n-gon,
     mesh.add_ngon(
-      bottom_vertices.reverse().map((x, i) => {
+      bottom_vertices.toReversed().map((x, i) => {
         return { pos: x, normal: bottom_normal }
       }),
     )
