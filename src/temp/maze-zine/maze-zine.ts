@@ -67,9 +67,9 @@ function one_maze(): Drawable {
 
   return group(
     style(Style.DEFAULT_LINES, ...render_walls(maze, CELL_SIZE)),
-    style(Style.lines(Color.RED, 2), ...all_paths),
+    //style(Style.lines(Color.RED, 2), ...all_paths),
     //depth_gradient,
-    branch_gradient,
+    //branch_gradient,
     lock_and_key_icons,
     //branch_gradient,
     //style(Style.lines(Color.YELLOW, 4), render_path(solution_path, CELL_SIZE)),
