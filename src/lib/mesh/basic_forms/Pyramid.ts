@@ -7,9 +7,9 @@ export class Pyramid {
 
     const apex = mesh.add_position(vec3(0, 0, 1))
 
-    const a = mesh.add_position(vec3(1, -1, -1))
+    const a = mesh.add_position(vec3(1, 1, -1))
     const b = mesh.add_position(vec3(-1, 1, -1))
-    const c = mesh.add_position(vec3(-1, 1, -1))
+    const c = mesh.add_position(vec3(-1, -1, -1))
     const d = mesh.add_position(vec3(1, -1, -1))
 
     mesh.add_triangle({ pos: a }, { pos: b }, { pos: apex })
