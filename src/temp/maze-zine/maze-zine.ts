@@ -22,6 +22,8 @@ import {
   render_cell_walls,
   render_depth_gradient,
   render_key_path,
+  render_keys,
+  render_locks,
   render_locks_and_keys,
   render_path,
   render_walls,
@@ -29,6 +31,7 @@ import {
 import { FlagSet } from '../../lib/binary/FlagSet.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { mark_branches, place_locks_keys } from './maze_locks.ts'
+import { divmod } from '../../lib/math/divmod.ts'
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
@@ -98,21 +101,37 @@ function maze_zines(): Printable {
 
   const STYLE_WALLS = Style.lines(Color.BLACK, 6)
 
-  const LOCK_STYLES = [Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.MAGENTA].map((x) =>
+  const LOCK_STYLES = [Color.RED, Color.GREEN, Color.BLUE, Color.MAGENTA].map((x) =>
     Style.lines(x, 2),
   )
   const branches = mark_branches(solution, EXIT)
   const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)
-  const lock_and_key_icons = render_locks_and_keys(locks_and_keys, LOCK_STYLES, BIG_CELL_SIZE)
+
+  const locks_by_page: GridIndex[][] = [[], [], [], [], [], []]
+  const lock_styles_by_page: Style[][] = [[], [], [], [], [], []]
+  const keys_by_page: GridIndex[][] = [[], [], [], [], [], []]
+  const key_styles_by_page: Style[][] = [[], [], [], [], [], []]
+  for (const [i, { key, lock }] of locks_and_keys.entries()) {
+    const [key_page, key_col] = divmod(key.j, page_cols)
+    const [lock_page, lock_col] = divmod(lock.j, page_cols)
+
+    keys_by_page[key_page].push(new GridIndex(key.i, key_col))
+    key_styles_by_page[key_page].push(LOCK_STYLES[i])
+    locks_by_page[lock_page].push(new GridIndex(lock.i, lock_col))
+    lock_styles_by_page[lock_page].push(LOCK_STYLES[i])
+  }
 
   // Slice the maze into 6 pages since some will be rotated upside-down
   const [page1, page2, page3, page4, page5, page6] = range(6).map((i) => {
     const subgrid = maze.subgrid(new GridIndex(0, i * page_cols), new Direction2P(page_cols, rows))
+    const locks = render_locks(locks_by_page[i], lock_styles_by_page[i], BIG_CELL_SIZE)
+    const keys = render_keys(keys_by_page[i], key_styles_by_page[i], BIG_CELL_SIZE)
 
     return group(
       page_rect,
       style(STYLE_WALLS, ...render_walls(subgrid, BIG_CELL_SIZE)),
-      //lock_and_key_icons,
+      locks,
+      keys,
     )
   })
 

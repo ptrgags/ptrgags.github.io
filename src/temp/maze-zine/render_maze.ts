@@ -1,6 +1,6 @@
 import { FlagSet } from '../../lib/binary/FlagSet.ts'
 import { CardinalDirection } from '../../lib/data_structures/CardinalDirection.ts'
-import type { Grid, GridIndex } from '../../lib/data_structures/Grid.ts'
+import { GridIndex, type Grid } from '../../lib/data_structures/Grid.ts'
 import type { Index2D } from '../../lib/math/Index2D.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import type { MazeCell } from '../../lib/maze/RandomDFSMaze.ts'
@@ -175,6 +175,28 @@ function key_motif(cell_center: Vec2, cell_size: number): Drawable {
   const shank = new LineSegment(bow_center, VSVec2.add(cell_center, vec2(-0.5 * r, 0.5 * r)))
 
   return group(shank, bow)
+}
+
+export function render_locks(locks: GridIndex[], styles: Style[], cell_size: number): Drawable {
+  const result: Drawable[] = []
+  locks.map((lock, i) => {
+    const center = cell_center(lock, cell_size)
+    const icon = lock_motif(center, cell_size)
+    result.push(style(styles[i], icon))
+  })
+
+  return group(...result)
+}
+
+export function render_keys(keys: GridIndex[], styles: Style[], cell_size: number): Drawable {
+  const result: Drawable[] = []
+  keys.map((key, i) => {
+    const center = cell_center(key, cell_size)
+    const icon = key_motif(center, cell_size)
+    result.push(style(styles[i], icon))
+  })
+
+  return group(...result)
 }
 
 export function render_locks_and_keys(
