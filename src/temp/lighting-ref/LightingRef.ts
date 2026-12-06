@@ -35,11 +35,11 @@ export class LightingRef implements ShapeMachineSketch {
   constructor() {
     const cube = new Cube()
     const cylinder = new Cylinder(75)
-    const sphere = new Sphere(vec2(75, 25)) // incomplete
+    const sphere = new Sphere(vec2(75, 75)) // incomplete
     const pyramid = new Pyramid()
     const cone = new Cone(75)
 
-    const shapes = [pyramid, cylinder, cube] //[cube, cylinder, sphere, pyramid, cone]
+    const shapes = [sphere, pyramid, cylinder, cube] //[cube, cylinder, sphere, pyramid, cone]
 
     this.meshes = shapes.map((x) => x.to_mesh().to_gpu_mesh().pack())
 
