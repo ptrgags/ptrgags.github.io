@@ -1,10 +1,12 @@
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
+import { ArcAngles } from '../primitives/ArcAngles.ts'
 import type { BezierCurve } from '../primitives/BezierCurve.ts'
 import { Circle } from '../primitives/Circle.ts'
+import { CircularArc } from '../primitives/CircularArc.ts'
 import type { DrawingLibrary } from '../primitives/DrawingLibrary.ts'
 import { LineSegment } from '../primitives/LineSegment.ts'
 import type { Rect } from '../primitives/Rect.ts'
-import type { Vec2 } from '../primitives/Vec2.ts'
+import { vec2, type Vec2 } from '../primitives/Vec2.ts'
 import { Color } from '../styling/Color.ts'
 import { Style } from '../styling/Style.ts'
 import {
@@ -154,8 +156,12 @@ export class DrawPDF implements DrawingLibrary {
     angle2: number,
     orientation: 1 | -1,
   ): void {
-    // This will require splitting a circular arc into bezier curves
-    throw new Error('Method not implemented.')
+    const circular_arc = new CircularArc(
+      new Circle(vec2(cx, cy), radius),
+      new ArcAngles(angle1, angle2, orientation),
+    )
+
+    this.path(circular_arc.to_bezier_curves(), false)
   }
 
   segment(x1: number, y1: number, x2: number, y2: number): void {
