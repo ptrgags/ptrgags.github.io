@@ -1,7 +1,10 @@
 import { ATC_SCREEN, SWATCH } from '../../core/dimensions.js'
 import { AnalogConst } from '../../lib/input/const_signal.js'
+import { GamepadButtons } from '../../lib/input/GamepadInput.js'
 import type { InputSystem } from '../../lib/input/InputSystem.js'
-import { ObserverSignal } from '../../lib/input/Signal.js'
+import { DigitalPriority } from '../../lib/input/priority_signals.js'
+import { ObserverSignal, type AnalogSignal } from '../../lib/input/Signal.js'
+import { TwoButtonAxis } from '../../lib/input/TwoButtonAxis.js'
 import { vec3 } from '../../lib/math/vector/Vec3.js'
 import { Cone } from '../../lib/mesh/basic_forms/Cone.js'
 import { Cube } from '../../lib/mesh/basic_forms/Cube.js'
@@ -9,7 +12,7 @@ import { Cylinder } from '../../lib/mesh/basic_forms/Cylinder.js'
 import { Pyramid } from '../../lib/mesh/basic_forms/Pyramid.js'
 import { Sphere } from '../../lib/mesh/basic_forms/Sphere.js'
 import { vec2 } from '../../lib/primitives/Vec2.js'
-import type { CyclicCounter } from '../../lib/webgpu/CyclicCounter.js'
+import { CyclicCounter } from '../../lib/webgpu/CyclicCounter.js'
 import type { GPUPackedMesh } from '../../lib/webgpu/GPUPackedMesh.js'
 import type { LazyShader } from '../../lib/webgpu/LazyShader.js'
 import type { ShapeMachineSketch } from '../../lib/webgpu/machines/ShapeMachine.js'
@@ -28,9 +31,10 @@ export class LightingRef implements ShapeMachineSketch {
     SHADER_LIBRARY.xforms,
   ]
   meshes: GPUPackedMesh[]
-  current_mesh?: CyclicCounter | undefined
+  current_mesh: CyclicCounter
 
   light_direction_index: number
+  cycle_mesh: AnalogSignal = new AnalogConst(0.0)
 
   constructor() {
     const cube = new Cube()
@@ -42,11 +46,27 @@ export class LightingRef implements ShapeMachineSketch {
     const shapes = [cone, cube, sphere, cylinder, pyramid]
 
     this.meshes = shapes.map((x) => x.to_mesh().to_gpu_mesh().pack())
+    this.current_mesh = new CyclicCounter(0, shapes.length)
 
     this.light_direction_index = 0
   }
 
   configure_input(input: InputSystem) {
+    const left_button = input.gamepad.digital_button(GamepadButtons.Left)
+    const right_button = input.gamepad.digital_button(GamepadButtons.Right)
+
+    const left_key = input.keyboard.digital_key('ArrowLeft')
+    const right_key = input.keyboard.digital_key('ArrowRight')
+
+    const VB_DIMENSIONS = vec2(0.3, 1.0)
+    const left_vb = input.pointer.virtual_button(vec2(0, 0), VB_DIMENSIONS)
+    const right_vb = input.pointer.virtual_button(vec2(1.0 - VB_DIMENSIONS.x, 0), VB_DIMENSIONS)
+
+    const decrement_key = new DigitalPriority([left_button, left_key, left_vb])
+    const increment_key = new DigitalPriority([right_button, right_key, right_vb])
+
+    this.cycle_mesh = TwoButtonAxis.make_counter(decrement_key, increment_key)
+
     input.configure_uniforms({
       analog: [new ObserverSignal(() => this.light_direction_index)],
     })
@@ -54,6 +74,10 @@ export class LightingRef implements ShapeMachineSketch {
 
   update(time: number) {
     this.light_direction_index = Math.floor(time) % LIGHT_DIRECTION_COUNT
+
+    this.cycle_mesh.update(time)
+    const places = this.cycle_mesh.value
+    this.current_mesh.cycle(places)
   }
 }
 
