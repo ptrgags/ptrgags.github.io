@@ -65,6 +65,26 @@ const LIGHT_DIRECTIONS = array(
 
 );
 
+fn value_scale(cos_theta: f32) -> f32 {
+    if (cos_theta <= 0.0) {
+        return 0.0;
+    }
+
+    if (cos_theta <= 0.25) {
+        return 0.25;
+    }
+
+    if (cos_theta <= 0.5) {
+        return 0.5;
+    }
+
+    if (cos_theta <= 0.75) {
+        return 0.75;
+    }
+
+    return 1.0;
+}
+
 @fragment
 fn fragment_main(input: Interpolated) -> @location(0) vec4f {
     let normal = normalize(input.normal);
@@ -73,7 +93,7 @@ fn fragment_main(input: Interpolated) -> @location(0) vec4f {
     let light = LIGHT_DIRECTIONS[light_index];
 
     let cos_theta = dot(normal, light);
+    let color = value_scale(cos_theta) *vec3f(1.0, 0.5, 0.0);
 
-    let color = cos_theta * vec3f(1.0, 0.0, 0.0);
     return vec4f(color, 1.0);
 }

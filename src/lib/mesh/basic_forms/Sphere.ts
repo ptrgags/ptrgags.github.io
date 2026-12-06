@@ -17,7 +17,7 @@ export class Sphere {
     positions.fill(({ i, j }) => {
       const u = j / (this.num_samples.x - 1)
       const v = i / (this.num_samples.y - 1)
-      const theta = Math.PI * (1 - v)
+      const theta = Math.PI * v
       const phi = 2 * Math.PI * u
 
       const z = Math.cos(theta)
