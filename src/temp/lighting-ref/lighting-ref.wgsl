@@ -1,6 +1,9 @@
 
 struct Interpolated {
     @builtin(position) position: vec4f,
+    @location(1) normal: vec3f
+
+
 }
 
 @vertex
@@ -12,27 +15,65 @@ fn vertex_main(input: VertexInput) -> Interpolated {
     let model = rotate_z(angle);
     let inv_model = rotate_z(-angle);
 
+    let eye = vec3f(2, 2, 2);
+    let origin = vec3f(0, 0, 0);
+    let camera = look_at(eye, origin);
 
-    // dimensions are passed in to help know where to put the camera
-    let zonohedron_height: f32 = get_analog(0);
-    let zonohedron_max_radius: f32 = get_analog(1);
+    
 
-    let half_height = 0.5 * zonohedron_height;
-    let eye_distance = 2.0 * zonohedron_max_radius;
-    let eye = vec3f(eye_distance, 0.0, half_height);
-    let camera = look_at(eye, vec3f(0.0, 0.0, half_height));
     let view = make_view(camera);
     let inv_view = make_inv_view(camera);
 
-    let frustum = make_ortho_frustum(4, 0, 4);
+    let frustum = make_ortho_frustum(4, 0, 10);
     let projection = make_ortho_matrix(frustum);
-    output.position = projection * view * model * vec4(input.position, 1.0);
+    output.position = projection * view * vec4(input.position, 1.0);
     
+    output.normal = input.normal;
     return output;
 }
 
+const LIGHT_DIRECTIONS = array(
+    // FACES -----------------------
+    // top face (+z)
+    vec3f(0, 0, 1),
+    // Front face (+x)
+    vec3f(1, 0, 0),
+
+    // EDGES -----------------------
+    // top left edge (-y +z)
+    normalize(vec3f(0, -1, 1)),
+    // top front edge (+x +z)
+    normalize(vec3f(1, 0, 1)),
+    // Front edge (+x +y)
+    normalize(vec3f(1, 1, 0)),
+    // left edge (+x -y)
+    normalize(vec3f(1, -1, 0)),
+    // bottom left edge (+x -z)
+    normalize(vec3f(1, 0, -1)),
+
+    // CORNERS ---------------------
+    // front corner (+x +y +z)
+    normalize(vec3f(1, 1, 1)),
+    // left corner (+x -y +z)
+    normalize(vec3f(1, -1, 1)),
+    // top corner (-x -y +z)
+    normalize(vec3f(-1, -1, 1)),
+    // bottom left corner (+x -y -z)
+    normalize(vec3f(1, -1, -1)),
+    // bottom corner (+x +y -z)
+    normalize(vec3f(1, 1, -1)),
+
+);
+
 @fragment
 fn fragment_main(input: Interpolated) -> @location(0) vec4f {
-    let color = vec3f(input.uv, 0.0);
+    let normal = normalize(input.normal);
+
+    let light_index = u32(get_analog(0));
+    let light = LIGHT_DIRECTIONS[light_index];
+
+    let cos_theta = dot(normal, light);
+
+    let color = cos_theta * vec3f(1.0, 0.0, 0.0);
     return vec4f(color, 1.0);
 }

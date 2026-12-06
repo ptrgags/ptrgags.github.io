@@ -57,7 +57,7 @@ export class RenderPipeline {
           view: context.getCurrentTexture().createView(),
           loadOp: 'clear',
           storeOp: 'store',
-          clearValue: [0, 0, 0, 1],
+          clearValue: [1, 1, 1, 1],
         },
       ],
     }
