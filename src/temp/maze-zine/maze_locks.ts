@@ -36,6 +36,24 @@ function mark_path(branches: Grid<MazeBranchCell>, start: GridIndex, branch_numb
   }
 }
 
+export function get_key_path(branches: Grid<MazeBranchCell>, start: GridIndex): GridIndex[] {
+  let current_index = start
+  let current = branches.get(current_index)
+  const path = [current_index]
+
+  while (current.parent) {
+    current_index = current.parent
+    current = branches.get(current_index)
+    path.push(current_index)
+
+    if (current.on_solution_path) {
+      break
+    }
+  }
+
+  return path
+}
+
 export function mark_branches(solution: Grid<SolutionCell>, exit: GridIndex): Grid<MazeBranchCell> {
   const branches = new Grid<MazeBranchCell>(solution.rows, solution.cols)
   branches.fill((index) => {

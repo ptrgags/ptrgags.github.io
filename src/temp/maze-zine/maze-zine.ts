@@ -21,6 +21,7 @@ import {
   render_branches,
   render_cell_walls,
   render_depth_gradient,
+  render_key_path,
   render_locks_and_keys,
   render_path,
   render_walls,
@@ -66,7 +67,7 @@ function one_maze(): Drawable {
     style(Style.lines(Color.RED, 2), ...all_paths),
     //depth_gradient,
     branch_gradient,
-    //lock_and_key_icons,
+    lock_and_key_icons,
     //branch_gradient,
     //style(Style.lines(Color.YELLOW, 4), render_path(solution_path, CELL_SIZE)),
   )
@@ -111,7 +112,7 @@ function maze_zines(): Printable {
     return group(
       page_rect,
       style(STYLE_WALLS, ...render_walls(subgrid, BIG_CELL_SIZE)),
-      lock_and_key_icons,
+      //lock_and_key_icons,
     )
   })
 
@@ -169,6 +170,10 @@ function maze_zines(): Printable {
 
   const small_locks_and_keys = render_locks_and_keys(locks_and_keys, LOCK_STYLES, SMALL_CELL_SIZE)
 
+  const paths = locks_and_keys.map((x, i) => {
+    return style(LOCK_STYLES[i], render_key_path(branches, x.key, SMALL_CELL_SIZE))
+  })
+
   const solution_scene = group(
     style(STYLE_OUTLINE, Rect.from_dimensions(PRINT_AREA)),
     xform(
@@ -176,6 +181,7 @@ function maze_zines(): Printable {
       style(STYLE_WALLS_SMALL, ...small_walls),
       style(Style.lines(Color.RED, 1), solution_path),
       small_locks_and_keys,
+      ...paths,
     ),
   )
 

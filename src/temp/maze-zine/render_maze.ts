@@ -1,6 +1,7 @@
 import { FlagSet } from '../../lib/binary/FlagSet.ts'
 import { CardinalDirection } from '../../lib/data_structures/CardinalDirection.ts'
 import type { Grid, GridIndex } from '../../lib/data_structures/Grid.ts'
+import type { Index2D } from '../../lib/math/Index2D.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import type { MazeCell } from '../../lib/maze/RandomDFSMaze.ts'
 import type { SolutionCell } from '../../lib/maze/solve_maze.ts'
@@ -19,7 +20,7 @@ import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { cell_center, cell_corners } from './cell_positions.ts'
-import type { LockAndKey, MazeBranchCell } from './maze_locks.ts'
+import { get_key_path, type LockAndKey, type MazeBranchCell } from './maze_locks.ts'
 
 export function render_cell_walls(
   index: GridIndex,
@@ -194,4 +195,13 @@ export function render_locks_and_keys(
   })
 
   return group(...color_layers)
+}
+
+export function render_key_path(
+  branches: Grid<MazeBranchCell>,
+  key_cell: GridIndex,
+  cell_size: number,
+): Polyline {
+  const path = get_key_path(branches, key_cell)
+  return render_path(path, cell_size)
 }
