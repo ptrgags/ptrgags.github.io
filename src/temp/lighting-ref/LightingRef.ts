@@ -1,5 +1,6 @@
 import { ATC_SCREEN, SWATCH } from '../../core/dimensions.js'
 import { AnalogConst } from '../../lib/input/const_signal.js'
+import { CounterSignal } from '../../lib/input/CounterSignal.js'
 import { GamepadButtons } from '../../lib/input/GamepadInput.js'
 import type { InputSystem } from '../../lib/input/InputSystem.js'
 import { DigitalPriority } from '../../lib/input/priority_signals.js'
@@ -33,8 +34,8 @@ export class LightingRef implements ShapeMachineSketch {
   meshes: GPUPackedMesh[]
   current_mesh: CyclicCounter
 
-  light_direction_index: number
-  cycle_mesh: AnalogSignal = new AnalogConst(0.0)
+  light_index: AnalogSignal = new AnalogConst(0)
+  cycle_mesh: AnalogSignal = new AnalogConst(0)
 
   constructor() {
     const cube = new Cube()
@@ -47,8 +48,6 @@ export class LightingRef implements ShapeMachineSketch {
 
     this.meshes = shapes.map((x) => x.to_mesh().to_gpu_mesh().pack())
     this.current_mesh = new CyclicCounter(0, shapes.length)
-
-    this.light_direction_index = 0
   }
 
   configure_input(input: InputSystem) {
@@ -67,13 +66,29 @@ export class LightingRef implements ShapeMachineSketch {
 
     this.cycle_mesh = TwoButtonAxis.make_counter(decrement_key, increment_key)
 
+    const up_button = input.gamepad.digital_button(GamepadButtons.Up)
+    const down_button = input.gamepad.digital_button(GamepadButtons.Down)
+
+    const up_key = input.keyboard.digital_key('ArrowUp')
+    const down_key = input.keyboard.digital_key('ArrowDown')
+
+    const SMALL_VB_DIMENSIONS = vec2(0.3, 0.25)
+    const up_vb = input.pointer.virtual_button(vec2(0.3, 0), SMALL_VB_DIMENSIONS)
+    const down_vb = input.pointer.virtual_button(
+      vec2(1.0 - SMALL_VB_DIMENSIONS.x, 0),
+      SMALL_VB_DIMENSIONS,
+    )
+    const next_light = new DigitalPriority([up_button, up_key, up_vb])
+    const prev_light = new DigitalPriority([down_button, down_key, down_vb])
+    this.light_index = new CounterSignal(TwoButtonAxis.make_counter(prev_light, next_light), 5)
+
     input.configure_uniforms({
-      analog: [new ObserverSignal(() => this.light_direction_index)],
+      analog: [this.light_index],
     })
   }
 
   update(time: number) {
-    this.light_direction_index = Math.floor(time) % LIGHT_DIRECTION_COUNT
+    this.light_index.update(time)
 
     this.cycle_mesh.update(time)
     const places = this.cycle_mesh.value

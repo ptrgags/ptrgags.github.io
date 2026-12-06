@@ -1,7 +1,6 @@
 ---
 layout: article
-title: TEMPLATE
-date: 'YYYY-MM-DD'
+title: Lighting Reference
 hide: true
 # URL relative to Backblaze assets root
 thumbnail: pattern/TEMPLATE/thumbnail.png
