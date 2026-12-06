@@ -18,13 +18,17 @@ import { get_path, solve_maze } from '../../lib/maze/solve_maze.ts'
 import { Rect } from '../../lib/primitives/Rect.ts'
 import {
   render_all_paths,
+  render_branches,
   render_cell_walls,
   render_depth_gradient,
+  render_key_path,
+  render_locks_and_keys,
   render_path,
   render_walls,
 } from './render_maze.ts'
 import { FlagSet } from '../../lib/binary/FlagSet.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
+import { mark_branches, place_locks_keys } from './maze_locks.ts'
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
@@ -39,13 +43,33 @@ function one_maze(): Drawable {
   const END_COLOR = new Oklch(0.9, 0.1, HUE)
 
   const depth_gradient = render_depth_gradient(solution, CELL_SIZE, START_COLOR, END_COLOR)
-  const solution_path = get_path(solution, new GridIndex(27, 19))
+
+  const EXIT = new GridIndex(27, 19)
+  const solution_path = get_path(solution, EXIT)
+
+  const branches = mark_branches(solution, EXIT)
+  const branch_gradient = render_branches(
+    branches,
+    CELL_SIZE,
+    new Oklch(0.3, 0.1, 0),
+    new Oklch(0.9, 0.1, 360),
+  )
+
+  const LOCK_STYLES = [Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.MAGENTA].map((x) =>
+    Style.lines(x, 2),
+  )
+
+  const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)
+  const lock_and_key_icons = render_locks_and_keys(locks_and_keys, LOCK_STYLES, CELL_SIZE)
 
   return group(
     style(Style.DEFAULT_LINES, ...render_walls(maze, CELL_SIZE)),
     style(Style.lines(Color.RED, 2), ...all_paths),
-    depth_gradient,
-    style(Style.lines(Color.YELLOW, 4), render_path(solution_path, CELL_SIZE)),
+    //depth_gradient,
+    branch_gradient,
+    lock_and_key_icons,
+    //branch_gradient,
+    //style(Style.lines(Color.YELLOW, 4), render_path(solution_path, CELL_SIZE)),
   )
 }
 
@@ -74,10 +98,22 @@ function maze_zines(): Printable {
 
   const STYLE_WALLS = Style.lines(Color.BLACK, 6)
 
+  const LOCK_STYLES = [Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.MAGENTA].map((x) =>
+    Style.lines(x, 2),
+  )
+  const branches = mark_branches(solution, EXIT)
+  const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)
+  const lock_and_key_icons = render_locks_and_keys(locks_and_keys, LOCK_STYLES, BIG_CELL_SIZE)
+
   // Slice the maze into 6 pages since some will be rotated upside-down
   const [page1, page2, page3, page4, page5, page6] = range(6).map((i) => {
     const subgrid = maze.subgrid(new GridIndex(0, i * page_cols), new Direction2P(page_cols, rows))
-    return group(page_rect, style(STYLE_WALLS, ...render_walls(subgrid, BIG_CELL_SIZE)))
+
+    return group(
+      page_rect,
+      style(STYLE_WALLS, ...render_walls(subgrid, BIG_CELL_SIZE)),
+      //lock_and_key_icons,
+    )
   })
 
   // On the front/back cover, draw a one-cell long corridor
@@ -132,12 +168,20 @@ function maze_zines(): Printable {
   const centered_solution = TOP_HALF.align(SOLUTION_DIMENSIONS, 'center', 'center')
   const translate_center = Rigid.translation(centered_solution.position)
 
+  const small_locks_and_keys = render_locks_and_keys(locks_and_keys, LOCK_STYLES, SMALL_CELL_SIZE)
+
+  const paths = locks_and_keys.map((x, i) => {
+    return style(LOCK_STYLES[i], render_key_path(branches, x.key, SMALL_CELL_SIZE))
+  })
+
   const solution_scene = group(
     style(STYLE_OUTLINE, Rect.from_dimensions(PRINT_AREA)),
     xform(
       translate_center,
       style(STYLE_WALLS_SMALL, ...small_walls),
       style(Style.lines(Color.RED, 1), solution_path),
+      small_locks_and_keys,
+      ...paths,
     ),
   )
 
