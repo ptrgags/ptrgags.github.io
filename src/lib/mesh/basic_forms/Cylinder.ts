@@ -26,17 +26,20 @@ export class Cylinder {
     const top_normal = mesh.add_normal(vec3(0, 0, 1))
     const bottom_normal = mesh.add_normal(vec3(0, 0, -1))
 
+    // I don't need UVs yet so just set them all to (0, 0)
+    const temp_uv = mesh.add_uv(vec2(0, 0))
+
     // top face is an n-gon
     mesh.add_ngon(
       top_vertices.map((x, i) => {
-        return { pos: x, normal: top_normal }
+        return { pos: x, uv: temp_uv }
       }),
     )
 
     // bottom face is an n-gon,
     mesh.add_ngon(
       bottom_vertices.toReversed().map((x, i) => {
-        return { pos: x, normal: bottom_normal }
+        return { pos: x, uv: temp_uv }
       }),
     )
 
@@ -59,6 +62,6 @@ export class Cylinder {
       )
     }
 
-    return mesh
+    return mesh.compute_face_normals()
   }
 }

@@ -1,4 +1,5 @@
 import { vec3 } from '../../math/vector/Vec3.ts'
+import { vec2 } from '../../primitives/Vec2.ts'
 import { Mesh } from '../Mesh.ts'
 
 export class Pyramid {
@@ -12,12 +13,19 @@ export class Pyramid {
     const c = mesh.add_position(vec3(-1, -1, -1))
     const d = mesh.add_position(vec3(1, -1, -1))
 
-    mesh.add_triangle({ pos: a }, { pos: b }, { pos: apex })
-    mesh.add_triangle({ pos: b }, { pos: c }, { pos: apex })
-    mesh.add_triangle({ pos: c }, { pos: d }, { pos: apex })
-    mesh.add_triangle({ pos: d }, { pos: a }, { pos: apex })
+    const temp_uv = mesh.add_uv(vec2(0, 0))
 
-    mesh.add_quad({ pos: a }, { pos: d }, { pos: c }, { pos: b })
+    mesh.add_triangle({ pos: a, uv: temp_uv }, { pos: b, uv: temp_uv }, { pos: apex, uv: temp_uv })
+    mesh.add_triangle({ pos: b, uv: temp_uv }, { pos: c, uv: temp_uv }, { pos: apex, uv: temp_uv })
+    mesh.add_triangle({ pos: c, uv: temp_uv }, { pos: d, uv: temp_uv }, { pos: apex, uv: temp_uv })
+    mesh.add_triangle({ pos: d, uv: temp_uv }, { pos: a, uv: temp_uv }, { pos: apex, uv: temp_uv })
+
+    mesh.add_quad(
+      { pos: a, uv: temp_uv },
+      { pos: d, uv: temp_uv },
+      { pos: c, uv: temp_uv },
+      { pos: b, uv: temp_uv },
+    )
 
     return mesh.compute_face_normals()
   }
