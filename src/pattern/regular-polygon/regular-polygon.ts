@@ -24,18 +24,15 @@ function paths(): Drawable {
   const hex = new RegularPolygon(6, 64)
 
   const connections: [number, number][] = [
-    [0, 1],
     [0, 2],
-    [0, 3],
     [0, 4],
-    [2, 4],
-    [0, 5],
+    [3, 5],
   ]
 
   return xform(
     Rigid.translation(SWATCH.center),
-    style(Style.DEFAULT_FLAT, regular_polygon_paths(hex, [0.25, 0.75], connections)),
-    style(Style.flat(Color.BLUE), regular_polygon_paths(hex, [0.6, 0.7], connections)),
+    style(Style.DEFAULT_FLAT, regular_polygon_paths(hex, [0.2, 0.4], connections)),
+    style(Style.flat(Color.BLUE), regular_polygon_paths(hex, [0.6, 0.8], connections)),
     style(Style.DEFAULT_LINES, hex.make_polygon()),
   )
 }
