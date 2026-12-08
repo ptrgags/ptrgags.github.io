@@ -1,4 +1,4 @@
-import type { CRS12 } from '../math/CRS12.ts'
+import type { CRS12 } from '../math/vector/CRS12.ts'
 import type { Direction2P } from '../math/pga2d/Direction2P.ts'
 import type { Point2P } from '../math/pga2d/Point2P.ts'
 import type { Drawable } from '../primitives/Drawable.ts'

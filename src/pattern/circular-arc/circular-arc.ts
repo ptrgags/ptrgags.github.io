@@ -9,7 +9,6 @@ import { Oklch } from '../../lib/styling/Oklch.ts'
 import { CircularArc } from '../../lib/primitives/CircularArc.ts'
 import { AngleOrientation, ArcAngles } from '../../lib/primitives/ArcAngles.ts'
 import { Color } from '../../lib/styling/Color.ts'
-import { ArcArrow, ArrowParts } from '../../lib/primitives/ArcArrow.ts'
 import { CircularMotion } from '../../lib/animation/CircularMotion.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { Text } from '../../lib/primitives/Text.ts'
@@ -18,6 +17,7 @@ import type { Vec2 } from '../../lib/primitives/Vec2.ts'
 import { Wave } from '../../lib/animation/Wave.ts'
 import { AngleAnnotation } from '../../lib/primitives/AngleAnnotation.ts'
 import { SWATCH } from '../../core/dimensions.ts'
+import { Arrow, ArrowParts } from '../../lib/primitives/Arrow.ts'
 
 const MAIN_CIRCLE = new Circle({ x: 128, y: 128 }, 64)
 const LABEL_CIRCLE = new Circle(MAIN_CIRCLE.center, 96)
@@ -45,8 +45,8 @@ function arc_concept(): Drawable {
 }
 
 class StartEndOrientation implements SceneP5 {
-  pos_arc: ArcArrow
-  neg_arc: ArcArrow
+  pos_arc: CircularArc
+  neg_arc: CircularArc
 
   start_label: Text
   end_label: Text
@@ -68,16 +68,8 @@ class StartEndOrientation implements SceneP5 {
     this.anim_start = new CircularMotion(circle, 1 / 16)
     this.anim_end = new CircularMotion(circle, 1 / 4, Math.PI / 4)
 
-    this.pos_arc = new ArcArrow({
-      circle,
-      angles: new ArcAngles(0, 0, AngleOrientation.POSITIVE),
-    })
-
-    this.neg_arc = new ArcArrow({
-      circle,
-      angles: new ArcAngles(0, 0, AngleOrientation.NEGATIVE),
-    })
-
+    this.pos_arc = new CircularArc(circle, new ArcAngles(0, 0, AngleOrientation.POSITIVE))
+    this.neg_arc = new CircularArc(circle, new ArcAngles(0, 0, AngleOrientation.NEGATIVE))
     this.annotation_start = new AngleAnnotation({
       center: MAIN_CIRCLE.center,
       angle: 0,
@@ -98,8 +90,8 @@ class StartEndOrientation implements SceneP5 {
 
     this.primitive = group(
       style(Style.lines(COLOR_GREY, 2), circle, this.annotation_start, this.annotation_end),
-      style(Style.lines(COLOR_POSITIVE, 2), this.pos_arc),
-      style(Style.lines(COLOR_NEGATIVE, 2), this.neg_arc),
+      style(Style.lines(COLOR_POSITIVE, 2), new Arrow({ curve: this.pos_arc })),
+      style(Style.lines(COLOR_NEGATIVE, 2), new Arrow({ curve: this.neg_arc })),
       style(Style.lines(COLOR_NEUTRAL, 2)),
       style(STYLE_LABEL_NEUTRAL, this.start_label, this.end_label),
       style(STYLE_LABEL_POSITIVE, this.pos_label),
@@ -147,11 +139,11 @@ class StartDisplacement implements SceneP5 {
   anim_start: CircularMotion
 
   annotation_start: AngleAnnotation
-  annotation_disp: ArcArrow
+  annotation_disp: CircularArc
 
   start_label: Text
   displacement_label: Text
-  arc: ArcArrow
+  arc: CircularArc
   primitive: Drawable
 
   static readonly WAVE_DISPLACEMENT = Wave.sine({
@@ -165,10 +157,7 @@ class StartDisplacement implements SceneP5 {
   constructor() {
     this.anim_start = new CircularMotion(MAIN_CIRCLE, 1 / 4)
 
-    this.arc = new ArcArrow({
-      circle: MAIN_CIRCLE,
-      angles: new ArcAngles(0, 0, AngleOrientation.POSITIVE),
-    })
+    this.arc = new CircularArc(MAIN_CIRCLE, new ArcAngles(0, 0, AngleOrientation.POSITIVE))
 
     this.annotation_start = new AngleAnnotation({
       center: MAIN_CIRCLE.center,
@@ -176,9 +165,12 @@ class StartDisplacement implements SceneP5 {
       radius_tip: 80,
       angle: 0,
     })
-    this.annotation_disp = new ArcArrow({
-      circle: LABEL_CIRCLE,
-      angles: new ArcAngles(0, 0, AngleOrientation.POSITIVE),
+    this.annotation_disp = new CircularArc(
+      LABEL_CIRCLE,
+      new ArcAngles(0, 0, AngleOrientation.POSITIVE),
+    )
+    const disp_arrow = new Arrow({
+      curve: this.annotation_disp,
       tip: ArrowParts.BOUNDARY_BOTH | ArrowParts.ARROW_BOTH,
       tail: ArrowParts.BOUNDARY_BOTH,
     })
@@ -187,8 +179,8 @@ class StartDisplacement implements SceneP5 {
     this.displacement_label = new Text('disp.', { x: 0, y: 0 })
 
     this.primitive = group(
-      style(Style.lines(COLOR_GREY, 2), MAIN_CIRCLE, this.annotation_start, this.annotation_disp),
-      style(Style.lines(COLOR_NEUTRAL, 2), this.arc),
+      style(Style.lines(COLOR_GREY, 2), MAIN_CIRCLE, this.annotation_start, disp_arrow),
+      style(Style.lines(COLOR_NEUTRAL, 2), new Arrow({ curve: this.arc })),
       style(STYLE_LABEL_NEUTRAL, this.start_label, this.displacement_label),
     )
   }
@@ -221,9 +213,9 @@ class StartDisplacement implements SceneP5 {
 
 class CenterDisplacement implements SceneP5 {
   anim_center: CircularMotion
-  arc: ArcArrow
+  arc: CircularArc
   annotation_start: AngleAnnotation
-  annotation_disp: ArcArrow
+  annotation_disp: CircularArc
   center_label: Text
   displacement_label: Text
   primitive: Drawable
@@ -239,10 +231,7 @@ class CenterDisplacement implements SceneP5 {
   constructor() {
     this.anim_center = new CircularMotion(MAIN_CIRCLE, 1 / 4)
 
-    this.arc = new ArcArrow({
-      circle: MAIN_CIRCLE,
-      angles: new ArcAngles(0, 0, AngleOrientation.POSITIVE),
-    })
+    this.arc = new CircularArc(MAIN_CIRCLE, new ArcAngles(0, 0, AngleOrientation.POSITIVE))
 
     this.annotation_start = new AngleAnnotation({
       center: MAIN_CIRCLE.center,
@@ -250,9 +239,12 @@ class CenterDisplacement implements SceneP5 {
       radius_tip: 80,
       angle: 0,
     })
-    this.annotation_disp = new ArcArrow({
-      circle: LABEL_CIRCLE,
-      angles: new ArcAngles(0, 0, AngleOrientation.POSITIVE),
+    this.annotation_disp = new CircularArc(
+      LABEL_CIRCLE,
+      new ArcAngles(0, 0, AngleOrientation.POSITIVE),
+    )
+    const disp_arrow = new Arrow({
+      curve: this.annotation_disp,
       tip: ArrowParts.BOUNDARY_BOTH | ArrowParts.ARROW_BOTH,
       tail: ArrowParts.BOUNDARY_BOTH,
     })
@@ -261,8 +253,8 @@ class CenterDisplacement implements SceneP5 {
     this.displacement_label = new Text('disp.', { x: 0, y: 0 })
 
     this.primitive = group(
-      style(Style.lines(COLOR_GREY, 2), MAIN_CIRCLE, this.annotation_start, this.annotation_disp),
-      style(Style.lines(COLOR_NEUTRAL, 2), this.arc),
+      style(Style.lines(COLOR_GREY, 2), MAIN_CIRCLE, this.annotation_start, disp_arrow),
+      style(Style.lines(COLOR_NEUTRAL, 2), new Arrow({ curve: this.arc })),
       style(STYLE_LABEL_NEUTRAL, this.center_label, this.displacement_label),
     )
   }
@@ -303,7 +295,7 @@ class ArcInvolution implements SceneP5 {
   start_position: [Vec2, Vec2]
   end_position: [Vec2, Vec2]
 
-  arc: ArcArrow
+  arc: CircularArc
   label_start: Text
   label_end: Text
 
@@ -334,10 +326,7 @@ class ArcInvolution implements SceneP5 {
     // reverse angles here and a few other places to handle y-down coordinates
     this.arc_angles = [angles_forward.reverse_angles(), angles_flipped.reverse_angles()]
 
-    this.arc = new ArcArrow({
-      circle: MAIN_CIRCLE,
-      angles: angles_forward,
-    })
+    this.arc = new CircularArc(MAIN_CIRCLE, angles_forward)
 
     const start_position = LABEL_CIRCLE.position(-start_angle)
     const start_position_rev = LABEL_CIRCLE.position(-angles_flipped.start_angle)
@@ -363,16 +352,18 @@ class ArcInvolution implements SceneP5 {
       radius_tip: 80,
     })
 
+    const arc_arrow = new Arrow({ curve: this.arc })
+
     if (annotate) {
       this.primitive = group(
         style(Style.lines(COLOR_GREY, 2), MAIN_CIRCLE, this.annotation_start, this.annotation_end),
-        style(Style.lines(COLOR_NEUTRAL, 2), this.arc),
+        style(Style.lines(COLOR_NEUTRAL, 2), arc_arrow),
         style(STYLE_LABEL_NEUTRAL, this.label_start, this.label_end),
       )
     } else {
       this.primitive = group(
         style(Style.lines(COLOR_GREY, 2), MAIN_CIRCLE),
-        style(Style.lines(COLOR_NEUTRAL, 2), this.arc),
+        style(Style.lines(COLOR_NEUTRAL, 2), arc_arrow),
       )
     }
   }
@@ -399,7 +390,7 @@ class ArcInvolution implements SceneP5 {
 class PhaseShiftRotate implements SceneP5 {
   anim_delta: CircularMotion
 
-  arc: ArcArrow
+  arc: CircularArc
   label_start: Text
   label_end: Text
   label_delta: Text
@@ -420,10 +411,7 @@ class PhaseShiftRotate implements SceneP5 {
 
     const initial_angles = PhaseShiftRotate.INIT_ANGLES.reverse_angles()
 
-    this.arc = new ArcArrow({
-      circle: MAIN_CIRCLE,
-      angles: initial_angles,
-    })
+    this.arc = new CircularArc(MAIN_CIRCLE, initial_angles)
 
     this.label_start = new Text('start', LABEL_CIRCLE.position(initial_angles.start_angle))
     this.label_end = new Text('end', LABEL_CIRCLE.position(initial_angles.end_angle))
@@ -448,10 +436,12 @@ class PhaseShiftRotate implements SceneP5 {
       radius_tip: 80,
     })
 
+    const arrow = new Arrow({ curve: this.arc })
+
     if (annotate) {
       this.primitive = group(
         style(Style.lines(COLOR_GREY, 2), MAIN_CIRCLE),
-        style(Style.lines(COLOR_NEUTRAL, 2), this.arc),
+        style(Style.lines(COLOR_NEUTRAL, 2), arrow),
         style(Style.lines(COLOR_NEGATIVE, 2), this.annotation_end),
         style(Style.lines(COLOR_POSITIVE, 2), this.annotation_start),
         style(Style.lines(COLOR_GREY, 2), this.annotation_delta),
@@ -460,7 +450,7 @@ class PhaseShiftRotate implements SceneP5 {
     } else {
       this.primitive = group(
         style(Style.lines(COLOR_GREY, 2), MAIN_CIRCLE),
-        style(Style.lines(COLOR_NEUTRAL, 2), this.arc),
+        style(Style.lines(COLOR_NEUTRAL, 2), arrow),
       )
     }
   }

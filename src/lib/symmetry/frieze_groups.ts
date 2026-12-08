@@ -1,4 +1,4 @@
-import type { CRS12 } from '../math/CRS12.ts'
+import type { CRS12 } from '../math/vector/CRS12.ts'
 import type { Drawable } from '../primitives/Drawable.ts'
 import type { DrawingLibrary } from '../primitives/DrawingLibrary.ts'
 import { Rigid } from '../primitives/Rigid.ts'

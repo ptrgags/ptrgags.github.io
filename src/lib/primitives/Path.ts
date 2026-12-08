@@ -1,3 +1,5 @@
+import type { CRS2 } from '../math/vector/CRS2.ts'
+import type { ArrowCompatible } from './Arrow.ts'
 import type { BezierCurve } from './BezierCurve.ts'
 import { CircularArc } from './CircularArc.ts'
 import type { Drawable } from './Drawable.ts'
@@ -9,7 +11,7 @@ export interface PathOptions {
   closed: boolean
 }
 
-export class Path implements Drawable {
+export class Path implements Drawable, ArrowCompatible {
   parts: (LineSegment | BezierCurve)[]
   closed: boolean
 
@@ -26,5 +28,19 @@ export class Path implements Drawable {
 
   draw(lib: DrawingLibrary): void {
     lib.path(this.parts, this.closed)
+  }
+
+  get start_frame(): CRS2 {
+    if (this.parts.length === 0) {
+      throw new Error("can't compute tangent frame for empty path")
+    }
+    return this.parts[0].start_frame
+  }
+
+  get end_frame(): CRS2 {
+    if (this.parts.length === 0) {
+      throw new Error("can't compute tangent frame for empty path")
+    }
+    return this.parts[this.parts.length - 1].end_frame
   }
 }
