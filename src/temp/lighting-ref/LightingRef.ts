@@ -40,7 +40,7 @@ export class LightingRef implements ShapeMachineSketch {
   constructor() {
     const cube = new Cube()
     const cylinder = new Cylinder(75)
-    const sphere = new Sphere(vec2(400, 200)) // incomplete
+    const sphere = new Sphere(vec2(400, 200))
     const pyramid = new Pyramid()
     const cone = new Cone(75)
 
