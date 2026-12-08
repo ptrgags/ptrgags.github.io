@@ -1,10 +1,22 @@
+import { Color } from '../styling/Color.ts'
+import type { Oklch } from '../styling/Oklch.ts'
+import { to_srgb } from '../styling/to_srgb.ts'
 import type { BindGroup } from './BindGroup'
 
 export type RenderCallback = (pass: GPURenderPassEncoder) => void
 
+export interface RenderPipelineOptions {
+  clear_color?: Color | Oklch | string
+}
+
 export class RenderPipeline {
   render_pipeline?: GPURenderPipeline
   bind_group?: BindGroup
+  clear_color: Color
+
+  constructor(options: RenderPipelineOptions = {}) {
+    this.clear_color = options.clear_color ? to_srgb(options.clear_color) : Color.BLACK
+  }
 
   async create(
     device: GPUDevice,
@@ -51,13 +63,15 @@ export class RenderPipeline {
       return
     }
 
+    const { r, g, b, a } = this.clear_color
+
     const pass_description: GPURenderPassDescriptor = {
       colorAttachments: [
         {
           view: context.getCurrentTexture().createView(),
           loadOp: 'clear',
           storeOp: 'store',
-          clearValue: [1, 1, 1, 1],
+          clearValue: [r / 255, g / 255, b / 255, a / 255],
         },
       ],
     }
