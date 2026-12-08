@@ -13,6 +13,8 @@ import { Cylinder } from '../../lib/mesh/basic_forms/Cylinder.js'
 import { Pyramid } from '../../lib/mesh/basic_forms/Pyramid.js'
 import { Sphere } from '../../lib/mesh/basic_forms/Sphere.js'
 import { vec2 } from '../../lib/primitives/Vec2.js'
+import type { Color } from '../../lib/styling/Color.js'
+import type { Oklch } from '../../lib/styling/Oklch.js'
 import { CyclicCounter } from '../../lib/webgpu/CyclicCounter.js'
 import type { GPUPackedMesh } from '../../lib/webgpu/GPUPackedMesh.js'
 import type { LazyShader } from '../../lib/webgpu/LazyShader.js'
@@ -36,6 +38,7 @@ export class LightingRef implements ShapeMachineSketch {
 
   light_index: AnalogSignal = new AnalogConst(0)
   cycle_mesh: AnalogSignal = new AnalogConst(0)
+  clear_color = '#ffffff'
 
   constructor() {
     const cube = new Cube()
