@@ -64,7 +64,7 @@ export class LightingRef implements ShapeMachineSketch {
     const decrement_key = new DigitalPriority([left_button, left_key, left_vb])
     const increment_key = new DigitalPriority([right_button, right_key, right_vb])
 
-    this.cycle_mesh = TwoButtonAxis.make_counter(decrement_key, increment_key)
+    this.cycle_mesh = TwoButtonAxis.make_increment_signal(decrement_key, increment_key)
 
     const up_button = input.gamepad.digital_button(GamepadButtons.Up)
     const down_button = input.gamepad.digital_button(GamepadButtons.Down)
@@ -80,7 +80,10 @@ export class LightingRef implements ShapeMachineSketch {
     )
     const next_light = new DigitalPriority([up_button, up_key, up_vb])
     const prev_light = new DigitalPriority([down_button, down_key, down_vb])
-    this.light_index = new CounterSignal(TwoButtonAxis.make_counter(prev_light, next_light), 5)
+    this.light_index = new CounterSignal(
+      TwoButtonAxis.make_increment_signal(prev_light, next_light),
+      5,
+    )
 
     input.configure_uniforms({
       analog: [this.light_index],
