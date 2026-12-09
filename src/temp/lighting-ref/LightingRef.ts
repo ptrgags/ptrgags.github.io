@@ -6,6 +6,7 @@ import type { InputSystem } from '../../lib/input/InputSystem.js'
 import { DigitalPriority } from '../../lib/input/priority_signals.js'
 import { ObserverSignal, type AnalogSignal } from '../../lib/input/Signal.js'
 import { TwoButtonAxis } from '../../lib/input/TwoButtonAxis.js'
+import { Direction2P } from '../../lib/math/pga2d/Direction2P.js'
 import { vec3 } from '../../lib/math/vector/Vec3.js'
 import { Cone } from '../../lib/mesh/basic_forms/Cone.js'
 import { Cube } from '../../lib/mesh/basic_forms/Cube.js'
@@ -102,6 +103,9 @@ export class LightingRef implements ShapeMachineSketch {
   }
 }
 
+// Since I'm going to be fitting several screenshots on a page, make a small square
+const DIMENSIONS = new Direction2P(200, 200)
+
 export const WEBGPU_SKETCHES = {
-  template: make_shape_sketch(ATC_SCREEN.dimensions, new LightingRef()),
+  template: make_shape_sketch(DIMENSIONS, new LightingRef()),
 }
