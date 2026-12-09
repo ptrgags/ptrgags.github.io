@@ -35,7 +35,7 @@ const LIGHT_DIRECTIONS = array(
     // FACES -----------------------
     // top face (+z)
     vec3f(0, 0, 1),
-    // Front face (+x)
+    // left face (+x)
     vec3f(1, 0, 0),
 
     // EDGES -----------------------

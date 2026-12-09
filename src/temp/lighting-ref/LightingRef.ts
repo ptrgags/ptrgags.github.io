@@ -84,10 +84,20 @@ export class LightingRef implements ShapeMachineSketch {
     )
     const next_light = new DigitalPriority([up_button, up_key, up_vb])
     const prev_light = new DigitalPriority([down_button, down_key, down_vb])
-    this.light_index = new CounterSignal(
+
+    // six selected views:
+    // top face (0)
+    // front face (1)
+    // top front edge (3)
+    // left edge (5)
+    // front corner (7)
+    // left corner (8)
+    this.light_index = new AnalogConst(8)
+
+    /*new CounterSignal(
       TwoButtonAxis.make_increment_signal(prev_light, next_light),
-      5,
-    )
+      8,
+    )*/
 
     input.configure_uniforms({
       analog: [this.light_index],
@@ -95,7 +105,7 @@ export class LightingRef implements ShapeMachineSketch {
   }
 
   update(time: number) {
-    this.light_index.update(time)
+    //this.light_index.update(time)
 
     this.cycle_mesh.update(time)
     const places = this.cycle_mesh.value
