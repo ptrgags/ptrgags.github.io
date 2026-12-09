@@ -2,8 +2,6 @@
 struct Interpolated {
     @builtin(position) position: vec4f,
     @location(1) normal: vec3f
-
-
 }
 
 @vertex
@@ -65,7 +63,29 @@ const LIGHT_DIRECTIONS = array(
 
 );
 
+// Based on _Artists' Master Series: Color and Light_ by Charlie Pickard et al.
+// this is a 5-step exponential value scale.
 fn value_scale(cos_theta: f32) -> f32 {
+    if (cos_theta <= 0.0) {
+        return 0.0;
+    }
+
+    if (cos_theta <= 0.25) {
+        return 1.0/2.0;
+    }
+
+    if (cos_theta <= 0.5) {
+        return 3.0/4.0;
+    }
+
+    if (cos_theta <= 0.75) {
+        return 7.0/8.0;
+    }
+
+    return 1.0;
+}
+
+fn value_scale_lin(cos_theta: f32) -> f32 {
     if (cos_theta <= 0.0) {
         return 0.0;
     }
@@ -93,7 +113,15 @@ fn fragment_main(input: Interpolated) -> @location(0) vec4f {
     let light = LIGHT_DIRECTIONS[light_index];
 
     let cos_theta = dot(normal, light);
-    let color = value_scale(cos_theta) *vec3f(1.0, 0.5, 0.0);
 
+    const BASE_COLOR = vec3f(1.0, 0.5, 0.0);
+    
+    let value_exp = value_scale(cos_theta);
+
+    // Compare linear vs exponential value scales (the book talks about this)
+    //let value_lin = value_scale_lin(cos_theta);
+    //let compare = BASE_COLOR * select(value_exp, value_lin, input.position.x > 250);
+
+    let color = BASE_COLOR * value_exp;
     return vec4f(color, 1.0);
 }
