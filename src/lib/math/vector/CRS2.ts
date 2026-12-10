@@ -1,8 +1,9 @@
 import type { Vec2 } from '../../primitives/Vec2.ts'
 import { Direction2P, VS2P } from '../pga2d/Direction2P.ts'
 import { Point2P } from '../pga2d/Point2P.ts'
+import type { CRS } from './CRS.ts'
 
-export class CRS2 {
+export class CRS2 implements CRS<Vec2, Vec2> {
   origin: Point2P
   basis_x: Direction2P
   basis_y: Direction2P

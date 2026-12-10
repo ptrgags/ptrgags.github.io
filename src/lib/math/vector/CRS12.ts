@@ -1,12 +1,13 @@
 import type { Vec2 } from '../../primitives/Vec2.ts'
 import { Direction2P } from '../pga2d/Direction2P.ts'
 import { Point2P } from '../pga2d/Point2P.ts'
+import type { CRS } from './CRS.ts'
 
 /**
  * 1D coordinate reference system in a 2D world space (e.g. screen space)
  * The class name is pronounced "CRS 1, 2", not "CRS 12"
  */
-export class CRS12 {
+export class CRS12 implements CRS<number, Vec2> {
   origin: Point2P
   basis_x: Direction2P
 

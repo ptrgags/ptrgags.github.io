@@ -1,14 +1,13 @@
-import { ATC_SCREEN, SWATCH } from '../../core/dimensions.js'
+import { ATC_SCREEN } from '../../core/dimensions.js'
 import { AnalogConst } from '../../lib/input/const_signal.js'
 import { CounterSignal } from '../../lib/input/CounterSignal.js'
 import { GamepadButtons } from '../../lib/input/GamepadInput.js'
 import type { InputSystem } from '../../lib/input/InputSystem.js'
 import { DigitalPriority } from '../../lib/input/priority_signals.js'
-import { ObserverSignal, type AnalogSignal } from '../../lib/input/Signal.js'
+import { type AnalogSignal } from '../../lib/input/Signal.js'
 import { TwoButtonAxis } from '../../lib/input/TwoButtonAxis.js'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.js'
 import { CRS2 } from '../../lib/math/vector/CRS2.js'
-import { vec3 } from '../../lib/math/vector/Vec3.js'
 import { Cone } from '../../lib/mesh/basic_forms/Cone.js'
 import { Cube } from '../../lib/mesh/basic_forms/Cube.js'
 import { Cylinder } from '../../lib/mesh/basic_forms/Cylinder.js'
@@ -18,7 +17,8 @@ import { ImageLibraryPDF } from '../../lib/pdf/ImageLibraryPDF.js'
 import type { Drawable } from '../../lib/primitives/Drawable.js'
 import { Group } from '../../lib/primitives/Group.js'
 import type { ImageManifest } from '../../lib/primitives/ImageManifest.js'
-import { group, style } from '../../lib/primitives/shorthand.js'
+import { Rigid } from '../../lib/primitives/Rigid.js'
+import { group, style, xform } from '../../lib/primitives/shorthand.js'
 import { Text } from '../../lib/primitives/Text.js'
 import { vec2 } from '../../lib/primitives/Vec2.js'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.js'
@@ -26,16 +26,15 @@ import type { Printable, PrintablePage } from '../../lib/printables/Printable.js
 import { TradingCard } from '../../lib/printables/TradingCard.js'
 import { Zine } from '../../lib/printables/Zine.js'
 import { Color } from '../../lib/styling/Color.js'
-import type { Oklch } from '../../lib/styling/Oklch.js'
 import { Style } from '../../lib/styling/Style.js'
 import { TextStyle } from '../../lib/styling/TextStyle.js'
 import { WallpaperP1 } from '../../lib/symmetry/wallpaper_groups.js'
 import { CyclicCounter } from '../../lib/webgpu/CyclicCounter.js'
 import type { GPUPackedMesh } from '../../lib/webgpu/GPUPackedMesh.js'
-import type { LazyShader } from '../../lib/webgpu/LazyShader.js'
 import type { ShapeMachineSketch } from '../../lib/webgpu/machines/ShapeMachine.js'
 import { SHADER_LIBRARY } from '../../lib/webgpu/ShaderLibrary.js'
 import { make_shape_sketch } from '../../lib/webgpu/sketches.js'
+import { light_diagram } from './light_direction_diagrams.js'
 import SHADER from './lighting-ref.wgsl?url'
 
 const LIGHT_DIRECTION_COUNT = 12
@@ -156,7 +155,7 @@ const PPI = 200
 const LABEL_PLACEHOLDER_DIMENSIONS = new Direction2P(1, 2.75).scale(PPI)
 const LABEL_PLACEHOLDER = ATC_SCREEN.align(LABEL_PLACEHOLDER_DIMENSIONS, 'right', 'top')
 
-function make_title_page(subtitle: string): Drawable {
+function make_title_page(subtitle: string, diagrams: [Drawable, Drawable]): Drawable {
   const title = new Text('Lighting Reference:', vec2(250, 64))
   const sub = new Text(subtitle, vec2(250, 112))
 
@@ -166,8 +165,17 @@ function make_title_page(subtitle: string): Drawable {
   const TEXT_STYLE_BIG = new TextStyle(48, 'center', 'baseline')
   const TEXT_STYLE_MEDIUM = new TextStyle(40, 'center', 'baseline')
 
+  const T_LEFT = Rigid.translation(vec2(50, 200))
+  const T_RIGHT = Rigid.translation(vec2(250, 200))
+  const [diagram_left, diagram_right] = diagrams
+
   return group(
-    style(STYLE_OUTLINE, TradingCard.BLANK),
+    style(
+      STYLE_OUTLINE,
+      TradingCard.BLANK,
+      xform(T_LEFT, diagram_left),
+      xform(T_RIGHT, diagram_right),
+    ),
     style(
       {
         text_style: TEXT_STYLE_BIG,
@@ -184,6 +192,42 @@ function make_title_page(subtitle: string): Drawable {
       byline,
     ),
   )
+}
+
+function make_light_direction_page(): Drawable {
+  const wallpaper = new WallpaperP1({
+    crs: PAGE_CRS,
+    range: [vec2(0, 0), vec2(1, 2)],
+    children: (slot) => {
+      if (slot.i === 0 && slot.j == 0) {
+        return light_diagram('top-face')
+      }
+
+      if (slot.i === 0 && slot.j == 1) {
+        return light_diagram('left-face')
+      }
+
+      if (slot.i === 1 && slot.j == 0) {
+        return light_diagram('top-front-edge')
+      }
+
+      if (slot.i === 1 && slot.j == 1) {
+        return light_diagram('left-edge')
+      }
+
+      if (slot.i === 2 && slot.j == 0) {
+        return light_diagram('front-corner')
+      }
+
+      if (slot.i === 2 && slot.j == 1) {
+        return light_diagram('left-corner')
+      }
+
+      return Group.EMPTY
+    },
+  })
+
+  return group(wallpaper, style(STYLE_OUTLINE, TradingCard.BLANK))
 }
 
 function make_shape_page(image_library: ImageLibraryPDF, shape: string): Drawable {
@@ -225,10 +269,15 @@ function make_shape_page(image_library: ImageLibraryPDF, shape: string): Drawabl
 const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
 
 function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
+  const diagrams: [Drawable, Drawable] = [
+    image_library.make_image('left-corner-sphere'),
+    image_library.make_image('left-corner-cylinder'),
+  ]
+
   const zine = new Zine({
     pages: {
-      front: make_title_page('By Shape'),
-      // page 1 will have the light directions
+      front: make_title_page('By Shape', diagrams),
+      page1: make_light_direction_page(),
       page2: make_shape_page(image_library, 'sphere'),
       page3: make_shape_page(image_library, 'cube'),
       page4: make_shape_page(image_library, 'cylinder'),
@@ -261,8 +310,7 @@ function make_light_dir_page(image_library: ImageLibraryPDF, direction: string):
     range: [vec2(0, 0), vec2(1, 2)],
     children: (slot) => {
       if (slot.i === 0 && slot.j == 0) {
-        // Axes will go here
-        return Group.EMPTY
+        return light_diagram(direction)
       }
 
       if (slot.i === 0 && slot.j == 1) {
@@ -295,7 +343,10 @@ function make_light_dir_page(image_library: ImageLibraryPDF, direction: string):
 function by_light_dir_pages(image_library: ImageLibraryPDF): PrintablePage[] {
   const zine = new Zine({
     pages: {
-      front: make_title_page('By Light Direction'),
+      front: make_title_page('By Light Direction', [
+        light_diagram('top-face'),
+        light_diagram('left-corner'),
+      ]),
       page1: make_light_dir_page(image_library, 'top-face'),
       page2: make_light_dir_page(image_library, 'left-face'),
       page3: make_light_dir_page(image_library, 'top-front-edge'),
