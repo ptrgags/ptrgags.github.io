@@ -115,7 +115,7 @@ fn fragment_main(input: Interpolated) -> @location(0) vec4f {
 
     let cos_theta = dot(normal, light);
 
-    const BASE_COLOR = vec3f(0.9, 0.9, 0.9); //vec3f(1.0, 0.5, 0.0);
+    const BASE_COLOR = vec3f(0.9, 0.9, 0.9);
     
     let value_exp = value_scale(cos_theta);
 
