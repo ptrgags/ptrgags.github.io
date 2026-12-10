@@ -80,6 +80,8 @@ interface MazeDifficulty {
   // How big is each grid square. Smaller cells produce a dense maze
   // which adds complexity
   cell_size: number
+  // how big to draw the solution cells
+  solution_cell_size: number
   // How many lock/key pairs to add to the maze
   max_locks: number
   // How big must a region be to have a key. This needs to be adjusted
@@ -91,6 +93,7 @@ interface MazeDifficulty {
 
 const EASY: MazeDifficulty = {
   cell_size: 100,
+  solution_cell_size: 64,
   max_locks: 1,
   min_branch_size: 3,
   stars: 1,
@@ -98,6 +101,7 @@ const EASY: MazeDifficulty = {
 
 const MEDIUM: MazeDifficulty = {
   cell_size: 50,
+  solution_cell_size: 32,
   max_locks: 1,
   min_branch_size: 5,
   stars: 2,
@@ -105,6 +109,7 @@ const MEDIUM: MazeDifficulty = {
 
 const HARD: MazeDifficulty = {
   cell_size: 25,
+  solution_cell_size: 16,
   max_locks: 3,
   min_branch_size: 16,
   stars: 3,
@@ -135,7 +140,7 @@ function maze_zine(difficulty: MazeDifficulty): Printable {
 
   const STYLE_WALLS = Style.lines(Color.BLACK, 6)
 
-  const LOCK_STYLES = [new Color(255, 127, 0), Color.GREEN, Color.BLUE]
+  const LOCK_STYLES = [new Color(0, 127, 0), new Color(127, 0, 255), new Color(255, 127, 0)]
     .map((x) => Style.lines(x, 2))
     .slice(0, difficulty.max_locks)
   const branches = mark_branches(solution, EXIT)
@@ -205,31 +210,35 @@ function maze_zine(difficulty: MazeDifficulty): Printable {
   })
 
   // Second page: solution
-  const SMALL_CELL_SIZE = 16
+  const solution_cell_size = difficulty.solution_cell_size
   const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
 
   // Draw the walls small enough to fit in the top half of the printed page.
   // This way the solution doesn't get cut off when folded and cut
   const STYLE_WALLS_SMALL = Style.lines(Color.BLACK, 2)
-  const small_walls = render_walls(maze, SMALL_CELL_SIZE)
+  const small_walls = render_walls(maze, solution_cell_size)
 
   // Draw the solution path, extending it a little outside the entrance
   // and exit for clarity
   const path = get_path(solution, EXIT)
   const extended_path = [EXIT.right().right(), ...path, ENTRANCE.left().left()]
-  const solution_path = render_path(extended_path, SMALL_CELL_SIZE)
+  const solution_path = render_path(extended_path, solution_cell_size)
 
   // Center everything within the top half of the page. This will help compensate
   // for imprecise alignment when double-sided printing on a consumer-grade printer.
-  const SOLUTION_DIMENSIONS = new Direction2P(cols * SMALL_CELL_SIZE, rows * SMALL_CELL_SIZE)
+  const SOLUTION_DIMENSIONS = new Direction2P(cols, rows).scale(solution_cell_size)
   const TOP_HALF = Rect.from_dimensions(ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 1)))
   const centered_solution = TOP_HALF.align(SOLUTION_DIMENSIONS, 'center', 'center')
   const translate_center = Rigid.translation(centered_solution.position)
 
-  const small_locks_and_keys = render_locks_and_keys(locks_and_keys, LOCK_STYLES, SMALL_CELL_SIZE)
+  const small_locks_and_keys = render_locks_and_keys(
+    locks_and_keys,
+    LOCK_STYLES,
+    solution_cell_size,
+  )
 
   const paths = locks_and_keys.map((x, i) => {
-    return style(LOCK_STYLES[i], render_key_path(branches, x.key, SMALL_CELL_SIZE))
+    return style(LOCK_STYLES[i], render_key_path(branches, x.key, solution_cell_size))
   })
 
   const solution_scene = group(
