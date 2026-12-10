@@ -228,7 +228,7 @@ const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
 function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
   const zine = new Zine({
     pages: {
-      front: light_diagram('top-face'),
+      front: light_diagram('front-corner'),
       //front: make_title_page('By Shape'),
       // page 1 will have the light directions
       page2: make_shape_page(image_library, 'sphere'),
