@@ -7,15 +7,24 @@ import { DigitalPriority } from '../../lib/input/priority_signals.js'
 import { ObserverSignal, type AnalogSignal } from '../../lib/input/Signal.js'
 import { TwoButtonAxis } from '../../lib/input/TwoButtonAxis.js'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.js'
+import { CRS2 } from '../../lib/math/vector/CRS2.js'
 import { vec3 } from '../../lib/math/vector/Vec3.js'
 import { Cone } from '../../lib/mesh/basic_forms/Cone.js'
 import { Cube } from '../../lib/mesh/basic_forms/Cube.js'
 import { Cylinder } from '../../lib/mesh/basic_forms/Cylinder.js'
 import { Pyramid } from '../../lib/mesh/basic_forms/Pyramid.js'
 import { Sphere } from '../../lib/mesh/basic_forms/Sphere.js'
+import { ImageLibraryPDF } from '../../lib/pdf/ImageLibraryPDF.js'
+import type { Drawable } from '../../lib/primitives/Drawable.js'
+import { Group } from '../../lib/primitives/Group.js'
+import type { ImageManifest } from '../../lib/primitives/ImageManifest.js'
 import { vec2 } from '../../lib/primitives/Vec2.js'
+import { US_LETTER_INCHES } from '../../lib/printables/dimensions.js'
+import type { Printable, PrintablePage } from '../../lib/printables/Printable.js'
+import { Zine } from '../../lib/printables/Zine.js'
 import type { Color } from '../../lib/styling/Color.js'
 import type { Oklch } from '../../lib/styling/Oklch.js'
+import { WallpaperP1 } from '../../lib/symmetry/wallpaper_groups.js'
 import { CyclicCounter } from '../../lib/webgpu/CyclicCounter.js'
 import type { GPUPackedMesh } from '../../lib/webgpu/GPUPackedMesh.js'
 import type { LazyShader } from '../../lib/webgpu/LazyShader.js'
@@ -113,9 +122,160 @@ export class LightingRef implements ShapeMachineSketch {
   }
 }
 
+const DIRECTION_NAMES = [
+  'front-corner',
+  'left-corner',
+  'left-edge',
+  'left-face',
+  'top',
+  'top-front-edge',
+]
+const SHAPE_NAMES = ['sphere', 'cube', 'cylinder', 'pyramid', 'cone']
+
+const MANIFEST: ImageManifest = {}
+
+DIRECTION_NAMES.forEach((direction) => {
+  SHAPE_NAMES.forEach((shape) => {
+    const id = `${direction}-${shape}`
+    MANIFEST[id] = `/assets/light-ref/${id}.png`
+  })
+})
+
+const IMAGES = new ImageLibraryPDF(MANIFEST)
+
+const PAGE_CRS = new CRS2(vec2(0, 0), vec2(250, 0), vec2(0, 200))
+
+function make_shape_page(image_library: ImageLibraryPDF, shape: string): Drawable {
+  const wallpaper = new WallpaperP1({
+    crs: PAGE_CRS,
+    range: [vec2(0, 0), vec2(1, 2)],
+    children: (slot) => {
+      if (slot.i === 0 && slot.j == 0) {
+        // Axes will go here
+        return Group.EMPTY
+      }
+
+      if (slot.i === 0 && slot.j == 1) {
+        return image_library.make_image(`top-face-${shape}`)
+      }
+
+      if (slot.i === 1 && slot.j == 0) {
+        return image_library.make_image(`left-face-${shape}`)
+      }
+
+      return Group.EMPTY
+    },
+  })
+
+  return wallpaper
+}
+
+const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
+
+function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
+  const zine = new Zine({
+    pages: {
+      page1: make_shape_page(image_library, 'sphere'),
+      page2: make_shape_page(image_library, 'cube'),
+      page3: make_shape_page(image_library, 'cylinder'),
+      page4: make_shape_page(image_library, 'pyramid'),
+      page5: make_shape_page(image_library, 'cone'),
+    },
+  })
+
+  return [
+    {
+      scene: zine,
+      dimensions: PRINT_AREA,
+    },
+  ]
+}
+
+function by_shape(): Printable {
+  return {
+    filename: 'lighting-ref-by-shape.pdf',
+    pixels_per_inch: 200,
+    page_size_inches: US_LETTER_INCHES.transpose().dimensions,
+    pages: { images: IMAGES, make_pages: by_shape_pages },
+  }
+}
+
+function make_light_dir_page(image_library: ImageLibraryPDF, direction: string): Drawable {
+  const wallpaper = new WallpaperP1({
+    crs: PAGE_CRS,
+    range: [vec2(0, 0), vec2(1, 2)],
+    children: (slot) => {
+      if (slot.i === 0 && slot.j == 0) {
+        // Axes will go here
+        return Group.EMPTY
+      }
+
+      if (slot.i === 0 && slot.j == 1) {
+        return image_library.make_image(`${direction}-sphere`)
+      }
+
+      if (slot.i === 1 && slot.j == 0) {
+        return image_library.make_image(`${direction}-cube`)
+      }
+
+      if (slot.i === 1 && slot.j == 1) {
+        return image_library.make_image(`${direction}-cylinder`)
+      }
+
+      if (slot.i === 2 && slot.j == 0) {
+        return image_library.make_image(`${direction}-pyramid`)
+      }
+
+      if (slot.i === 2 && slot.j == 1) {
+        return image_library.make_image(`${direction}-cone`)
+      }
+
+      return Group.EMPTY
+    },
+  })
+
+  return wallpaper
+}
+
+function by_light_dir_pages(image_library: ImageLibraryPDF): PrintablePage[] {
+  const zine = new Zine({
+    pages: {
+      page1: make_light_dir_page(image_library, 'top-face'),
+      page2: make_light_dir_page(image_library, 'left-face'),
+      page3: make_light_dir_page(image_library, 'top-front-edge'),
+      page4: make_light_dir_page(image_library, 'left-edge'),
+      page5: make_light_dir_page(image_library, 'front-corner'),
+      page6: make_light_dir_page(image_library, 'left-corner'),
+    },
+  })
+  return [
+    {
+      scene: zine,
+      dimensions: PRINT_AREA,
+    },
+  ]
+}
+
+function by_light_direction(): Printable {
+  return {
+    filename: 'lighting-ref-by-light-dir.pdf',
+    pixels_per_inch: 200,
+    page_size_inches: US_LETTER_INCHES.transpose().dimensions,
+    pages: {
+      images: IMAGES,
+      make_pages: by_light_dir_pages,
+    },
+  }
+}
+
 // Since I'm going to be fitting several screenshots on a page, make a small square
 const DIMENSIONS = new Direction2P(200, 200)
 
 export const WEBGPU_SKETCHES = {
   template: make_shape_sketch(DIMENSIONS, new LightingRef()),
+}
+
+export const PRINTABLES = {
+  by_shape: by_shape(),
+  by_light_dir: by_light_direction(),
 }

@@ -1,3 +1,4 @@
+import type { ImageLibraryPDF } from '../pdf/ImageLibraryPDF.ts'
 import type { Dimensionlike } from '../primitives/Dimensionlike.ts'
 import type { Drawable } from '../primitives/Drawable.ts'
 
@@ -13,6 +14,12 @@ export interface PrintablePage {
   dimensions: Dimensionlike
 }
 
+// TODO: I don't like this interface, revisit soon.
+export interface ImagePages {
+  images: ImageLibraryPDF
+  make_pages: (image_library: ImageLibraryPDF) => PrintablePage[]
+}
+
 export interface Printable {
   /**
    * what to call the file to be downloaded. Must end in .pdf
@@ -26,5 +33,5 @@ export interface Printable {
    * Size of every page in inches
    */
   page_size_inches: Dimensionlike
-  pages: PrintablePage[]
+  pages: PrintablePage[] | ImagePages
 }
