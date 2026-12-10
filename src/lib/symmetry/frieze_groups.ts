@@ -34,7 +34,7 @@ export type FriezeP2MGSlot = TranslationSlot & FlipXSlot & GlideSlot
 export type FriezeP2MMSlot = TranslationSlot & FlipXSlot & FlipYSlot
 
 // Options are mostly the same, but the callback has a different signature
-interface FriezeOptions<S> {
+export interface FriezeOptions<S> {
   crs: CRS12
   x_range: [number, number]
   children: Drawable | ((slot: S) => Drawable)

@@ -5,6 +5,8 @@ import type { AnalogSignal, DigitalSignal } from './Signal'
 //import { MidiInput } from './MidiInput.js'
 import { PointerInput } from './PointerInput.js'
 import { LocalClock } from './LocalClock.js'
+import { GamepadInput } from './GamepadInput.js'
+import { KeyboardInput } from './KeyboardInput.js'
 
 const DIGITAL_VECTORS = 2
 const DIGITAL_COMPONENTS = DIGITAL_VECTORS * 4
@@ -24,8 +26,8 @@ export interface UniformConfigDescriptor {
 export class InputSystem {
   //midi: MidiInput
   use_midi: boolean
-  //gamepad: GamepadInput
-  //keyboard: KeyboardInput
+  gamepad: GamepadInput
+  keyboard: KeyboardInput
   pointer: PointerInput
   clock: LocalClock
 
@@ -36,8 +38,8 @@ export class InputSystem {
   constructor(canvas: HTMLCanvasElement, use_midi: boolean) {
     //this.midi = new MidiInput()
     this.use_midi = use_midi
-    //this.gamepad = new GamepadInput()
-    //this.keyboard = new KeyboardInput()
+    this.gamepad = new GamepadInput()
+    this.keyboard = new KeyboardInput()
     this.pointer = new PointerInput(canvas)
     this.clock = new LocalClock()
 
@@ -68,10 +70,11 @@ export class InputSystem {
     if (this.use_midi) {
       this.midi.request_midi()
     }
+      */
 
     this.gamepad.init()
     this.keyboard.init()
-    */
+
     this.pointer.init()
   }
 
@@ -107,7 +110,7 @@ export class InputSystem {
   }
 
   update(device: GPUDevice, time: number) {
-    //this.gamepad.update()
+    this.gamepad.update()
 
     this.update_digital(time)
     this.update_analog(time)
