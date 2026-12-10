@@ -127,7 +127,7 @@ const DIRECTION_NAMES = [
   'left-corner',
   'left-edge',
   'left-face',
-  'top',
+  'top-face',
   'top-front-edge',
 ]
 const SHAPE_NAMES = ['sphere', 'cube', 'cylinder', 'pyramid', 'cone']
