@@ -18,14 +18,15 @@ import { ImageLibraryPDF } from '../../lib/pdf/ImageLibraryPDF.js'
 import type { Drawable } from '../../lib/primitives/Drawable.js'
 import { Group } from '../../lib/primitives/Group.js'
 import type { ImageManifest } from '../../lib/primitives/ImageManifest.js'
-import { group } from '../../lib/primitives/shorthand.js'
+import { group, style } from '../../lib/primitives/shorthand.js'
 import { vec2 } from '../../lib/primitives/Vec2.js'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.js'
 import type { Printable, PrintablePage } from '../../lib/printables/Printable.js'
 import { TradingCard } from '../../lib/printables/TradingCard.js'
 import { Zine } from '../../lib/printables/Zine.js'
-import type { Color } from '../../lib/styling/Color.js'
+import { Color } from '../../lib/styling/Color.js'
 import type { Oklch } from '../../lib/styling/Oklch.js'
+import { Style } from '../../lib/styling/Style.js'
 import { WallpaperP1 } from '../../lib/symmetry/wallpaper_groups.js'
 import { CyclicCounter } from '../../lib/webgpu/CyclicCounter.js'
 import type { GPUPackedMesh } from '../../lib/webgpu/GPUPackedMesh.js'
@@ -147,6 +148,12 @@ const IMAGES = new ImageLibraryPDF(MANIFEST)
 
 const PAGE_CRS = new CRS2(vec2(50, 50), vec2(200, 0), vec2(0, 200))
 
+const STYLE_OUTLINE = Style.lines(Color.BLACK, 2)
+
+const PPI = 200
+const LABEL_PLACEHOLDER_DIMENSIONS = new Direction2P(1, 2.75).scale(PPI)
+const LABEL_PLACEHOLDER = ATC_SCREEN.align(LABEL_PLACEHOLDER_DIMENSIONS, 'right', 'top')
+
 function make_shape_page(image_library: ImageLibraryPDF, shape: string): Drawable {
   const wallpaper = new WallpaperP1({
     crs: PAGE_CRS,
@@ -180,7 +187,7 @@ function make_shape_page(image_library: ImageLibraryPDF, shape: string): Drawabl
     },
   })
 
-  return group(wallpaper, TradingCard.BLANK)
+  return group(wallpaper, style(STYLE_OUTLINE, TradingCard.BLANK))
 }
 
 const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
@@ -194,6 +201,7 @@ function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
       page4: make_shape_page(image_library, 'cylinder'),
       page5: make_shape_page(image_library, 'pyramid'),
       page6: make_shape_page(image_library, 'cone'),
+      back: style(STYLE_OUTLINE, TradingCard.BLANK, LABEL_PLACEHOLDER),
     },
   })
 
@@ -208,7 +216,7 @@ function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
 function by_shape(): Printable {
   return {
     filename: 'lighting-ref-by-shape.pdf',
-    pixels_per_inch: 200,
+    pixels_per_inch: PPI,
     page_size_inches: US_LETTER_INCHES.transpose().dimensions,
     pages: { images: IMAGES, make_pages: by_shape_pages },
   }
@@ -260,6 +268,7 @@ function by_light_dir_pages(image_library: ImageLibraryPDF): PrintablePage[] {
       page4: make_light_dir_page(image_library, 'left-edge'),
       page5: make_light_dir_page(image_library, 'front-corner'),
       page6: make_light_dir_page(image_library, 'left-corner'),
+      back: style(STYLE_OUTLINE, TradingCard.BLANK, LABEL_PLACEHOLDER),
     },
   })
   return [
@@ -273,7 +282,7 @@ function by_light_dir_pages(image_library: ImageLibraryPDF): PrintablePage[] {
 function by_light_direction(): Printable {
   return {
     filename: 'lighting-ref-by-light-dir.pdf',
-    pixels_per_inch: 200,
+    pixels_per_inch: PPI,
     page_size_inches: US_LETTER_INCHES.transpose().dimensions,
     pages: {
       images: IMAGES,
