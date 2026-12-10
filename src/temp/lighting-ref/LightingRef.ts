@@ -18,9 +18,11 @@ import { ImageLibraryPDF } from '../../lib/pdf/ImageLibraryPDF.js'
 import type { Drawable } from '../../lib/primitives/Drawable.js'
 import { Group } from '../../lib/primitives/Group.js'
 import type { ImageManifest } from '../../lib/primitives/ImageManifest.js'
+import { group } from '../../lib/primitives/shorthand.js'
 import { vec2 } from '../../lib/primitives/Vec2.js'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.js'
 import type { Printable, PrintablePage } from '../../lib/printables/Printable.js'
+import { TradingCard } from '../../lib/printables/TradingCard.js'
 import { Zine } from '../../lib/printables/Zine.js'
 import type { Color } from '../../lib/styling/Color.js'
 import type { Oklch } from '../../lib/styling/Oklch.js'
@@ -143,7 +145,7 @@ DIRECTION_NAMES.forEach((direction) => {
 
 const IMAGES = new ImageLibraryPDF(MANIFEST)
 
-const PAGE_CRS = new CRS2(vec2(0, 0), vec2(250, 0), vec2(0, 200))
+const PAGE_CRS = new CRS2(vec2(50, 50), vec2(200, 0), vec2(0, 200))
 
 function make_shape_page(image_library: ImageLibraryPDF, shape: string): Drawable {
   const wallpaper = new WallpaperP1({
@@ -151,23 +153,34 @@ function make_shape_page(image_library: ImageLibraryPDF, shape: string): Drawabl
     range: [vec2(0, 0), vec2(1, 2)],
     children: (slot) => {
       if (slot.i === 0 && slot.j == 0) {
-        // Axes will go here
-        return Group.EMPTY
-      }
-
-      if (slot.i === 0 && slot.j == 1) {
         return image_library.make_image(`top-face-${shape}`)
       }
 
-      if (slot.i === 1 && slot.j == 0) {
+      if (slot.i === 0 && slot.j == 1) {
         return image_library.make_image(`left-face-${shape}`)
+      }
+
+      if (slot.i === 1 && slot.j == 0) {
+        return image_library.make_image(`top-front-edge-${shape}`)
+      }
+
+      if (slot.i === 1 && slot.j == 1) {
+        return image_library.make_image(`left-edge-${shape}`)
+      }
+
+      if (slot.i === 2 && slot.j == 0) {
+        return image_library.make_image(`front-corner-${shape}`)
+      }
+
+      if (slot.i === 2 && slot.j == 1) {
+        return image_library.make_image(`left-corner-${shape}`)
       }
 
       return Group.EMPTY
     },
   })
 
-  return wallpaper
+  return group(wallpaper, TradingCard.BLANK)
 }
 
 const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
@@ -175,11 +188,12 @@ const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
 function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
   const zine = new Zine({
     pages: {
-      page1: make_shape_page(image_library, 'sphere'),
-      page2: make_shape_page(image_library, 'cube'),
-      page3: make_shape_page(image_library, 'cylinder'),
-      page4: make_shape_page(image_library, 'pyramid'),
-      page5: make_shape_page(image_library, 'cone'),
+      // page 1 will have the light directions
+      page2: make_shape_page(image_library, 'sphere'),
+      page3: make_shape_page(image_library, 'cube'),
+      page4: make_shape_page(image_library, 'cylinder'),
+      page5: make_shape_page(image_library, 'pyramid'),
+      page6: make_shape_page(image_library, 'cone'),
     },
   })
 
@@ -234,7 +248,7 @@ function make_light_dir_page(image_library: ImageLibraryPDF, direction: string):
     },
   })
 
-  return wallpaper
+  return group(wallpaper, TradingCard.BLANK)
 }
 
 function by_light_dir_pages(image_library: ImageLibraryPDF): PrintablePage[] {

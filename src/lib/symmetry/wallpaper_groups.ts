@@ -29,7 +29,7 @@ export class WallpaperP1 implements Drawable {
     const transformations = new Grid<Rigid>(count_y, count_x)
     transformations.fill(({ i, j }) => {
       const coords = VSVec2.add(first, vec2(j, i))
-      const d = crs.offset(coords)
+      const d = crs.position(coords)
       return Rigid.translation(d)
     })
 
