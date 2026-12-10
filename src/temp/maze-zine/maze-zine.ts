@@ -32,6 +32,13 @@ import { FlagSet } from '../../lib/binary/FlagSet.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { mark_branches, place_locks_keys } from './maze_locks.ts'
 import { divmod } from '../../lib/math/divmod.ts'
+import { Polyline } from '../../lib/primitives/Polyline.ts'
+import { zip } from '../../lib/iteration/zip.ts'
+import { FriezeP1 } from '../../lib/symmetry/frieze_groups.ts'
+import { CRS12 } from '../../lib/math/vector/CRS12.ts'
+import { vec2 } from '../../lib/primitives/Vec2.ts'
+import { TextStyle } from '../../lib/styling/TextStyle.ts'
+import { Text } from '../../lib/primitives/Text.ts'
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
@@ -119,6 +126,55 @@ const PPI = 200
 const LABEL_PLACEHOLDER_DIMENSIONS = new Direction2P(1, 2.75).scale(PPI)
 const LABEL_PLACEHOLDER = ATC_SCREEN.align(LABEL_PLACEHOLDER_DIMENSIONS, 'right', 'top')
 
+function star(radius: number): Drawable {
+  const tenth_roots = Direction2P.roots_of_unity(10)
+  const radii = [1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5]
+  const vertices = zip(tenth_roots, radii)
+    .map(([dir, r]) => {
+      return dir.scale(r).scale(radius)
+    })
+    .toArray()
+
+  return xform(Rigid.rot_n(-20), new Polyline({ vertices, closed: true }))
+}
+
+const Y_DIFFICULTY = 600
+
+function difficulty_stars(star_count: number): Drawable {
+  const crs = new CRS12(vec2(256, Y_DIFFICULTY - 8), vec2(48, 0))
+  const star_shape = star(16)
+  const STYLE_FILLED = new Style({
+    fill: Color.BLACK,
+    stroke: Color.BLACK,
+    width: 1,
+  })
+  const STYLE_OPEN = Style.lines(Color.BLACK, 1)
+  return new FriezeP1({
+    crs,
+    x_range: [0, 2],
+    children(slot) {
+      const { i } = slot
+
+      if (i < star_count) {
+        return style(STYLE_FILLED, star_shape)
+      } else {
+        return style(STYLE_OPEN, star_shape)
+      }
+    },
+  })
+}
+
+function difficulty_rating(star_count: number): Drawable {
+  const TEXT_STYLE = new TextStyle(48, 'left', 'center')
+  return group(
+    style(
+      { style: Style.flat(Color.BLACK), text_style: TEXT_STYLE },
+      new Text('Difficulty:', vec2(32, Y_DIFFICULTY)),
+    ),
+    difficulty_stars(star_count),
+  )
+}
+
 function maze_zine(difficulty: MazeDifficulty): Printable {
   // generate a big maze, 6 ATC pages wide
   const { width, height } = ATC_SCREEN.dimensions
@@ -202,7 +258,7 @@ function maze_zine(difficulty: MazeDifficulty): Printable {
 
   const zine = new Zine({
     pages: {
-      front: group(page_rect, entrance_walls),
+      front: group(page_rect, entrance_walls, difficulty_rating(difficulty.stars)),
       page1,
       page2,
       page3,
