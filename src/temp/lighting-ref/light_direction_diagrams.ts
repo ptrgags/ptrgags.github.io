@@ -100,7 +100,7 @@ const LEFT_CORNER = group(
 
 export const BASE_DIAGRAM: Drawable = style(
   STYLE_LINES,
-  Rect.from_dimensions(new Direction2P(200, 200)),
+  //Rect.from_dimensions(new Direction2P(200, 200)),
   ...CUBE_SKETCH,
 )
 

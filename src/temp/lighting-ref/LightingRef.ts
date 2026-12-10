@@ -187,6 +187,42 @@ function make_title_page(subtitle: string): Drawable {
   )
 }
 
+function make_light_direction_page(): Drawable {
+  const wallpaper = new WallpaperP1({
+    crs: PAGE_CRS,
+    range: [vec2(0, 0), vec2(1, 2)],
+    children: (slot) => {
+      if (slot.i === 0 && slot.j == 0) {
+        return light_diagram('top-face')
+      }
+
+      if (slot.i === 0 && slot.j == 1) {
+        return light_diagram('left-face')
+      }
+
+      if (slot.i === 1 && slot.j == 0) {
+        return light_diagram('top-front-edge')
+      }
+
+      if (slot.i === 1 && slot.j == 1) {
+        return light_diagram('left-edge')
+      }
+
+      if (slot.i === 2 && slot.j == 0) {
+        return light_diagram('front-corner')
+      }
+
+      if (slot.i === 2 && slot.j == 1) {
+        return light_diagram('left-corner')
+      }
+
+      return Group.EMPTY
+    },
+  })
+
+  return group(wallpaper, style(STYLE_OUTLINE, TradingCard.BLANK))
+}
+
 function make_shape_page(image_library: ImageLibraryPDF, shape: string): Drawable {
   const wallpaper = new WallpaperP1({
     crs: PAGE_CRS,
@@ -228,9 +264,8 @@ const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
 function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
   const zine = new Zine({
     pages: {
-      front: light_diagram('front-corner'),
-      //front: make_title_page('By Shape'),
-      // page 1 will have the light directions
+      front: make_title_page('By Shape'),
+      page1: make_light_direction_page(),
       page2: make_shape_page(image_library, 'sphere'),
       page3: make_shape_page(image_library, 'cube'),
       page4: make_shape_page(image_library, 'cylinder'),
