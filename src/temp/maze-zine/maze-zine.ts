@@ -76,10 +76,38 @@ function one_maze(): Drawable {
   )
 }
 
-function maze_zines(): Printable {
+interface MazeDifficulty {
+  // How big is each grid square. Smaller cells produce a dense maze
+  // which adds complexity
+  cell_size: number
+  // How many lock/key pairs to add to the maze
+  max_locks: number
+  // How many stars for displaying the difficulty rating
+  stars: number
+}
+
+const EASY: MazeDifficulty = {
+  cell_size: 100,
+  max_locks: 1,
+  stars: 1,
+}
+
+const MEDIUM: MazeDifficulty = {
+  cell_size: 50,
+  max_locks: 1,
+  stars: 2,
+}
+
+const HARD: MazeDifficulty = {
+  cell_size: 25,
+  max_locks: 3,
+  stars: 3,
+}
+
+function maze_zine(difficulty: MazeDifficulty): Printable {
   // generate a big maze, 6 ATC pages wide
   const { width, height } = ATC_SCREEN.dimensions
-  const BIG_CELL_SIZE = 25
+  const BIG_CELL_SIZE = difficulty.cell_size
   const rows = height / BIG_CELL_SIZE
   const page_cols = width / BIG_CELL_SIZE
   const cols = 6 * page_cols
@@ -101,9 +129,9 @@ function maze_zines(): Printable {
 
   const STYLE_WALLS = Style.lines(Color.BLACK, 6)
 
-  const LOCK_STYLES = [Color.RED, Color.GREEN, Color.BLUE, Color.MAGENTA].map((x) =>
-    Style.lines(x, 2),
-  )
+  const LOCK_STYLES = [Color.GREEN, Color.BLUE, new Color(255, 127, 0)]
+    .map((x) => Style.lines(x, 2))
+    .slice(0, difficulty.max_locks)
   const branches = mark_branches(solution, EXIT)
   const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)
 
@@ -226,5 +254,7 @@ export const SKETCHES = {
 }
 
 export const PRINTABLES = {
-  maze_zine: maze_zines(),
+  easy: maze_zine(EASY),
+  medium: maze_zine(MEDIUM),
+  hard: maze_zine(HARD),
 }
