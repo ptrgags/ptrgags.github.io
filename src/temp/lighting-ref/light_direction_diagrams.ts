@@ -49,6 +49,8 @@ const CUBE_SKETCH: LineSegment[] = [
   DRAWING.segment(vec3(0, 1, 0), vec3(1, 1, 0)),
 ]
 
+export const BASE_DIAGRAM: Drawable = style(STYLE_LINES, ...CUBE_SKETCH)
+
 const STYLE_LIGHT = Style.lines(new Color(255, 127, 0), 2)
 
 function arrow(a: Vec3, b: Vec3): Arrow {
@@ -96,12 +98,6 @@ const LEFT_CORNER = group(
   arrow(vec3(1.5, -0.5, 1.5), vec3(1, 0, 1)),
   arrow(vec3(1.5, -0.5, 1), vec3(1, 0, 0.5)),
   arrow(vec3(1.5, -0.5, 2), vec3(0.5, 0.5, 1.0)),
-)
-
-export const BASE_DIAGRAM: Drawable = style(
-  STYLE_LINES,
-  //Rect.from_dimensions(new Direction2P(200, 200)),
-  ...CUBE_SKETCH,
 )
 
 const LIGHT_ARROWS: { [direction: string]: Drawable } = {
