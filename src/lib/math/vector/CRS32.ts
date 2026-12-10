@@ -10,7 +10,7 @@ export class CRS32 implements CRS<Vec3, Vec2> {
   basis_y: Direction2P
   basis_z: Direction2P
 
-  constructor(origin: Vec2, basis_x: Vec2, basis_y: Vec3, basis_z: Vec3) {
+  constructor(origin: Vec2, basis_x: Vec2, basis_y: Vec2, basis_z: Vec2) {
     this.origin = Point2P.from_vec2(origin)
     this.basis_x = Direction2P.from_vec2(basis_x)
     this.basis_y = Direction2P.from_vec2(basis_y)

@@ -8,16 +8,16 @@ import type { DrawingLibrary } from './DrawingLibrary.ts'
 import { GridDrawing } from './GridDrawing.ts'
 import { group, style } from './shorthand.ts'
 
-export class Axes2 implements Drawable {
+export class Axes3 implements Drawable {
   primitive: Drawable
-  constructor(crs: CRS32) {
+  constructor(crs: CRS32, length: number) {
     const drawing = new GridDrawing(crs)
 
     const origin = vec3(0, 0, 0)
 
-    const x_axis = new Arrow({ curve: drawing.segment(origin, vec3(1, 0, 0)) })
-    const y_axis = new Arrow({ curve: drawing.segment(origin, vec3(0, 1, 0)) })
-    const z_axis = new Arrow({ curve: drawing.segment(origin, vec3(0, 0, 1)) })
+    const x_axis = new Arrow({ curve: drawing.segment(origin, vec3(length, 0, 0)) })
+    const y_axis = new Arrow({ curve: drawing.segment(origin, vec3(0, length, 0)) })
+    const z_axis = new Arrow({ curve: drawing.segment(origin, vec3(0, 0, length)) })
 
     this.primitive = group(
       style(Style.lines(Color.RED, 2), x_axis),

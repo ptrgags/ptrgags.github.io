@@ -36,6 +36,7 @@ import type { LazyShader } from '../../lib/webgpu/LazyShader.js'
 import type { ShapeMachineSketch } from '../../lib/webgpu/machines/ShapeMachine.js'
 import { SHADER_LIBRARY } from '../../lib/webgpu/ShaderLibrary.js'
 import { make_shape_sketch } from '../../lib/webgpu/sketches.js'
+import { BASE_DIAGRAM, ISO_AXES, light_diagram } from './light_direction_diagrams.js'
 import SHADER from './lighting-ref.wgsl?url'
 
 const LIGHT_DIRECTION_COUNT = 12
@@ -227,7 +228,8 @@ const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
 function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
   const zine = new Zine({
     pages: {
-      front: make_title_page('By Shape'),
+      front: light_diagram('top-face'),
+      //front: make_title_page('By Shape'),
       // page 1 will have the light directions
       page2: make_shape_page(image_library, 'sphere'),
       page3: make_shape_page(image_library, 'cube'),
