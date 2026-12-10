@@ -19,6 +19,7 @@ import type { Drawable } from '../../lib/primitives/Drawable.js'
 import { Group } from '../../lib/primitives/Group.js'
 import type { ImageManifest } from '../../lib/primitives/ImageManifest.js'
 import { group, style } from '../../lib/primitives/shorthand.js'
+import { Text } from '../../lib/primitives/Text.js'
 import { vec2 } from '../../lib/primitives/Vec2.js'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.js'
 import type { Printable, PrintablePage } from '../../lib/printables/Printable.js'
@@ -27,6 +28,7 @@ import { Zine } from '../../lib/printables/Zine.js'
 import { Color } from '../../lib/styling/Color.js'
 import type { Oklch } from '../../lib/styling/Oklch.js'
 import { Style } from '../../lib/styling/Style.js'
+import { TextStyle } from '../../lib/styling/TextStyle.js'
 import { WallpaperP1 } from '../../lib/symmetry/wallpaper_groups.js'
 import { CyclicCounter } from '../../lib/webgpu/CyclicCounter.js'
 import type { GPUPackedMesh } from '../../lib/webgpu/GPUPackedMesh.js'
@@ -154,6 +156,36 @@ const PPI = 200
 const LABEL_PLACEHOLDER_DIMENSIONS = new Direction2P(1, 2.75).scale(PPI)
 const LABEL_PLACEHOLDER = ATC_SCREEN.align(LABEL_PLACEHOLDER_DIMENSIONS, 'right', 'top')
 
+function make_title_page(subtitle: string): Drawable {
+  const title = new Text('Lighting Reference:', vec2(250, 64))
+  const sub = new Text(subtitle, vec2(250, 112))
+
+  const byline = new Text('by Peter Gagliardi', vec2(250, 500))
+
+  const STYLE_TEXT = Style.flat(Color.BLACK)
+  const TEXT_STYLE_BIG = new TextStyle(48, 'center', 'baseline')
+  const TEXT_STYLE_MEDIUM = new TextStyle(40, 'center', 'baseline')
+
+  return group(
+    style(STYLE_OUTLINE, TradingCard.BLANK),
+    style(
+      {
+        text_style: TEXT_STYLE_BIG,
+        style: STYLE_TEXT,
+      },
+      title,
+    ),
+    style(
+      {
+        text_style: TEXT_STYLE_MEDIUM,
+        style: STYLE_TEXT,
+      },
+      sub,
+      byline,
+    ),
+  )
+}
+
 function make_shape_page(image_library: ImageLibraryPDF, shape: string): Drawable {
   const wallpaper = new WallpaperP1({
     crs: PAGE_CRS,
@@ -195,6 +227,7 @@ const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
 function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
   const zine = new Zine({
     pages: {
+      front: make_title_page('By Shape'),
       // page 1 will have the light directions
       page2: make_shape_page(image_library, 'sphere'),
       page3: make_shape_page(image_library, 'cube'),
@@ -262,6 +295,7 @@ function make_light_dir_page(image_library: ImageLibraryPDF, direction: string):
 function by_light_dir_pages(image_library: ImageLibraryPDF): PrintablePage[] {
   const zine = new Zine({
     pages: {
+      front: make_title_page('By Light Direction'),
       page1: make_light_dir_page(image_library, 'top-face'),
       page2: make_light_dir_page(image_library, 'left-face'),
       page3: make_light_dir_page(image_library, 'top-front-edge'),
