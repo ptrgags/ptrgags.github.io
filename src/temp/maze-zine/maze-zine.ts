@@ -115,6 +115,10 @@ const HARD: MazeDifficulty = {
   stars: 3,
 }
 
+const PPI = 200
+const LABEL_PLACEHOLDER_DIMENSIONS = new Direction2P(1, 2.75).scale(PPI)
+const LABEL_PLACEHOLDER = ATC_SCREEN.align(LABEL_PLACEHOLDER_DIMENSIONS, 'right', 'top')
+
 function maze_zine(difficulty: MazeDifficulty): Printable {
   // generate a big maze, 6 ATC pages wide
   const { width, height } = ATC_SCREEN.dimensions
@@ -137,6 +141,7 @@ function maze_zine(difficulty: MazeDifficulty): Printable {
   // without being confused for maze walls
   const STYLE_OUTLINE = Style.lines(Oklch.grey(0.9), 1)
   const page_rect = style(STYLE_OUTLINE, ATC_SCREEN)
+  const label = style(STYLE_OUTLINE, LABEL_PLACEHOLDER)
 
   const STYLE_WALLS = Style.lines(Color.BLACK, 6)
 
@@ -204,7 +209,7 @@ function maze_zine(difficulty: MazeDifficulty): Printable {
       page4,
       page5,
       page6,
-      back: group(page_rect, exit_walls),
+      back: group(page_rect, label, exit_walls),
     },
     pixels_per_inch: 200,
   })
