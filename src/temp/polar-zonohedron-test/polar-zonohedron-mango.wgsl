@@ -25,7 +25,7 @@ fn vertex_main(input: VertexInput) -> Interpolated {
     let view = make_view(camera);
     let inv_view = make_inv_view(camera);
 
-    let frustum = make_ortho_frustum(4, 0, 4);
+    let frustum = make_ortho_frustum(4, 5.0/7.0, 0, 4);
     let projection = make_ortho_matrix(frustum);
     output.position = projection * view * model * vec4(input.position, 1.0);
     

@@ -7,12 +7,15 @@ thumbnail: pattern/TEMPLATE/thumbnail.png
 ---
 <script setup lang="ts">
 import SketchWebGPU from "../../components/SketchWebGPU.vue"
-import {WEBGPU_SKETCHES} from './LightingRef'
+import PDFPrintable from '../../components/PDFPrintable.vue'
+import {WEBGPU_SKETCHES, PRINTABLES} from './LightingRef'
 </script>
 
 <SketchWebGPU :sketch="WEBGPU_SKETCHES.template" />
 
-DESCRIPTION GOES HERE
+<PDFPrintable :printable="PRINTABLES.by_shape" />
+<PDFPrintable :printable="PRINTABLES.by_light_dir" />
+
 
 TODO:
 

@@ -4,14 +4,15 @@ struct Interpolated {
     @location(1) normal: vec3f
 }
 
+const ASPECT_RATIO = 1.0;
+
 @vertex
 fn vertex_main(input: VertexInput) -> Interpolated {
     var output: Interpolated;
 
     let frequency = 0.2;
     let angle = u_frame.time * 2.0 * PI * frequency;
-    let model = rotate_z(angle);
-    let inv_model = rotate_z(-angle);
+    let model = scale(vec3f(2.0));
 
     let eye = vec3f(2, 2, 2);
     let origin = vec3f(0, 0, 0);
@@ -22,9 +23,9 @@ fn vertex_main(input: VertexInput) -> Interpolated {
     let view = make_view(camera);
     let inv_view = make_inv_view(camera);
 
-    let frustum = make_ortho_frustum(4, 0, 10);
+    let frustum = make_ortho_frustum(4, ASPECT_RATIO, 0, 10);
     let projection = make_ortho_matrix(frustum);
-    output.position = projection * view * vec4(input.position, 1.0);
+    output.position = projection * view * model *  vec4(input.position, 1.0);
     
     output.normal = input.normal;
     return output;
@@ -34,7 +35,7 @@ const LIGHT_DIRECTIONS = array(
     // FACES -----------------------
     // top face (+z)
     vec3f(0, 0, 1),
-    // Front face (+x)
+    // left face (+x)
     vec3f(1, 0, 0),
 
     // EDGES -----------------------
@@ -114,7 +115,7 @@ fn fragment_main(input: Interpolated) -> @location(0) vec4f {
 
     let cos_theta = dot(normal, light);
 
-    const BASE_COLOR = vec3f(1.0, 0.5, 0.0);
+    const BASE_COLOR = vec3f(0.9, 0.9, 0.9);
     
     let value_exp = value_scale(cos_theta);
 

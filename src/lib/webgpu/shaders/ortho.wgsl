@@ -1,5 +1,3 @@
-const ASPECT_RATIO = 5.0 / 7.0;
-
 /**
  * This assumes a frustum that's symmetric around the axis
  * the camera is viewing. This simplifies the description s
@@ -20,8 +18,8 @@ struct OrthoFrustum {
  * of my trading card shaped canvas
  * depths are given as positive values from the camera's eye
  */
-fn make_ortho_frustum(half_height: f32, near_depth: f32, far_depth: f32) -> OrthoFrustum {
-    let half_width = ASPECT_RATIO * half_height;
+fn make_ortho_frustum(half_height: f32, aspect_ratio: f32, near_depth: f32, far_depth: f32) -> OrthoFrustum {
+    let half_width = aspect_ratio * half_height;
     
     return OrthoFrustum(
         half_width,
