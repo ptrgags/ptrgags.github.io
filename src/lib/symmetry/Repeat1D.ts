@@ -24,6 +24,10 @@ export interface Repeat1DOptions {
   children: Drawable | ((slot: Repeat1DSlot) => Drawable)
 }
 
+/**
+ * @deprecated
+ * @see FriezeP1
+ */
 export class Repeat1D implements Drawable {
   primitive: SymmetryNode
 

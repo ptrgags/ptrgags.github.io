@@ -2,6 +2,8 @@ import { mod } from '../math/mod.ts'
 
 /**
  * A counter that can be incremented or decremented but eventually loops.
+ * @deprecated
+ * @see CounterSignal
  */
 export class CyclicCounter {
   #value: number
