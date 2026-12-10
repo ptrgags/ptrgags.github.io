@@ -106,12 +106,12 @@ export class LightingRef implements ShapeMachineSketch {
     // left edge (5)
     // front corner (7)
     // left corner (8)
-    this.light_index = new AnalogConst(8)
+    //this.light_index = new AnalogConst(8)
 
-    /*new CounterSignal(
+    this.light_index = new CounterSignal(
       TwoButtonAxis.make_increment_signal(prev_light, next_light),
       8,
-    )*/
+    )
 
     input.configure_uniforms({
       analog: [this.light_index],
@@ -119,7 +119,7 @@ export class LightingRef implements ShapeMachineSketch {
   }
 
   update(time: number) {
-    //this.light_index.update(time)
+    this.light_index.update(time)
 
     this.cycle_mesh.update(time)
     const places = this.cycle_mesh.value
