@@ -298,8 +298,7 @@ function make_light_dir_page(image_library: ImageLibraryPDF, direction: string):
     range: [vec2(0, 0), vec2(1, 2)],
     children: (slot) => {
       if (slot.i === 0 && slot.j == 0) {
-        // Axes will go here
-        return Group.EMPTY
+        return light_diagram(direction)
       }
 
       if (slot.i === 0 && slot.j == 1) {
