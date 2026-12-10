@@ -92,14 +92,14 @@ interface MazeDifficulty {
 const EASY: MazeDifficulty = {
   cell_size: 100,
   max_locks: 1,
-  min_branch_size: 5,
+  min_branch_size: 3,
   stars: 1,
 }
 
 const MEDIUM: MazeDifficulty = {
   cell_size: 50,
   max_locks: 1,
-  min_branch_size: 10,
+  min_branch_size: 5,
   stars: 2,
 }
 

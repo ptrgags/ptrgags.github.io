@@ -158,11 +158,18 @@ export function place_locks_keys(
   // if key is in branch k, then the lock can go anywhere on the solution path > k.
   // To make a linear progression, we'll put the lock in [k + 1, next_key] except for the
   // last one which will go in [k+1, depth(exit)] so long as these intervals are non-empty.
-  for (const [key_branch, next_key_branch] of by_pairs(key_regions_ordered)) {
+  const exit_depth = solution_path.length - 1
+  const last_key_interval: [number, number] = [
+    key_regions_ordered[key_regions_ordered.length - 1],
+    exit_depth,
+  ]
+  const key_intervals: [number, number][] = [...by_pairs(key_regions_ordered), last_key_interval]
+
+  for (const [key_branch, next_key_branch] of key_intervals) {
     const min_lock = key_branch + 1
     const max_lock = next_key_branch
     if (min_lock > max_lock) {
-      console.warn(min_lock, max_lock, 'empty interval, skipping')
+      console.warn(min_lock, max_lock, min_branch_size, 'empty interval, skipping')
       continue
     }
 
@@ -175,22 +182,5 @@ export function place_locks_keys(
     }
     result.push(lock_and_key)
   }
-
-  // Handle the last key
-  const key_branch = key_regions_ordered[key_regions_ordered.length - 1]
-  const min_lock = key_branch + 1
-  const exit_depth = solution_path.length - 1
-  const max_lock = exit_depth
-  if (min_lock > max_lock) {
-    console.warn(min_lock, max_lock, 'empty interval, skipping')
-    return result
-  }
-
-  const lock_depth = Random.rand_int(min_lock, max_lock + 1)
-  result.push({
-    key: place_key(branches, key_branch),
-    lock: solution_path[lock_depth],
-  })
-
   return result
 }
