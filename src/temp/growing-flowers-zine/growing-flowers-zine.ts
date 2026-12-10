@@ -21,6 +21,7 @@ const IMAGES = new ImageLibraryPDF({
   stage4: '/assets/local/growing-flowers/stage4.png',
   stage5: '/assets/local/growing-flowers/stage5.png',
   stage6: '/assets/local/growing-flowers/stage6.png',
+  title: '/assets/local/growing-flowers/title.png',
 })
 
 const STYLE_OUTLINE = Style.lines(Color.BLACK, 1)
@@ -36,8 +37,9 @@ function outline_page(drawable: Drawable): Drawable {
 function make_pages(image_library: ImageLibraryPDF): PrintablePage[] {
   const art_zine = new Text('An art zine', vec2(250, 450))
   const byline = new Text('by Peter Gagliardi', vec2(250, 500))
+  const title = image_library.make_image('title')
   const front = group(
-    outline_page(image_library.make_image('stage0')),
+    image_library.make_image('stage0'),
     style(
       {
         style: Style.flat(Color.BLACK),
@@ -46,11 +48,12 @@ function make_pages(image_library: ImageLibraryPDF): PrintablePage[] {
       art_zine,
       byline,
     ),
+    title,
   )
 
   const zine = new Zine({
     pages: {
-      front,
+      front: outline_page(front),
       page1: outline_page(image_library.make_image('stage1')),
       page2: outline_page(image_library.make_image('stage2')),
       page3: outline_page(image_library.make_image('stage3')),
