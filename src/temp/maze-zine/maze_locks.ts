@@ -95,8 +95,6 @@ export interface LockAndKey {
   key: GridIndex
 }
 
-const MIN_BRANCH_SIZE = 16
-
 /**
  * Put the key in a branch at a random leaf
  * @param branches Data structure with branch data
@@ -134,6 +132,7 @@ export function place_locks_keys(
   branches: Grid<MazeBranchCell>,
   num_keys: number,
   exit: GridIndex,
+  min_branch_size: number,
 ): LockAndKey[] {
   // Count up how many cells per branch
   const branch_sizes = new FrequencyDistribution<number>()
@@ -142,17 +141,19 @@ export function place_locks_keys(
   })
 
   // find branches with many cells, these are good spots to bury the keys
-  const key_regions_by_size = take(
-    num_keys,
-    branch_sizes.frequencies.filter(([, count]) => count > MIN_BRANCH_SIZE),
-  )
+  const large_enough = branch_sizes.frequencies.filter(([, count]) => count > min_branch_size)
+  const key_regions_by_size = take(num_keys, large_enough)
     .map(([x]) => x)
     .toArray()
   const key_regions_ordered = key_regions_by_size.toSorted((a, b) => a - b)
-
   const solution_path = get_path(branches, exit).reverse()
 
   const result: LockAndKey[] = []
+
+  if (key_regions_ordered.length === 0) {
+    console.warn('could not find a place to put keys')
+    return result
+  }
 
   // if key is in branch k, then the lock can go anywhere on the solution path > k.
   // To make a linear progression, we'll put the lock in [k + 1, next_key] except for the
@@ -174,6 +175,22 @@ export function place_locks_keys(
     }
     result.push(lock_and_key)
   }
+
+  // Handle the last key
+  const key_branch = key_regions_ordered[key_regions_ordered.length - 1]
+  const min_lock = key_branch + 1
+  const exit_depth = solution_path.length - 1
+  const max_lock = exit_depth
+  if (min_lock > max_lock) {
+    console.warn(min_lock, max_lock, 'empty interval, skipping')
+    return result
+  }
+
+  const lock_depth = Random.rand_int(min_lock, max_lock + 1)
+  result.push({
+    key: place_key(branches, key_branch),
+    lock: solution_path[lock_depth],
+  })
 
   return result
 }

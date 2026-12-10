@@ -62,7 +62,7 @@ function one_maze(): Drawable {
     Style.lines(x, 2),
   )
 
-  const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)
+  const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT, 16)
   const lock_and_key_icons = render_locks_and_keys(locks_and_keys, LOCK_STYLES, CELL_SIZE)
 
   return group(
@@ -82,6 +82,9 @@ interface MazeDifficulty {
   cell_size: number
   // How many lock/key pairs to add to the maze
   max_locks: number
+  // How big must a region be to have a key. This needs to be adjusted
+  // for the cell size.
+  min_branch_size: number
   // How many stars for displaying the difficulty rating
   stars: number
 }
@@ -89,18 +92,21 @@ interface MazeDifficulty {
 const EASY: MazeDifficulty = {
   cell_size: 100,
   max_locks: 1,
+  min_branch_size: 5,
   stars: 1,
 }
 
 const MEDIUM: MazeDifficulty = {
   cell_size: 50,
   max_locks: 1,
+  min_branch_size: 10,
   stars: 2,
 }
 
 const HARD: MazeDifficulty = {
   cell_size: 25,
   max_locks: 3,
+  min_branch_size: 16,
   stars: 3,
 }
 
@@ -129,11 +135,16 @@ function maze_zine(difficulty: MazeDifficulty): Printable {
 
   const STYLE_WALLS = Style.lines(Color.BLACK, 6)
 
-  const LOCK_STYLES = [Color.GREEN, Color.BLUE, new Color(255, 127, 0)]
+  const LOCK_STYLES = [new Color(255, 127, 0), Color.GREEN, Color.BLUE]
     .map((x) => Style.lines(x, 2))
     .slice(0, difficulty.max_locks)
   const branches = mark_branches(solution, EXIT)
-  const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)
+  const locks_and_keys = place_locks_keys(
+    branches,
+    LOCK_STYLES.length,
+    EXIT,
+    difficulty.min_branch_size,
+  )
 
   const locks_by_page: GridIndex[][] = [[], [], [], [], [], []]
   const lock_styles_by_page: Style[][] = [[], [], [], [], [], []]
