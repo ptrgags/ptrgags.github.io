@@ -278,6 +278,10 @@ function make_pages(difficulty: MazeDifficulty, image_library: ImageLibraryPDF):
     difficulty_rating(difficulty.stars),
   )
 
+  // The reward for completing the maze
+  const pizza = image_library.make_image('pizza')
+  const back = group(page_rect, pizza, label, exit_walls)
+
   const zine = new Zine({
     pages: {
       front,
@@ -287,7 +291,7 @@ function make_pages(difficulty: MazeDifficulty, image_library: ImageLibraryPDF):
       page4,
       page5,
       page6,
-      back: group(page_rect, label, exit_walls),
+      back,
     },
     pixels_per_inch: 200,
   })
@@ -349,6 +353,7 @@ function make_pages(difficulty: MazeDifficulty, image_library: ImageLibraryPDF):
 
 const IMAGES = new ImageLibraryPDF({
   title: '/assets/local/maze-zine/title.png',
+  pizza: '/assets/local/maze-zine/pizza.png',
 })
 
 function maze_zine(difficulty: MazeDifficulty): Printable {
