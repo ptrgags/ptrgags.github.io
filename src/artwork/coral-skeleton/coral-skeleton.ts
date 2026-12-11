@@ -28,7 +28,7 @@ function make_bone(parent_circle: Circle, child_circle: Circle): Drawable {
 
   const orient_bone = new Rigid({
     translation: midpoint,
-    rotation: Math.atan2(dir_ab.y, dir_ab.x),
+    rotation: dir_ab.angle(),
   })
 
   return xform(orient_bone, bone_prim)

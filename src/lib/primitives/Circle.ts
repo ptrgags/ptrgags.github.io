@@ -54,6 +54,11 @@ export class Circle implements Drawable {
     })
   }
 
+  get_angle(point: Vec2): number {
+    const from_center = Point2P.from_vec2(point).sub(this.center)
+    return Math.atan2(from_center.y, from_center.x)
+  }
+
   draw(lib: DrawingLibrary): void {
     lib.circle(this)
   }
