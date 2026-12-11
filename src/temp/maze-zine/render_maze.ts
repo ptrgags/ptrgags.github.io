@@ -172,9 +172,21 @@ function key_motif(cell_center: Vec2, cell_size: number): Drawable {
   const bow_center = VSVec2.add(cell_center, vec2(0.5 * r, -0.5 * r))
   const bow = new Circle(bow_center, 0.25 * r)
 
-  const shank = new LineSegment(bow_center, VSVec2.add(cell_center, vec2(-0.5 * r, 0.5 * r)))
+  const shank_end = VSVec2.add(cell_center, VSVec2.scale(r, vec2(-0.5, 0.5)))
 
-  return group(shank, bow)
+  const tooth_length = cell_size / 8
+
+  const shank = new LineSegment(bow_center, shank_end)
+  const tooth1 = new LineSegment(
+    shank_end,
+    VSVec2.combo([1, tooth_length], [shank_end, vec2(1, 1)]),
+  )
+  const tooth2 = new LineSegment(
+    VSVec2.combo([1, tooth_length], [shank_end, vec2(1, -1)]),
+    VSVec2.combo([1, tooth_length], [shank_end, vec2(2, 0)]),
+  )
+
+  return group(shank, bow, tooth1, tooth2)
 }
 
 export function render_locks(locks: GridIndex[], styles: Style[], cell_size: number): Drawable {
