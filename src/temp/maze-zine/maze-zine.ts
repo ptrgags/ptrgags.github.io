@@ -32,6 +32,13 @@ import { FlagSet } from '../../lib/binary/FlagSet.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { mark_branches, place_locks_keys } from './maze_locks.ts'
 import { divmod } from '../../lib/math/divmod.ts'
+import { Polyline } from '../../lib/primitives/Polyline.ts'
+import { zip } from '../../lib/iteration/zip.ts'
+import { FriezeP1 } from '../../lib/symmetry/frieze_groups.ts'
+import { CRS12 } from '../../lib/math/vector/CRS12.ts'
+import { vec2 } from '../../lib/primitives/Vec2.ts'
+import { TextStyle } from '../../lib/styling/TextStyle.ts'
+import { Text } from '../../lib/primitives/Text.ts'
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
@@ -62,7 +69,7 @@ function one_maze(): Drawable {
     Style.lines(x, 2),
   )
 
-  const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)
+  const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT, 16)
   const lock_and_key_icons = render_locks_and_keys(locks_and_keys, LOCK_STYLES, CELL_SIZE)
 
   return group(
@@ -76,10 +83,102 @@ function one_maze(): Drawable {
   )
 }
 
-function maze_zines(): Printable {
+interface MazeDifficulty {
+  // How big is each grid square. Smaller cells produce a dense maze
+  // which adds complexity
+  cell_size: number
+  // how big to draw the solution cells
+  solution_cell_size: number
+  // How many lock/key pairs to add to the maze
+  max_locks: number
+  // How big must a region be to have a key. This needs to be adjusted
+  // for the cell size.
+  min_branch_size: number
+  // How many stars for displaying the difficulty rating
+  stars: number
+}
+
+const EASY: MazeDifficulty = {
+  cell_size: 100,
+  solution_cell_size: 64,
+  max_locks: 1,
+  min_branch_size: 3,
+  stars: 1,
+}
+
+const MEDIUM: MazeDifficulty = {
+  cell_size: 50,
+  solution_cell_size: 32,
+  max_locks: 1,
+  min_branch_size: 5,
+  stars: 2,
+}
+
+const HARD: MazeDifficulty = {
+  cell_size: 25,
+  solution_cell_size: 16,
+  max_locks: 3,
+  min_branch_size: 16,
+  stars: 3,
+}
+
+const PPI = 200
+const LABEL_PLACEHOLDER_DIMENSIONS = new Direction2P(1, 2.75).scale(PPI)
+const LABEL_PLACEHOLDER = ATC_SCREEN.align(LABEL_PLACEHOLDER_DIMENSIONS, 'right', 'top')
+
+function star(radius: number): Drawable {
+  const tenth_roots = Direction2P.roots_of_unity(10)
+  const radii = [1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5]
+  const vertices = zip(tenth_roots, radii)
+    .map(([dir, r]) => {
+      return dir.scale(r).scale(radius)
+    })
+    .toArray()
+
+  return xform(Rigid.rot_n(-20), new Polyline({ vertices, closed: true }))
+}
+
+const Y_DIFFICULTY = 600
+
+function difficulty_stars(star_count: number): Drawable {
+  const crs = new CRS12(vec2(256, Y_DIFFICULTY - 8), vec2(48, 0))
+  const star_shape = star(16)
+  const STYLE_FILLED = new Style({
+    fill: Color.BLACK,
+    stroke: Color.BLACK,
+    width: 1,
+  })
+  const STYLE_OPEN = Style.lines(Color.BLACK, 1)
+  return new FriezeP1({
+    crs,
+    x_range: [0, 2],
+    children(slot) {
+      const { i } = slot
+
+      if (i < star_count) {
+        return style(STYLE_FILLED, star_shape)
+      } else {
+        return style(STYLE_OPEN, star_shape)
+      }
+    },
+  })
+}
+
+function difficulty_rating(star_count: number): Drawable {
+  const TEXT_STYLE = new TextStyle(48, 'left', 'center')
+  return group(
+    style(
+      { style: Style.flat(Color.BLACK), text_style: TEXT_STYLE },
+      new Text('Difficulty:', vec2(32, Y_DIFFICULTY)),
+    ),
+    difficulty_stars(star_count),
+  )
+}
+
+function maze_zine(difficulty: MazeDifficulty): Printable {
   // generate a big maze, 6 ATC pages wide
   const { width, height } = ATC_SCREEN.dimensions
-  const BIG_CELL_SIZE = 25
+  const BIG_CELL_SIZE = difficulty.cell_size
   const rows = height / BIG_CELL_SIZE
   const page_cols = width / BIG_CELL_SIZE
   const cols = 6 * page_cols
@@ -98,14 +197,20 @@ function maze_zines(): Printable {
   // without being confused for maze walls
   const STYLE_OUTLINE = Style.lines(Oklch.grey(0.9), 1)
   const page_rect = style(STYLE_OUTLINE, ATC_SCREEN)
+  const label = style(STYLE_OUTLINE, LABEL_PLACEHOLDER)
 
   const STYLE_WALLS = Style.lines(Color.BLACK, 6)
 
-  const LOCK_STYLES = [Color.RED, Color.GREEN, Color.BLUE, Color.MAGENTA].map((x) =>
-    Style.lines(x, 2),
-  )
+  const LOCK_STYLES = [new Color(0, 127, 0), new Color(127, 0, 255), new Color(255, 127, 0)]
+    .map((x) => Style.lines(x, 2))
+    .slice(0, difficulty.max_locks)
   const branches = mark_branches(solution, EXIT)
-  const locks_and_keys = place_locks_keys(branches, LOCK_STYLES.length, EXIT)
+  const locks_and_keys = place_locks_keys(
+    branches,
+    LOCK_STYLES.length,
+    EXIT,
+    difficulty.min_branch_size,
+  )
 
   const locks_by_page: GridIndex[][] = [[], [], [], [], [], []]
   const lock_styles_by_page: Style[][] = [[], [], [], [], [], []]
@@ -153,44 +258,48 @@ function maze_zines(): Printable {
 
   const zine = new Zine({
     pages: {
-      front: group(page_rect, entrance_walls),
+      front: group(page_rect, entrance_walls, difficulty_rating(difficulty.stars)),
       page1,
       page2,
       page3,
       page4,
       page5,
       page6,
-      back: group(page_rect, exit_walls),
+      back: group(page_rect, label, exit_walls),
     },
     pixels_per_inch: 200,
   })
 
   // Second page: solution
-  const SMALL_CELL_SIZE = 16
+  const solution_cell_size = difficulty.solution_cell_size
   const PRINT_AREA = ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 2))
 
   // Draw the walls small enough to fit in the top half of the printed page.
   // This way the solution doesn't get cut off when folded and cut
   const STYLE_WALLS_SMALL = Style.lines(Color.BLACK, 2)
-  const small_walls = render_walls(maze, SMALL_CELL_SIZE)
+  const small_walls = render_walls(maze, solution_cell_size)
 
   // Draw the solution path, extending it a little outside the entrance
   // and exit for clarity
   const path = get_path(solution, EXIT)
   const extended_path = [EXIT.right().right(), ...path, ENTRANCE.left().left()]
-  const solution_path = render_path(extended_path, SMALL_CELL_SIZE)
+  const solution_path = render_path(extended_path, solution_cell_size)
 
   // Center everything within the top half of the page. This will help compensate
   // for imprecise alignment when double-sided printing on a consumer-grade printer.
-  const SOLUTION_DIMENSIONS = new Direction2P(cols * SMALL_CELL_SIZE, rows * SMALL_CELL_SIZE)
+  const SOLUTION_DIMENSIONS = new Direction2P(cols, rows).scale(solution_cell_size)
   const TOP_HALF = Rect.from_dimensions(ATC_SCREEN.dimensions.mul_components(new Direction2P(4, 1)))
   const centered_solution = TOP_HALF.align(SOLUTION_DIMENSIONS, 'center', 'center')
   const translate_center = Rigid.translation(centered_solution.position)
 
-  const small_locks_and_keys = render_locks_and_keys(locks_and_keys, LOCK_STYLES, SMALL_CELL_SIZE)
+  const small_locks_and_keys = render_locks_and_keys(
+    locks_and_keys,
+    LOCK_STYLES,
+    solution_cell_size,
+  )
 
   const paths = locks_and_keys.map((x, i) => {
-    return style(LOCK_STYLES[i], render_key_path(branches, x.key, SMALL_CELL_SIZE))
+    return style(LOCK_STYLES[i], render_key_path(branches, x.key, solution_cell_size))
   })
 
   const solution_scene = group(
@@ -226,5 +335,7 @@ export const SKETCHES = {
 }
 
 export const PRINTABLES = {
-  maze_zine: maze_zines(),
+  easy: maze_zine(EASY),
+  medium: maze_zine(MEDIUM),
+  hard: maze_zine(HARD),
 }
