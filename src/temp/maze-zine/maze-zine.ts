@@ -43,6 +43,7 @@ import { ImageLibraryPDF } from '../../lib/pdf/ImageLibraryPDF.ts'
 import { Arrow } from '../../lib/primitives/Arrow.ts'
 import { BezierCurve } from '../../lib/primitives/BezierCurve.ts'
 import { cell_center } from './cell_positions.ts'
+import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
@@ -284,6 +285,8 @@ function make_pages(difficulty: MazeDifficulty, image_library: ImageLibraryPDF):
     radii: vec2(16, 16),
   })
 
+  const ARROW_STYLE = Style.lines(new Color(255, 127, 0), 8)
+
   const front = group(
     title,
     page_rect,
@@ -302,13 +305,32 @@ function make_pages(difficulty: MazeDifficulty, image_library: ImageLibraryPDF):
       },
       start_here,
     ),
-    style(Style.lines(new Color(255, 127, 0), 8), start_arrow),
+    style(ARROW_STYLE, start_arrow),
     difficulty_rating(difficulty.stars),
   )
 
   // The reward for completing the maze
   const pizza = image_library.make_image('pizza')
-  const back = group(page_rect, pizza, label, exit_walls)
+
+  const unfold = new Text('Unfold zine for solution', vec2(250, 650))
+  const unfold_arrow = new Arrow({
+    curve: new LineSegment(vec2(450, 600), vec2(450, 675)),
+    radii: vec2(16, 16),
+  })
+  const back = group(
+    page_rect,
+    pizza,
+    label,
+    exit_walls,
+    style(
+      {
+        style: Style.flat(Color.BLACK),
+        text_style: new TextStyle(32, 'center', 'baseline'),
+      },
+      unfold,
+    ),
+    style(ARROW_STYLE, unfold_arrow),
+  )
 
   const zine = new Zine({
     pages: {
