@@ -22,6 +22,7 @@ const IMAGES = new ImageLibraryPDF({
   stage5: '/assets/local/growing-flowers/stage5.png',
   stage6: '/assets/local/growing-flowers/stage6.png',
   title: '/assets/local/growing-flowers/title.png',
+  monogram: '/assets/local/growing-flowers/monogram.png',
 })
 
 const STYLE_OUTLINE = Style.lines(Color.BLACK, 1)
@@ -51,6 +52,8 @@ function make_pages(image_library: ImageLibraryPDF): PrintablePage[] {
     title,
   )
 
+  const monogram = image_library.make_image('monogram')
+
   const zine = new Zine({
     pages: {
       front: outline_page(front),
@@ -60,7 +63,7 @@ function make_pages(image_library: ImageLibraryPDF): PrintablePage[] {
       page4: outline_page(image_library.make_image('stage4')),
       page5: outline_page(image_library.make_image('stage5')),
       page6: outline_page(image_library.make_image('stage6')),
-      back: outline_page(style(STYLE_OUTLINE, LABEL_PLACEHOLDER)),
+      back: outline_page(group(style(STYLE_OUTLINE, LABEL_PLACEHOLDER), monogram)),
     },
   })
 
