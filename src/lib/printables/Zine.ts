@@ -10,6 +10,7 @@ import { Color } from '../styling/Color.ts'
 import { Style } from '../styling/Style.ts'
 import { TextStyle } from '../styling/TextStyle.ts'
 import { ATC_INCHES } from './dimensions.ts'
+import type { PrintablePage } from './Printable.ts'
 import { TradingCard } from './TradingCard.ts'
 
 export interface ZinePages {
@@ -130,6 +131,13 @@ export class Zine implements Drawable {
       xform.apply_transformation(lib)
       page.draw(lib)
       lib.end_xform()
+    }
+  }
+
+  to_printable_page(): PrintablePage {
+    return {
+      scene: this,
+      dimensions: this.dimensions,
     }
   }
 
