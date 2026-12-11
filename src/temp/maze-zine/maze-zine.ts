@@ -39,6 +39,7 @@ import { CRS12 } from '../../lib/math/vector/CRS12.ts'
 import { vec2 } from '../../lib/primitives/Vec2.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { Text } from '../../lib/primitives/Text.ts'
+import { ImageLibraryPDF } from '../../lib/pdf/ImageLibraryPDF.ts'
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
@@ -84,6 +85,7 @@ function one_maze(): Drawable {
 }
 
 interface MazeDifficulty {
+  label: string
   // How big is each grid square. Smaller cells produce a dense maze
   // which adds complexity
   cell_size: number
@@ -99,6 +101,7 @@ interface MazeDifficulty {
 }
 
 const EASY: MazeDifficulty = {
+  label: 'easy',
   cell_size: 100,
   solution_cell_size: 64,
   max_locks: 1,
@@ -107,6 +110,7 @@ const EASY: MazeDifficulty = {
 }
 
 const MEDIUM: MazeDifficulty = {
+  label: 'medium',
   cell_size: 50,
   solution_cell_size: 32,
   max_locks: 1,
@@ -115,6 +119,7 @@ const MEDIUM: MazeDifficulty = {
 }
 
 const HARD: MazeDifficulty = {
+  label: 'hard',
   cell_size: 25,
   solution_cell_size: 16,
   max_locks: 3,
@@ -175,7 +180,7 @@ function difficulty_rating(star_count: number): Drawable {
   )
 }
 
-function maze_zine(difficulty: MazeDifficulty): Printable {
+function make_pages(difficulty: MazeDifficulty, image_library: ImageLibraryPDF): PrintablePage[] {
   // generate a big maze, 6 ATC pages wide
   const { width, height } = ATC_SCREEN.dimensions
   const BIG_CELL_SIZE = difficulty.cell_size
@@ -256,9 +261,26 @@ function maze_zine(difficulty: MazeDifficulty): Printable {
     ...render_cell_walls(after_exit, BIG_CELL_SIZE, TOP_AND_BOTTOM),
   )
 
+  const the_amazing = new Text('The Amazing', vec2(250, 16))
+  const title = image_library.make_image('title')
+
+  const front = group(
+    title,
+    page_rect,
+    style(
+      {
+        style: Style.flat(Color.BLACK),
+        text_style: new TextStyle(32, 'center', 'top'),
+      },
+      the_amazing,
+    ),
+    entrance_walls,
+    difficulty_rating(difficulty.stars),
+  )
+
   const zine = new Zine({
     pages: {
-      front: group(page_rect, entrance_walls, difficulty_rating(difficulty.stars)),
+      front,
       page1,
       page2,
       page3,
@@ -313,20 +335,31 @@ function maze_zine(difficulty: MazeDifficulty): Printable {
     ),
   )
 
+  return [
+    {
+      scene: zine,
+      dimensions: PRINT_AREA,
+    },
+    {
+      scene: solution_scene,
+      dimensions: PRINT_AREA,
+    },
+  ]
+}
+
+const IMAGES = new ImageLibraryPDF({
+  title: '/assets/local/maze-zine/title.png',
+})
+
+function maze_zine(difficulty: MazeDifficulty): Printable {
   return {
     filename: 'maze-zine.pdf',
     pixels_per_inch: 200,
     page_size_inches: US_LETTER_INCHES.transpose().dimensions,
-    pages: [
-      {
-        scene: zine,
-        dimensions: PRINT_AREA,
-      },
-      {
-        scene: solution_scene,
-        dimensions: PRINT_AREA,
-      },
-    ],
+    pages: {
+      images: IMAGES,
+      make_pages: (lib) => make_pages(difficulty, lib),
+    },
   }
 }
 
