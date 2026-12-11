@@ -408,7 +408,7 @@ const IMAGES = new ImageLibraryPDF({
 
 function maze_zine(difficulty: MazeDifficulty): Printable {
   return {
-    filename: 'maze-zine.pdf',
+    filename: `maze-zine-${difficulty.label}.pdf`,
     pixels_per_inch: 200,
     page_size_inches: US_LETTER_INCHES.transpose().dimensions,
     pages: {
