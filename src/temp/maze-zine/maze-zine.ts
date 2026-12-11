@@ -36,10 +36,13 @@ import { Polyline } from '../../lib/primitives/Polyline.ts'
 import { zip } from '../../lib/iteration/zip.ts'
 import { FriezeP1 } from '../../lib/symmetry/frieze_groups.ts'
 import { CRS12 } from '../../lib/math/vector/CRS12.ts'
-import { vec2 } from '../../lib/primitives/Vec2.ts'
+import { vec2, VSVec2 } from '../../lib/primitives/Vec2.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { Text } from '../../lib/primitives/Text.ts'
 import { ImageLibraryPDF } from '../../lib/pdf/ImageLibraryPDF.ts'
+import { Arrow } from '../../lib/primitives/Arrow.ts'
+import { BezierCurve } from '../../lib/primitives/BezierCurve.ts'
+import { cell_center } from './cell_positions.ts'
 
 function one_maze(): Drawable {
   const CELL_SIZE = 25
@@ -261,8 +264,25 @@ function make_pages(difficulty: MazeDifficulty, image_library: ImageLibraryPDF):
     ...render_cell_walls(after_exit, BIG_CELL_SIZE, TOP_AND_BOTTOM),
   )
 
-  const the_amazing = new Text('The Amazing', vec2(250, 16))
-  const title = image_library.make_image('title')
+  const the_amazing = new Text('The Amazing', vec2(250, 32))
+  const title = xform(Rigid.translation(vec2(0, 64)), image_library.make_image('title'))
+
+  const START_Y = 400
+  const start_here = new Text('Start here', vec2(250, START_Y))
+
+  const TAIL_X = 260
+  const TANGENT_LENGTH = 128
+
+  const entrance_center = cell_center(before_entrance, BIG_CELL_SIZE)
+  const start_arrow = new Arrow({
+    curve: new BezierCurve(
+      vec2(TAIL_X, START_Y),
+      vec2(TAIL_X + TANGENT_LENGTH, START_Y),
+      VSVec2.add(entrance_center, vec2(-TANGENT_LENGTH, 0)),
+      entrance_center,
+    ),
+    radii: vec2(16, 16),
+  })
 
   const front = group(
     title,
@@ -275,6 +295,14 @@ function make_pages(difficulty: MazeDifficulty, image_library: ImageLibraryPDF):
       the_amazing,
     ),
     entrance_walls,
+    style(
+      {
+        style: Style.flat(Color.BLACK),
+        text_style: new TextStyle(32, 'right', 'center'),
+      },
+      start_here,
+    ),
+    style(Style.lines(new Color(255, 127, 0), 8), start_arrow),
     difficulty_rating(difficulty.stars),
   )
 
