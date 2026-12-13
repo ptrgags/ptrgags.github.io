@@ -19,6 +19,8 @@ import {
   closePath,
   fill,
   fillAndStroke,
+  LineCapStyle,
+  LineJoinStyle,
   lineTo,
   moveTo,
   type PDFFont,
@@ -31,6 +33,8 @@ import {
   rotateRadians,
   scale,
   setFillingRgbColor,
+  setLineCap,
+  setLineJoin,
   setLineWidth,
   setStrokingRgbColor,
   stroke,
@@ -146,6 +150,11 @@ export class DrawPDF implements DrawingLibrary {
     // so the scale factor is (1/ppi)/(1/72) = 72/pxpi
     const points_per_pixel = POINTS_PER_INCH / pixels_per_inch
     this.page.pushOperators(translate(0, height_points), scale(points_per_pixel, -points_per_pixel))
+
+    // TODO: Make line cap and line join configurable
+    // for now I'm setting these to match p5.js' defaults
+    this.page.pushOperators(setLineCap(LineCapStyle.Round))
+    this.page.pushOperators(setLineJoin(LineJoinStyle.Miter))
 
     this.points_per_pixel = points_per_pixel
     this.pixels_per_point = 1 / points_per_pixel
