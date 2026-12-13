@@ -136,12 +136,14 @@ const DIRECTION_NAMES = [
 ]
 const SHAPE_NAMES = ['sphere', 'cube', 'cylinder', 'pyramid', 'cone']
 
-const MANIFEST: ImageManifest = {}
+const MANIFEST: ImageManifest = {
+  monogram: '/assets/local/lighting-ref/monogram.png',
+}
 
 DIRECTION_NAMES.forEach((direction) => {
   SHAPE_NAMES.forEach((shape) => {
     const id = `${direction}-${shape}`
-    MANIFEST[id] = `/assets/light-ref/${id}.png`
+    MANIFEST[id] = `/assets/local/lighting-ref/${id}.png`
   })
 })
 
@@ -274,6 +276,8 @@ function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
     image_library.make_image('left-corner-cylinder'),
   ]
 
+  const monogram = image_library.make_image('monogram')
+
   const zine = new Zine({
     pages: {
       front: make_title_page('By Shape', diagrams),
@@ -283,7 +287,7 @@ function by_shape_pages(image_library: ImageLibraryPDF): PrintablePage[] {
       page4: make_shape_page(image_library, 'cylinder'),
       page5: make_shape_page(image_library, 'pyramid'),
       page6: make_shape_page(image_library, 'cone'),
-      back: style(STYLE_OUTLINE, TradingCard.BLANK, LABEL_PLACEHOLDER),
+      back: group(monogram, style(STYLE_OUTLINE, TradingCard.BLANK, LABEL_PLACEHOLDER)),
     },
   })
 
@@ -341,6 +345,8 @@ function make_light_dir_page(image_library: ImageLibraryPDF, direction: string):
 }
 
 function by_light_dir_pages(image_library: ImageLibraryPDF): PrintablePage[] {
+  const monogram = image_library.make_image('monogram')
+
   const zine = new Zine({
     pages: {
       front: make_title_page('By Light Direction', [
@@ -353,7 +359,7 @@ function by_light_dir_pages(image_library: ImageLibraryPDF): PrintablePage[] {
       page4: make_light_dir_page(image_library, 'left-edge'),
       page5: make_light_dir_page(image_library, 'front-corner'),
       page6: make_light_dir_page(image_library, 'left-corner'),
-      back: style(STYLE_OUTLINE, TradingCard.BLANK, LABEL_PLACEHOLDER),
+      back: group(monogram, style(STYLE_OUTLINE, TradingCard.BLANK, LABEL_PLACEHOLDER)),
     },
   })
   return [
