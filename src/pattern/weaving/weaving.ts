@@ -11,6 +11,8 @@ import { vec2 } from '../../lib/primitives/Vec2.ts'
 import type { Dimensionlike } from '../../lib/primitives/Dimensionlike.ts'
 import { LazyP5 } from '../../lib/p5-helpers/LazyP5.ts'
 import { GridIndex } from '../../lib/data_structures/Grid.ts'
+import { WallpaperP1 } from '../../lib/symmetry/wallpaper_groups.ts'
+import { CRS2 } from '../../lib/math/vector/CRS2.ts'
 
 const IMAGES = new ImageLibraryP5({
   yarns: '/assets/tilesets/yarns4.png',
@@ -31,12 +33,14 @@ function weave_tile(
   return row * 8 + col
 }
 
+const TILE_SIZE = new Direction2P(16, 16)
+
 const WEAVE_TILESET = new LazyP5((p: p5) => {
   const tileset = IMAGES.make_tilemap(
     p,
     'yarns',
-    new Direction2P(16, 16),
-    new Direction2P(16 * 8, 16 * 4),
+    TILE_SIZE,
+    TILE_SIZE.mul_components(new Direction2P(8, 4)),
   )
   const patch_horizontal = [
     [0, 0, 0, 0],
@@ -64,11 +68,12 @@ const WEAVE_TILESET = new LazyP5((p: p5) => {
 function plain_weave(p: p5, images: ImageLibraryP5): Drawable {
   const tileset = WEAVE_TILESET.get_value(p)
 
+  const REPEAT_SIZE = 2
   const plain_weave = images.make_tilemap(
     p,
     tileset.map.image_id,
-    new Direction2P(16, 16),
-    new Direction2P(16 * 2, 16 * 2),
+    TILE_SIZE,
+    TILE_SIZE.scale(REPEAT_SIZE),
   )
 
   const a = weave_tile(0, 1, YarnDirection.HORIZONTAL)
@@ -78,16 +83,25 @@ function plain_weave(p: p5, images: ImageLibraryP5): Drawable {
     [b, a],
   ])
 
-  return plain_weave
+  const repeats = SWATCH.dimensions.width / (REPEAT_SIZE * TILE_SIZE.x)
+
+  const repeat = new WallpaperP1({
+    crs: new CRS2(vec2(0, 0), vec2(2 * TILE_SIZE.x, 0), vec2(0, 2 * TILE_SIZE.y)),
+    range: [vec2(0, 0), vec2(repeats - 1, repeats - 1)],
+    children: plain_weave,
+  })
+
+  return repeat
 }
 
 function twill22_weave(p: p5, images: ImageLibraryP5): Drawable {
   const tileset = WEAVE_TILESET.get_value(p)
+  const REPEAT_SIZE = 4
   const twill22 = images.make_tilemap(
     p,
     tileset.map.image_id,
-    new Direction2P(16, 16),
-    new Direction2P(16 * 4, 16 * 4),
+    TILE_SIZE,
+    TILE_SIZE.scale(REPEAT_SIZE),
   )
   const c = weave_tile(2, 3, YarnDirection.HORIZONTAL)
   const d = weave_tile(2, 3, YarnDirection.VERTICAL)
@@ -98,18 +112,25 @@ function twill22_weave(p: p5, images: ImageLibraryP5): Drawable {
     [c, d, d, c],
   ])
 
-  return twill22
+  const repeats = SWATCH.dimensions.width / (REPEAT_SIZE * TILE_SIZE.x)
+  const repeat = new WallpaperP1({
+    crs: new CRS2(
+      vec2(0, 0),
+      vec2(REPEAT_SIZE * TILE_SIZE.x, 0),
+      vec2(0, REPEAT_SIZE * TILE_SIZE.y),
+    ),
+    range: [vec2(0, 0), vec2(repeats - 1, repeats - 1)],
+    children: twill22,
+  })
+
+  return repeat
 }
 
 function satin_weave(p: p5, images: ImageLibraryP5): Drawable {
   const tileset = WEAVE_TILESET.get_value(p)
 
-  const satin = images.make_tilemap(
-    p,
-    tileset.map.image_id,
-    new Direction2P(16, 16),
-    new Direction2P(16 * 5, 16 * 5),
-  )
+  const REPEAT_SIZE = 5
+  const satin = images.make_tilemap(p, tileset.map.image_id, TILE_SIZE, TILE_SIZE.scale(5))
   const e = weave_tile(1, 3, YarnDirection.VERTICAL)
   const f = weave_tile(1, 3, YarnDirection.HORIZONTAL)
   satin.blit_all([
@@ -120,7 +141,18 @@ function satin_weave(p: p5, images: ImageLibraryP5): Drawable {
     [f, f, e, f, f],
   ])
 
-  return satin
+  const repeats = Math.ceil(SWATCH.dimensions.width / (REPEAT_SIZE * TILE_SIZE.x))
+  const repeat = new WallpaperP1({
+    crs: new CRS2(
+      vec2(0, 0),
+      vec2(REPEAT_SIZE * TILE_SIZE.x, 0),
+      vec2(0, REPEAT_SIZE * TILE_SIZE.y),
+    ),
+    range: [vec2(0, 0), vec2(repeats - 1, repeats - 1)],
+    children: satin,
+  })
+
+  return repeat
 }
 
 function make_weaving_sketch(
