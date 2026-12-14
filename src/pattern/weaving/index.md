@@ -12,6 +12,8 @@ import {SKETCHES} from './weaving'
 </script>
 
 
-<SketchP5 :sketch="SKETCHES.template" />
+<SketchP5 :sketch="SKETCHES.plain" />
+<SketchP5 :sketch="SKETCHES.twill22" />
+<SketchP5 :sketch="SKETCHES.satin" />
 
 lorem ipsum blah blah blah

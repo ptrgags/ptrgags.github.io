@@ -8,6 +8,21 @@ import { Tilemap } from '../pixel/Tilemap.ts'
 import { Image } from '../pixel/Image.ts'
 import { Sprite } from '../pixel/Sprite.ts'
 
+enum ImageLoadingState {
+  NOT_LOADED,
+  LOADING,
+  LOADED,
+}
+
+async function load_image(p: p5, url: string): Promise<p5.Image> {
+  try {
+    return await p.loadImage(url)
+  } catch (e) {
+    console.error('failed to load image', url)
+    throw e
+  }
+}
+
 /**
  * Map of image ID to URL for an image
  */
@@ -17,6 +32,8 @@ export class ImageLibraryP5 {
   manifest: ImageManifest
   images: { [id: string]: p5.Image | p5.Graphics }
   next_gfx_id: number = 0
+  is_loaded: boolean
+  loading_promise?: Promise<void>
 
   /**
    * Constructor
@@ -25,6 +42,8 @@ export class ImageLibraryP5 {
   constructor(manifest: ImageManifest) {
     this.manifest = manifest
     this.images = {}
+    this.is_loaded = false
+    this.loading_promise = undefined
   }
 
   /**
@@ -32,15 +51,25 @@ export class ImageLibraryP5 {
    * @param p
    */
   async preload(p: p5) {
-    const promises = []
-
-    for (const [id, url] of Object.entries(this.manifest)) {
-      const load_func = async () => {
-        this.images[id] = await p.loadImage(url)
-      }
-      promises.push(load_func())
+    if (this.is_loaded) {
+      // already loaded, nothing to do
+      return
     }
-    await Promise.all(promises)
+
+    if (!this.loading_promise) {
+      const promises = []
+      for (const [id, url] of Object.entries(this.manifest)) {
+        const load_func = async () => {
+          this.images[id] = await load_image(p, url)
+        }
+        promises.push(load_func())
+      }
+
+      this.loading_promise = Promise.all(promises).then(() => {})
+    }
+
+    await this.loading_promise
+    this.is_loaded = true
   }
 
   register_gfx(gfx: p5.Graphics): string {
