@@ -12,8 +12,14 @@ import {SKETCHES} from './weaving'
 </script>
 
 
-<SketchP5 :sketch="SKETCHES.plain" />
-<SketchP5 :sketch="SKETCHES.twill22" />
-<SketchP5 :sketch="SKETCHES.satin" />
+Plain weave: `(n=1, m=1, s=1)`
 
-lorem ipsum blah blah blah
+<SketchP5 :sketch="SKETCHES.plain" />
+
+2/2 twill weave: `(n=2, m=2, s=1)`
+
+<SketchP5 :sketch="SKETCHES.twill22" />
+
+Satin weave: `(n=4, m=1, s=2)`
+
+<SketchP5 :sketch="SKETCHES.satin" />
