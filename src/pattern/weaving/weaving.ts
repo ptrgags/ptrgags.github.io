@@ -6,11 +6,11 @@ import { group, xform } from '../../lib/primitives/shorthand.ts'
 import { SWATCH } from '../../core/dimensions.ts'
 import { ImageLibraryP5 } from '../../lib/p5-helpers/ImageLibraryP5.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
-import { Index2D } from '../../lib/data_structures/Grid.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { vec2 } from '../../lib/primitives/Vec2.ts'
 import type { Dimensionlike } from '../../lib/primitives/Dimensionlike.ts'
 import { LazyP5 } from '../../lib/p5-helpers/LazyP5.ts'
+import { GridIndex } from '../../lib/data_structures/Grid.ts'
 
 const IMAGES = new ImageLibraryP5({
   yarns: '/assets/tilesets/yarns4.png',
@@ -52,11 +52,11 @@ const WEAVE_TILESET = new LazyP5((p: p5) => {
   ]
 
   // under strands
-  tileset.blit_patch(new Index2D(0, 0), patch_vertical)
-  tileset.blit_patch(new Index2D(0, 4), patch_horizontal)
+  tileset.blit_patch(new GridIndex(0, 0), patch_vertical)
+  tileset.blit_patch(new GridIndex(0, 4), patch_horizontal)
   // over strands
-  tileset.blit_patch(new Index2D(0, 0), patch_horizontal)
-  tileset.blit_patch(new Index2D(0, 4), patch_vertical)
+  tileset.blit_patch(new GridIndex(0, 0), patch_horizontal)
+  tileset.blit_patch(new GridIndex(0, 4), patch_vertical)
 
   return tileset
 })
