@@ -14,6 +14,7 @@ import { GridIndex } from '../../lib/data_structures/Grid.ts'
 import { WallpaperP1 } from '../../lib/symmetry/wallpaper_groups.ts'
 import { CRS2 } from '../../lib/math/vector/CRS2.ts'
 import { mod } from '../../lib/math/mod.ts'
+import { rotate_right } from '../../lib/array/rotate_right.ts'
 
 const IMAGES = new ImageLibraryP5({
   yarns: '/assets/tilesets/yarns4.png',
@@ -95,22 +96,6 @@ const SATIN: WeaveType = {
 
 const HORIZONTAL_COLOR = 2
 const VERTICAL_COLOR = 0
-
-function rotate_right<T>(array: T[], places: number): T[] {
-  const start_index = mod(places, array.length)
-  if (start_index === 0) {
-    return array
-  }
-
-  // lengths in the final result
-  const right_length = array.length - start_index
-  const left_length = array.length - right_length
-
-  const right_section = array.slice(0, right_length)
-  const left_section = array.slice(start_index, start_index + left_length)
-
-  return [...left_section, ...right_section]
-}
 
 function make_weave(p: p5, images: ImageLibraryP5, weave_type: WeaveType): Drawable {
   const tileset = WEAVE_TILESET.get_value(p)
