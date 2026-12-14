@@ -123,6 +123,8 @@ function make_weave(p: p5, images: ImageLibraryP5, weave_type: WeaveType): Drawa
   const a = weave_tile(HORIZONTAL_COLOR, VERTICAL_COLOR, YarnDirection.HORIZONTAL)
   const b = weave_tile(HORIZONTAL_COLOR, VERTICAL_COLOR, YarnDirection.VERTICAL)
 
+  // the first row has n horizontal tiles and m vertical tiles in that order
+  // i.e. [n, n, ..., n, m, m, ..., m]
   const first_row = []
   for (let i = 0; i < weave_type.horizontal_count; i++) {
     first_row.push(a)
@@ -131,8 +133,8 @@ function make_weave(p: p5, images: ImageLibraryP5, weave_type: WeaveType): Drawa
     first_row.push(b)
   }
 
+  // Shift each subsequent row
   const rows = [first_row]
-
   for (let i = 0; i < repeat_size - 1; i++) {
     const next_row = rotate_right(rows[i], weave_type.shift)
     rows.push(next_row)
@@ -146,7 +148,7 @@ function make_weave(p: p5, images: ImageLibraryP5, weave_type: WeaveType): Drawa
   )
   tilemap.blit_all(rows)
 
-  const repeats = SWATCH.dimensions.width / (repeat_size * TILE_SIZE.x)
+  const repeats = Math.ceil(SWATCH.dimensions.width / (repeat_size * TILE_SIZE.x))
 
   const repeat = new WallpaperP1({
     crs: new CRS2(vec2(0, 0), vec2(2 * TILE_SIZE.x, 0), vec2(0, 2 * TILE_SIZE.y)),
@@ -247,10 +249,7 @@ function satin_weave(p: p5, images: ImageLibraryP5): Drawable {
   return repeat
 }
 
-function make_weaving_sketch(
-  canvas_size: Dimensionlike,
-  scene_func: (p: p5, images: ImageLibraryP5) => Drawable,
-) {
+function make_weaving_sketch(canvas_size: Dimensionlike, weave_type: WeaveType) {
   return (p: p5) => {
     const lib = new DrawP5(p, IMAGES)
     p.setup = async () => {
@@ -261,7 +260,7 @@ function make_weaving_sketch(
       p.pixelDensity(1)
       p.noSmooth()
 
-      const scene = scene_func(p, IMAGES)
+      const scene = make_weave(p, IMAGES, weave_type)
 
       p.noLoop()
       p.background(0)
@@ -271,8 +270,7 @@ function make_weaving_sketch(
 }
 
 export const SKETCHES = {
-  plain: make_weaving_sketch(SWATCH.dimensions, (p, images) => make_weave(p, images, PLAIN)),
-  plain_old: make_weaving_sketch(SWATCH.dimensions, plain_weave),
-  twill22: make_weaving_sketch(SWATCH.dimensions, twill22_weave),
-  satin: make_weaving_sketch(SWATCH.dimensions, satin_weave),
+  plain: make_weaving_sketch(SWATCH.dimensions, PLAIN),
+  twill22: make_weaving_sketch(SWATCH.dimensions, TWILL_22),
+  satin: make_weaving_sketch(SWATCH.dimensions, SATIN),
 }
