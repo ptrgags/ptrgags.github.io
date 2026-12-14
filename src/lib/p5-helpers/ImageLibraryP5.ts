@@ -1,4 +1,4 @@
-import p5 from 'p5'
+import type p5 from 'p5'
 import type { Dimensionlike } from '../primitives/Dimensionlike.ts'
 import { DrawingP5 } from './DrawingP5.ts'
 import type { Vec2 } from '../primitives/Vec2.ts'
@@ -7,6 +7,7 @@ import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Tilemap } from '../pixel/Tilemap.ts'
 import { Image } from '../pixel/Image.ts'
 import { Sprite } from '../pixel/Sprite.ts'
+import type { ImageManifest } from '../primitives/ImageManifest.ts'
 
 enum ImageLoadingState {
   NOT_LOADED,
@@ -22,11 +23,6 @@ async function load_image(p: p5, url: string): Promise<p5.Image> {
     throw e
   }
 }
-
-/**
- * Map of image ID to URL for an image
- */
-export type ImageManifest = { [id: string]: string }
 
 export class ImageLibraryP5 {
   manifest: ImageManifest

@@ -1,10 +1,12 @@
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
+import { ArcAngles } from '../primitives/ArcAngles.ts'
 import type { BezierCurve } from '../primitives/BezierCurve.ts'
 import { Circle } from '../primitives/Circle.ts'
+import { CircularArc } from '../primitives/CircularArc.ts'
 import type { DrawingLibrary } from '../primitives/DrawingLibrary.ts'
 import { LineSegment } from '../primitives/LineSegment.ts'
 import type { Rect } from '../primitives/Rect.ts'
-import type { Vec2 } from '../primitives/Vec2.ts'
+import { vec2, type Vec2 } from '../primitives/Vec2.ts'
 import { Color } from '../styling/Color.ts'
 import { Style } from '../styling/Style.ts'
 import {
@@ -17,11 +19,13 @@ import {
   closePath,
   fill,
   fillAndStroke,
+  LineCapStyle,
+  LineJoinStyle,
   lineTo,
   moveTo,
-  PDFFont,
-  PDFOperator,
-  PDFPage,
+  type PDFFont,
+  type PDFOperator,
+  type PDFPage,
   popGraphicsState,
   pushGraphicsState,
   rectangle,
@@ -29,11 +33,14 @@ import {
   rotateRadians,
   scale,
   setFillingRgbColor,
+  setLineCap,
+  setLineJoin,
   setLineWidth,
   setStrokingRgbColor,
   stroke,
   translate,
 } from 'pdf-lib'
+import type { ImageLibraryPDF } from './ImageLibraryPDF.ts'
 
 function get_x_align(
   text: string,
@@ -111,6 +118,9 @@ const OBNOXIOUSLY_PINK = new Style({
 
 const POINTS_PER_INCH = 72
 
+/**
+ * Drawing library implementation for PDF files
+ */
 export class DrawPDF implements DrawingLibrary {
   page: PDFPage
   font: PDFFont
@@ -118,10 +128,17 @@ export class DrawPDF implements DrawingLibrary {
   pixels_per_point: number
   style_stack: Style[]
   text_style_stack: TextStyle[]
+  image_library: ImageLibraryPDF
 
-  constructor(page: PDFPage, pixels_per_inch: number, font: PDFFont) {
+  constructor(
+    page: PDFPage,
+    pixels_per_inch: number,
+    font: PDFFont,
+    image_library: ImageLibraryPDF,
+  ) {
     this.page = page
     this.font = font
+    this.image_library = image_library
 
     // translate to top left corner and flip y so the coordinate system
     // becomes like a screen
@@ -133,6 +150,11 @@ export class DrawPDF implements DrawingLibrary {
     // so the scale factor is (1/ppi)/(1/72) = 72/pxpi
     const points_per_pixel = POINTS_PER_INCH / pixels_per_inch
     this.page.pushOperators(translate(0, height_points), scale(points_per_pixel, -points_per_pixel))
+
+    // TODO: Make line cap and line join configurable
+    // for now I'm setting these to match p5.js' defaults
+    this.page.pushOperators(setLineCap(LineCapStyle.Round))
+    this.page.pushOperators(setLineJoin(LineJoinStyle.Miter))
 
     this.points_per_pixel = points_per_pixel
     this.pixels_per_point = 1 / points_per_pixel
@@ -154,8 +176,12 @@ export class DrawPDF implements DrawingLibrary {
     angle2: number,
     orientation: 1 | -1,
   ): void {
-    // This will require splitting a circular arc into bezier curves
-    throw new Error('Method not implemented.')
+    const circular_arc = new CircularArc(
+      new Circle(vec2(cx, cy), radius),
+      new ArcAngles(angle1, angle2, orientation),
+    )
+
+    this.path(circular_arc.to_bezier_curves(), false)
   }
 
   segment(x1: number, y1: number, x2: number, y2: number): void {
@@ -327,8 +353,15 @@ export class DrawPDF implements DrawingLibrary {
   }
 
   image(image_id: string, position: Vec2): void {
-    // I need to figure out how to embed an image in the PDF (which will be async)
-    throw new Error('not implemented')
+    const img = this.image_library.get_pdf_image(image_id)
+
+    this.page.pushOperators(
+      pushGraphicsState(),
+      translate(position.x, position.y + img.height),
+      scale(1, -1),
+    )
+    this.page.drawImage(img)
+    this.page.pushOperators(popGraphicsState())
   }
 
   image_frame(image_id: string, src_rect: Rect, position: Vec2): void {

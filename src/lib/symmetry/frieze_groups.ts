@@ -1,4 +1,4 @@
-import type { CRS12 } from '../math/CRS12.ts'
+import type { CRS12 } from '../math/vector/CRS12.ts'
 import type { Drawable } from '../primitives/Drawable.ts'
 import type { DrawingLibrary } from '../primitives/DrawingLibrary.ts'
 import { Rigid } from '../primitives/Rigid.ts'
@@ -34,7 +34,7 @@ export type FriezeP2MGSlot = TranslationSlot & FlipXSlot & GlideSlot
 export type FriezeP2MMSlot = TranslationSlot & FlipXSlot & FlipYSlot
 
 // Options are mostly the same, but the callback has a different signature
-interface FriezeOptions<S> {
+export interface FriezeOptions<S> {
   crs: CRS12
   x_range: [number, number]
   children: Drawable | ((slot: S) => Drawable)
