@@ -1,4 +1,5 @@
 import { mod } from '../math/mod.ts'
+import { Direction2P } from '../math/pga2d/Direction2P.ts'
 
 export enum AngleOrientation {
   NEGATIVE = -1,
@@ -20,6 +21,12 @@ export class ArcAngles {
     const angle_diff = this.orientation * (this.end_angle - this.start_angle)
 
     return mod(angle_diff, 2.0 * Math.PI)
+  }
+
+  unit_tangent(t: number): Direction2P {
+    const angle = this.angle(t)
+    const outwards = Direction2P.from_angle(angle)
+    return this.orientation === AngleOrientation.POSITIVE ? outwards.rot90() : outwards.rot270()
   }
 
   angle(t: number): number {
