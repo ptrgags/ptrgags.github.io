@@ -9,7 +9,7 @@ import { InvoluteGear } from './InvoluteGear.ts'
 
 function thumbnail(): Drawable {
   return style(
-    Style.DEFAULT_LINES,
+    Style.DEFAULT_FLAT,
     xform(
       Rigid.translation(SWATCH.center),
       new InvoluteGear({

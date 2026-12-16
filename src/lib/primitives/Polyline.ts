@@ -1,8 +1,10 @@
+import { by_pairs } from '../iteration/by_pairs.ts'
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { CRS2 } from '../math/vector/CRS2.ts'
 import type { ArrowCompatible } from './Arrow.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
+import { LineSegment } from './LineSegment.ts'
 import type { Vec2 } from './Vec2.ts'
 
 export interface PolylineOptions {
@@ -20,6 +22,12 @@ export class Polyline implements Drawable, ArrowCompatible {
 
   draw(lib: DrawingLibrary): void {
     lib.polyline(this.points, this.closed)
+  }
+
+  to_segments(): LineSegment[] {
+    return by_pairs(this.points)
+      .map((x) => new LineSegment(...x))
+      .toArray()
   }
 
   get start_frame(): CRS2 {

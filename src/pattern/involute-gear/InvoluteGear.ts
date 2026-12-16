@@ -7,6 +7,7 @@ import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import type { DrawingLibrary } from '../../lib/primitives/DrawingLibrary.ts'
 import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 import { ParametricCurve } from '../../lib/primitives/ParametricCurve.ts'
+import { Path } from '../../lib/primitives/Path.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
 import type { Vec2 } from '../../lib/primitives/Vec2.ts'
 
@@ -173,10 +174,10 @@ export class InvoluteGear implements Drawable {
       const dir2 = Direction2P.from_angle(pitch_end_angle + phase)
       const line2 = new LineSegment(dir2.scale(root_circle_radius), dir2.scale(base_circle_radius))
 
-      parts.push(inv1, tip_arc, inv2, line1, root_arc, line2)
+      parts.push(...inv1.to_segments(), tip_arc, ...inv2.to_segments(), line1, root_arc, line2)
     }
 
-    this.primitive = group(...parts)
+    this.primitive = new Path({ parts, closed: true })
   }
 
   draw(lib: DrawingLibrary): void {
