@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { Lazy } from './Lazy.ts'
 
 describe('Lazy', () => {
-  it('Before first value does not call init function', () => {
+  it('Before first get_value does not call init function', () => {
     let called = false
     const lazy = new Lazy(() => {
       called = true

@@ -1,3 +1,9 @@
+/**
+ * Like Lazy<T, ArgType>, but for asynchronous setup (e.g. fetching resources
+ * over the network). This manages the promise to make sure it is only called
+ * once.
+ * @see Lazy
+ */
 export class LazyAsync<T, ArgType = void> {
   init_func: (arg: ArgType) => Promise<T>
   initialized: boolean = false

@@ -51,8 +51,7 @@ export class ImageLibraryP5 {
 
   /**
    * Since this class is sometimes shared between sketches,
-   * using a LazyAsync acts like a shared pointer and ensures the requests
-   * are only made once.
+   * using a LazyAsync ensures images are only fetched once
    */
   lazy_images: LazyAsync<[string, p5.Image][], p5>
 
