@@ -18,6 +18,7 @@ data.forEach(x => {
 
 
 
+
 ## Building Blocks
 
 These building blocks are used in the patterns that follow
@@ -27,6 +28,7 @@ These building blocks are used in the patterns that follow
 <PatternSwatch :page="PATTERNS['/pattern/circle/']" />
 <PatternSwatch :page="PATTERNS['/pattern/circular-arc/']" />
 <PatternSwatch :page="PATTERNS['/pattern/bezier-curve/']" />
+<PatternSwatch :page="PATTERNS['/pattern/wave/']" />
 
 ## Patterns
 
