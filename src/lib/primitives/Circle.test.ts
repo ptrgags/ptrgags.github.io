@@ -5,6 +5,8 @@ import { QUARTER_CIRCLE_TANGENT_LENGTH } from './arc_to_bezier.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
 import { expect_arrays } from '../test-helpers/expect_arrays.ts'
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
+import { vec2 } from './Vec2.ts'
+import { Rigid } from './Rigid.ts'
 
 describe('Circle', () => {
   describe('to_bezier_curves', () => {
@@ -79,5 +81,19 @@ describe('Circle', () => {
         expect(result).toBeBezier(expected)
       })
     })
+  })
+
+  describe('transform', () => {
+    it('with translation moves center but leaves radius unchanged', () => {
+      const circle = new Circle(vec2(3, 4), 5)
+      const trans = Rigid.translation(vec2(-1, 2))
+
+      const result = circle.transform(trans)
+
+      const expected = new Circle(vec2(2, 6), 5)
+      expect(result).toBeCircle(expected)
+    })
+
+    // TODO: Right now I don't have transformations that change length
   })
 })

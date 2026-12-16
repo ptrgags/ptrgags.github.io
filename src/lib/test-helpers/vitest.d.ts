@@ -7,6 +7,8 @@ declare module 'vitest' {
     toBeVec3: (expected: T) => R
 
     // Geometry matchers
+    toBeCircle: (expected: T) => R
+    toBeLineSegment: (expected: T) => R
     toBeRect: (expected: T) => R
     toBeRigid: (expected: T) => R
     toBeBezier: (expected: T) => R
