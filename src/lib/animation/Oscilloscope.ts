@@ -73,6 +73,10 @@ function unipolar_axes(bounds: Rect): Drawable {
   )
 }
 
+/**
+ * Draw a single cycle of a Wave
+ * @see Wave
+ */
 export class Oscilloscope implements LayeredDrawable {
   axes: Drawable
   curve: Drawable
