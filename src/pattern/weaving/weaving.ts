@@ -1,18 +1,14 @@
 import type p5 from 'p5'
 import { DrawP5 } from '../../lib/p5-helpers/DrawP5.ts'
-import { make_sketch, type SceneP5 } from '../../lib/p5-helpers/sketches.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
-import { group, xform } from '../../lib/primitives/shorthand.ts'
 import { SWATCH } from '../../core/dimensions.ts'
 import { ImageLibraryP5 } from '../../lib/p5-helpers/ImageLibraryP5.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
-import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { vec2 } from '../../lib/primitives/Vec2.ts'
 import type { Dimensionlike } from '../../lib/primitives/Dimensionlike.ts'
 import { GridIndex } from '../../lib/data_structures/Grid.ts'
 import { WallpaperP1 } from '../../lib/symmetry/wallpaper_groups.ts'
 import { CRS2 } from '../../lib/math/vector/CRS2.ts'
-import { mod } from '../../lib/math/mod.ts'
 import { rotate_right } from '../../lib/array/rotate_right.ts'
 import { Lazy } from '../../lib/data_structures/Lazy.ts'
 
@@ -136,7 +132,11 @@ function make_weave(p: p5, images: ImageLibraryP5, weave_type: WeaveType): Drawa
   const repeats = Math.ceil(SWATCH.dimensions.width / (repeat_size * TILE_SIZE.x))
 
   const repeat = new WallpaperP1({
-    crs: new CRS2(vec2(0, 0), vec2(2 * TILE_SIZE.x, 0), vec2(0, 2 * TILE_SIZE.y)),
+    crs: new CRS2(
+      vec2(0, 0),
+      vec2(repeat_size * TILE_SIZE.x, 0),
+      vec2(0, repeat_size * TILE_SIZE.y),
+    ),
     range: [vec2(0, 0), vec2(repeats - 1, repeats - 1)],
     children: tilemap,
   })
