@@ -3,6 +3,11 @@
  * over the network). This manages the promise to make sure it is only called
  * once.
  * @see Lazy
+ *
+ * @template T The type of the value stored
+ * @template ArgType Argument type for the init_func callback. This is used mainly
+ * for dependency injection. For example, in some cases I need a reference
+ * to the p5 library to create a derived resource at the appropriate time.
  */
 export class LazyAsync<T, ArgType = void> {
   init_func: (arg: ArgType) => Promise<T>
