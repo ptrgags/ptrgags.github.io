@@ -1,7 +1,6 @@
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { Point2P } from '../../lib/math/pga2d/Point2P.ts'
 import { AngleOrientation, ArcAngles } from '../../lib/primitives/ArcAngles.ts'
-import { Arrow } from '../../lib/primitives/Arrow.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
 import { CircularArc } from '../../lib/primitives/CircularArc.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
@@ -24,7 +23,7 @@ function involute_size(alpha: number): number {
 
 function involute_pos(
   radius_base: number,
-  angular_size: number,
+  angle_range: number,
   phase: number,
 ): (t: number) => Vec2 {
   return (t) => {
@@ -32,7 +31,7 @@ function involute_pos(
     // r_b C(theta + d) + theta * r_b * C(theta - pi/2 + d)
     // where theta is the angle in radians and d is the phase
 
-    const theta = angular_size * t
+    const theta = angle_range * t
     const a = Direction2P.from_angle(theta + phase).scale(radius_base)
     const b = Direction2P.from_angle(theta + phase - 0.5 * Math.PI).scale(theta * radius_base)
 
@@ -42,18 +41,21 @@ function involute_pos(
 
 function involute_neg(
   radius_base: number,
-  angular_size: number,
+  // maximum angle used to sample the involute curve (ignoring phase)
+  angle_range: number,
+  // size of the involute curve since this is already computed by the time we get here. This is
+  // smaller than angle_range
+  inv_size: number,
   phase: number,
 ): (t: number) => Vec2 {
-  const additional_phase = Math.atan(1 / angular_size)
   return (t) => {
     // In the desmos graph the function was:
     // r_b C(-theta + d) - theta * r_b * C(-theta - pi/2 + d)
     // where theta is the angle in radians and d is the phase
 
-    const theta = -angular_size * t
-    const a = Direction2P.from_angle(theta + phase + additional_phase).scale(radius_base)
-    const b = Direction2P.from_angle(theta + phase + additional_phase - 0.5 * Math.PI).scale(
+    const theta = -angle_range * (1 - t)
+    const a = Direction2P.from_angle(theta + phase + inv_size).scale(radius_base)
+    const b = Direction2P.from_angle(theta + phase + inv_size - 0.5 * Math.PI).scale(
       theta * radius_base,
     )
 
@@ -78,7 +80,7 @@ function tooth_thickness(
   )
 }
 
-const INVOLUTE_SAMPLES = 10
+const INVOLUTE_SAMPLES = 5
 
 interface InvoluteGearOptions {
   module: number
@@ -115,12 +117,12 @@ export class InvoluteGear implements Drawable {
       base_circle_radius,
       pressure_angle,
     )
-    const inv_angle = involute_size(a)
+    const inv_size = involute_size(a)
 
     const base_start_angle = 0
-    const tooth_start_angle = inv_angle
-    const tooth_end_angle = inv_angle + thickness / tip_circle_radius
-    const base_end_angle = tooth_end_angle + inv_angle
+    const tooth_start_angle = inv_size
+    const tooth_end_angle = inv_size + thickness / tip_circle_radius
+    const base_end_angle = tooth_end_angle + inv_size
     const pitch_end_angle = (2 * Math.PI) / teeth
 
     const tip_arc_angles = new ArcAngles(
@@ -140,13 +142,15 @@ export class InvoluteGear implements Drawable {
     for (let i = 0; i < teeth; i++) {
       const phase = i * angular_stride
 
-      const angular_size = alpha(tip_circle_radius, base_circle_radius) + inv_angle
+      // This is the maximum angle input to the involute curve. NOTE
+      // this is a larger angle than the involute takes up
+      const angle_range = inv_size + a
 
       // addendum
       // - involute
       const inv1 = new ParametricCurve(
         INVOLUTE_SAMPLES,
-        involute_pos(base_circle_radius, angular_size, phase),
+        involute_pos(base_circle_radius, angle_range, phase),
       )
 
       // - circular arc along the top
@@ -155,7 +159,7 @@ export class InvoluteGear implements Drawable {
       // - Same kind of involute curve, but traced backwards
       const inv2 = new ParametricCurve(
         INVOLUTE_SAMPLES,
-        involute_neg(base_circle_radius, angular_size, phase + tooth_end_angle),
+        involute_neg(base_circle_radius, angle_range, inv_size, phase + tooth_end_angle),
       )
 
       // radial line from the involute to the root
@@ -170,12 +174,9 @@ export class InvoluteGear implements Drawable {
       const line2 = new LineSegment(dir2.scale(root_circle_radius), dir2.scale(base_circle_radius))
 
       parts.push(inv1, tip_arc, inv2, line1, root_arc, line2)
-      //parts.push(inv1, inv2)
     }
 
     this.primitive = group(...parts)
-
-    //this.primitive = new Path({ parts, closed: true })
   }
 
   draw(lib: DrawingLibrary): void {
