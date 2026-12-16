@@ -76,4 +76,5 @@ export class Plane3P {
   static readonly XY_PLANE = new Plane3P(0, 0, 1, 0)
   static readonly YZ_PLANE = new Plane3P(1, 0, 0, 0)
   static readonly ZX_PLANE = new Plane3P(0, 1, 0, 0)
+  static readonly INF_PLANE = new Plane3P(0, 0, 0, -1)
 }

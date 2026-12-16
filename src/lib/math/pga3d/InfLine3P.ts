@@ -1,0 +1,21 @@
+import { Even3P } from './Even3P.ts'
+
+/**
+ * A line at infinity parallel to any plane with normal (nx, ny, nz)
+ */
+export class Horizon3P {
+  bivec: Even3P
+  /**
+   * Constructor
+   * @param nx x component of normal
+   * @param ny y component of normal
+   * @param nz z component of normal
+   */
+  constructor(nx: number, ny: number, nz: number) {
+    this.bivec = new Even3P(0, 0, 0, nx, 0, ny, nz, 0)
+  }
+
+  static readonly XY_HORIZON = new Horizon3P(0, 0, 1)
+  static readonly YZ_HORIZON = new Horizon3P(1, 0, 0)
+  static readonly ZX_HORIZON = new Horizon3P(0, 1, 0)
+}

@@ -170,4 +170,5 @@ export class Line2P {
 
   static readonly X_AXIS = new Line2P(0, 1, 0)
   static readonly Y_AXIS = new Line2P(1, 0, 0)
+  static readonly INF_LINE = new Line2P(0, 0, -1)
 }
