@@ -18,10 +18,7 @@ export class Line3P {
 
   meet(other: Plane3P): Point3P | Direction3P {
     const trivec = this.bivec.wedge(other.vec)
-    if (is_nearly(trivec.xyz, 0)) {
-      return Direction3P.from_trivec(trivec)
-    }
-    return Point3P.from_trivec(trivec)
+    return Direction3P.dir_or_point(trivec)
   }
 
   join(other: Point3P): Plane3P {

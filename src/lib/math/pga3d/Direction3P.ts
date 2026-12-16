@@ -1,3 +1,4 @@
+import { is_nearly } from '../is_nearly.ts'
 import type { Vec3 } from '../vector/Vec3.ts'
 import { VectorSpace } from '../VectorSpace.ts'
 import { Line3P } from './Line3P.ts'
@@ -26,7 +27,8 @@ export class Direction3P implements Vec3 {
   }
 
   static from_trivec(trivec: Odd3P): Direction3P {
-    throw new Error('not implemented')
+    const { yzo, xzo, xyo } = trivec
+    return new Direction3P(yzo, -xzo, xyo)
   }
 
   to_point(): Point3P {
@@ -83,6 +85,13 @@ export class Direction3P implements Vec3 {
 
   equals(other: Direction3P): boolean {
     return this.trivec.equals(other.trivec)
+  }
+
+  static dir_or_point(trivec: Odd3P): Direction3P | Point3P {
+    if (is_nearly(trivec.xyz, 0)) {
+      return Direction3P.from_trivec(trivec)
+    }
+    return Point3P.from_trivec(trivec)
   }
 
   static readonly ZERO = new Direction3P(0, 0, 0)
