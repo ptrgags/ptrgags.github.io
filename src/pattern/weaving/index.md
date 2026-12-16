@@ -1,10 +1,9 @@
 ---
 layout: article
 title: Basic Weaving Patterns
-hide: true
-# URL relative to BACKBLAZE assets root
-thumbnail: pattern/TEMPLATE/thumbnail.png
+thumbnail: pattern/weaving/thumbnail.png
 status: partial
+description: Common patterns for weaving yarns into a rectangular fabric.
 ---
 <script setup lang="ts">
 import SketchP5 from '../../components/SketchP5.vue'

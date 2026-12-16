@@ -33,6 +33,7 @@ These building blocks are used in the patterns that follow
 
 <PatternSwatch :page="PATTERNS['/pattern/rule-lines/']" />
 <PatternSwatch :page="PATTERNS['/pattern/gridlines/']" />
+<PatternSwatch :page="PATTERNS['/pattern/weaving/']" />
 <PatternSwatch :page="PATTERNS['/pattern/gear-tree/']" />
 <PatternSwatch :page="PATTERNS['/pattern/musical-meter/']" />
 <!--<PatternCard :page="PATTERNS['/pattern/number-line-arcs/']" />-->
