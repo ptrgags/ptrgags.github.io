@@ -13,5 +13,6 @@ import {SKETCHES} from './regular-polygon'
 
 
 <SketchP5 :sketch="SKETCHES.template" />
+<SketchP5 :sketch="SKETCHES.paths" />
 
 lorem ipsum blah blah blah

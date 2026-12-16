@@ -1,6 +1,8 @@
 import { Circle } from '../primitives/Circle.ts'
 import { Polyline } from '../primitives/Polyline.ts'
+import { mod } from './mod.ts'
 import { Direction2P } from './pga2d/Direction2P.ts'
+import type { Line2P } from './pga2d/Line2P.ts'
 import { Point2P } from './pga2d/Point2P.ts'
 
 export class RegularPolygon {
@@ -61,5 +63,16 @@ export class RegularPolygon {
       vertices,
       closed: true,
     })
+  }
+
+  vertex(index: number): Point2P {
+    const angle = this.rotation_angle * mod(index, this.num_sides)
+    return Direction2P.from_angle(angle).scale(this.radius).to_point()
+  }
+
+  edge(index: number): Line2P {
+    const a = this.vertex(index)
+    const b = this.vertex(index + 1)
+    return a.join(b)
   }
 }

@@ -1,5 +1,6 @@
 import type { Dimensionlike } from '../../primitives/Dimensionlike.js'
 import type { Vec2 } from '../../primitives/Vec2.js'
+import { get_angle } from '../get_angle.js'
 import { is_nearly } from '../is_nearly.js'
 import { VectorSpace, type VectorOps } from '../VectorSpace.js'
 import { Even2P } from './Even2P.js'
@@ -314,6 +315,10 @@ export class Direction2P implements Vec2, Dimensionlike {
    */
   equals(other: Direction2P): boolean {
     return this.bivec.equals(other.bivec)
+  }
+
+  angle(): number {
+    return get_angle(this)
   }
 
   /**

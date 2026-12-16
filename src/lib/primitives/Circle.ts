@@ -6,6 +6,7 @@ import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 import { Path } from './Path.ts'
 import type { Vec2 } from './Vec2.ts'
+import { get_angle } from '../math/get_angle.ts'
 
 export class Circle implements Drawable {
   center: Point2P
@@ -52,6 +53,11 @@ export class Circle implements Drawable {
       parts: this.to_bezier_curves(),
       closed: true,
     })
+  }
+
+  get_angle(point: Vec2): number {
+    const from_center = Point2P.from_vec2(point).sub(this.center)
+    return get_angle(from_center)
   }
 
   draw(lib: DrawingLibrary): void {
