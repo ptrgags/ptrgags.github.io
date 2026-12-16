@@ -1,4 +1,5 @@
 import { mod } from '../math/mod.ts'
+import { Direction2P } from '../math/pga2d/Direction2P.ts'
 
 export enum AngleOrientation {
   NEGATIVE = -1,
@@ -17,9 +18,15 @@ export class ArcAngles {
   }
 
   get subtended_angle(): number {
-    const angle_diff = Math.abs(this.end_angle - this.start_angle)
+    const angle_diff = this.orientation * (this.end_angle - this.start_angle)
 
-    return mod(this.orientation * angle_diff, 2.0 * Math.PI)
+    return mod(angle_diff, 2.0 * Math.PI)
+  }
+
+  unit_tangent(t: number): Direction2P {
+    const angle = this.angle(t)
+    const outwards = Direction2P.from_angle(angle)
+    return this.orientation === AngleOrientation.POSITIVE ? outwards.rot90() : outwards.rot270()
   }
 
   angle(t: number): number {
@@ -41,4 +48,9 @@ export class ArcAngles {
   phase_shift(delta: number): ArcAngles {
     return new ArcAngles(this.start_angle + delta, this.end_angle + delta, this.orientation)
   }
+
+  static readonly SEMICIRCLES: [ArcAngles, ArcAngles] = [
+    new ArcAngles(0, Math.PI, AngleOrientation.POSITIVE),
+    new ArcAngles(Math.PI, 2.0 * Math.PI, AngleOrientation.POSITIVE),
+  ]
 }

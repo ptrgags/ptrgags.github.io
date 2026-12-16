@@ -1,4 +1,4 @@
-import type { CRS12 } from '../math/CRS12.ts'
+import type { CRS12 } from '../math/vector/CRS12.ts'
 import type { Drawable } from '../primitives/Drawable.ts'
 import type { DrawingLibrary } from '../primitives/DrawingLibrary.ts'
 import { Rigid } from '../primitives/Rigid.ts'
@@ -34,13 +34,13 @@ export type FriezeP2MGSlot = TranslationSlot & FlipXSlot & GlideSlot
 export type FriezeP2MMSlot = TranslationSlot & FlipXSlot & FlipYSlot
 
 // Options are mostly the same, but the callback has a different signature
-interface FriezeOptions<S> {
+export interface FriezeOptions<S> {
   crs: CRS12
   x_range: [number, number]
   children: Drawable | ((slot: S) => Drawable)
 }
 
-export class FriezeP1 {
+export class FriezeP1 implements Drawable {
   primitive: SymmetryNode
 
   constructor(options: FriezeOptions<FriezeP1Slot>) {
@@ -57,7 +57,7 @@ export class FriezeP1 {
 
     let children: Drawable | Drawable[]
     if (typeof options.children === 'function') {
-      children = new Array(2 * count)
+      children = new Array(count)
       for (let i = 0; i < count; i++) {
         children[i] = options.children({ i })
       }

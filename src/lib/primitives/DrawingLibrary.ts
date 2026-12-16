@@ -1,7 +1,9 @@
 import type { Style } from '../styling/Style.ts'
 import type { TextStyle } from '../styling/TextStyle.ts'
 import type { BezierCurve } from './BezierCurve.ts'
+import type { Circle } from './Circle.ts'
 import type { LineSegment } from './LineSegment.ts'
+import type { Rect } from './Rect.ts'
 import type { Vec2 } from './Vec2.ts'
 
 /**
@@ -11,12 +13,9 @@ import type { Vec2 } from './Vec2.ts'
  */
 export interface DrawingLibrary {
   /**
-   * Draw a circle with center (cx, cy) and radius r
-   * @param cx x-coordinate of center
-   * @param cy y-coordinate of center
-   * @param radius radius
+   * Draw the specified circle
    */
-  circle(cx: number, cy: number, radius: number): void
+  circle(circ: Circle): void
 
   /**
    * Draw a circular arc
@@ -127,4 +126,20 @@ export interface DrawingLibrary {
    * Finish applying the most recent transformation
    */
   end_xform(): void
+
+  /**
+   * Draw a selected image to the screen at position
+   * @param image_id the id of the image to draw
+   * @param position the position on the screen to draw it
+   */
+  image(image_id: string, position: Vec2): void
+
+  /**
+   * Draw a sub-frame of an image src_rect to the specified position. No
+   * The result is the same size as src_rect.dimensions in pixels
+   * @param image_id The image id
+   * @param src_rect The rectangle indicating the sub-image
+   * @param position The point on the screen to draw the image
+   */
+  image_frame(image_id: string, src_rect: Rect, position: Vec2): void
 }

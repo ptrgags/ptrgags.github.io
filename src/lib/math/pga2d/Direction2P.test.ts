@@ -342,6 +342,19 @@ describe('Direction2P', () => {
       expect(result).toBeDirection2P(expected)
     })
   })
+
+  it('direction_between computes direction from a to b', () => {
+    const a = new Direction2P(1, 1)
+    const b = new Direction2P(2, 3)
+
+    const result = Direction2P.direction_between(a, b)
+
+    // b - a = (2, 3) - (1, 1) = (1, 2)
+    // |(1, 2)| = sqrt(1 + 4) = sqrt(5)
+    // so vector will be (1/sqrt(5), 2/sqrt(5))
+    const expected = new Direction2P(1 / Math.sqrt(5), 2 / Math.sqrt(5))
+    expect(result).toBeDirection2P(expected)
+  })
 })
 
 // see interface definition
@@ -371,5 +384,13 @@ vector_space_tests({
     [1, 0.5, -3],
     [new Direction2P(1, 2), new Direction2P(-3, 4), new Direction2P(5, -6)],
     new Direction2P(-15.5, 22),
+  ],
+  sum: [
+    [new Direction2P(1, 2), new Direction2P(2, 3), new Direction2P(3, 1)],
+    new Direction2P(6, 6),
+  ],
+  centroid: [
+    [new Direction2P(1, 2), new Direction2P(2, 3), new Direction2P(3, 1)],
+    new Direction2P(2, 2),
   ],
 })
