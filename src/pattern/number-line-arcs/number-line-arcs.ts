@@ -21,7 +21,7 @@ class NumberLineArcTest implements SceneP5 {
       arc_convention,
     })
 
-    const arrow_options = { arrow_radii: new Direction2P(8, 8) }
+    const arrow_options = { radii: new Direction2P(8, 8) }
 
     const single_arc = arcs.make_arc(0, 1)
     const single_arrow = arcs.make_arrow(2, 0, arrow_options)
