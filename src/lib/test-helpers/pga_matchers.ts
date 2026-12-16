@@ -8,6 +8,10 @@ import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Line2P } from '../math/pga2d/Line2P.ts'
 import { Odd3P } from '../math/pga3d/Odd3P.ts'
 import { Even3P } from '../math/pga3d/Even3P.ts'
+import { Plane3P } from '../math/pga3d/Plane3P.ts'
+import { Point3P } from '../math/pga3d/Point3P.ts'
+import { Direction3P } from '../math/pga3d/Direction3P.ts'
+import { Line3P } from '../math/pga3d/Line3P.ts'
 
 function diff_even_2p(diffs: string[], received: unknown, expected: unknown): string[] {
   if (!(received instanceof Even2P)) {
@@ -89,6 +93,23 @@ function diff_point_2p(diffs: string[], received: unknown, expected: unknown): s
   return diffs
 }
 
+function diff_point_3p(diffs: string[], received: unknown, expected: unknown): string[] {
+  if (!(received instanceof Point3P)) {
+    diffs.push(`recieved is not a Point3P object: ${received}`)
+    return diffs
+  }
+
+  diff_property(diffs, received, expected, 'is_direction')
+  const r_trivec = received.trivec
+  const e_trivec = (expected as Point3P).trivec
+  // TODO: this isn't right
+  diff_float_property(diffs, r_trivec, e_trivec, 'yo', 'x')
+  diff_float_property(diffs, r_trivec, e_trivec, 'xo', '-y')
+  diff_float_property(diffs, r_trivec, e_trivec, 'xy', 'weight')
+
+  return diffs
+}
+
 export function diff_dir_2p(diffs: string[], received: unknown, expected: unknown): string[] {
   if (!(received instanceof Direction2P)) {
     diffs.push(`recieved is not a Direction object: ${received}`)
@@ -98,6 +119,23 @@ export function diff_dir_2p(diffs: string[], received: unknown, expected: unknow
   diff_property(diffs, received, expected, 'is_direction')
   const r_bivec = received.bivec
   const e_bivec = (expected as Direction2P).bivec
+  diff_float_property(diffs, r_bivec, e_bivec, 'yo', 'x')
+  diff_float_property(diffs, r_bivec, e_bivec, 'xo', '-y')
+  diff_float_property(diffs, r_bivec, e_bivec, 'xy', 'weight')
+
+  return diffs
+}
+
+export function diff_dir_3p(diffs: string[], received: unknown, expected: unknown): string[] {
+  if (!(received instanceof Direction3P)) {
+    diffs.push(`recieved is not a Direction object: ${received}`)
+    return diffs
+  }
+
+  diff_property(diffs, received, expected, 'is_direction')
+  const r_bivec = received.trivec
+  const e_bivec = (expected as Direction3P).trivec
+  // TODO: this isn't right
   diff_float_property(diffs, r_bivec, e_bivec, 'yo', 'x')
   diff_float_property(diffs, r_bivec, e_bivec, 'xo', '-y')
   diff_float_property(diffs, r_bivec, e_bivec, 'xy', 'weight')
@@ -116,6 +154,23 @@ function diff_line_2p(diffs: string[], received: unknown, expected: unknown): st
   const e_vec = (expected as Line2P).vec
   diff_float_property(diffs, r_vec, e_vec, 'x')
   diff_float_property(diffs, r_vec, e_vec, 'y')
+  diff_float_property(diffs, r_vec, e_vec, 'o')
+
+  return diffs
+}
+
+function diff_plane_3p(diffs: string[], received: unknown, expected: unknown): string[] {
+  if (!(received instanceof Plane3P)) {
+    diffs.push(`recieved is not a Line object: ${received}`)
+    return diffs
+  }
+
+  diff_property(diffs, received, expected, 'is_infinite')
+  const r_vec = received.vec
+  const e_vec = (expected as Plane3P).vec
+  diff_float_property(diffs, r_vec, e_vec, 'x')
+  diff_float_property(diffs, r_vec, e_vec, 'y')
+  diff_float_property(diffs, r_vec, e_vec, 'z')
   diff_float_property(diffs, r_vec, e_vec, 'o')
 
   return diffs
@@ -144,5 +199,17 @@ export const PGA_MATCHERS = {
   },
   toBeOdd3P(this: MatcherState, received: unknown, expected: unknown): MatcherResult {
     return custom_equality_matcher(Odd3P, diff_odd_3p, received, expected)
+  },
+  toBePoint3P(this: MatcherState, received: unknown, expected: unknown): MatcherResult {
+    return custom_equality_matcher(Point3P, diff_point_3p, received, expected)
+  },
+  toBeDirection3P(this: MatcherState, received: unknown, expected: unknown): MatcherResult {
+    return custom_equality_matcher(Direction3P, diff_dir_3p, received, expected)
+  },
+  toBeLine3P(this: MatcherState, received: unknown, expected: unknown): MatcherResult {
+    return custom_equality_matcher(Line3P, diff_line_3p, received, expected)
+  },
+  toBePlane3P(this: MatcherState, received: unknown, expected: unknown): MatcherResult {
+    return custom_equality_matcher(Plane3P, diff_plane_3p, received, expected)
   },
 }

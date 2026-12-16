@@ -1,7 +1,7 @@
 import { is_nearly } from '../is_nearly.ts'
 import { Direction3P } from './Direction3P.ts'
-import type { Even3P } from './Even3P.ts'
-import type { Plane3P } from './Plane3P.ts'
+import { Even3P } from './Even3P.ts'
+import { Plane3P } from './Plane3P.ts'
 import { Point3P } from './Point3P.ts'
 
 export class Line3P {
@@ -26,6 +26,11 @@ export class Line3P {
 
   join(other: Point3P): Plane3P {
     const vec = this.bivec.vee(other.trivec)
-    throw new Error('not implemented')
+    return Plane3P.from_vec(vec)
   }
+
+  // TODO: Double check these
+  static readonly X_AXIS = new Line3P(new Even3P(0, 0, 0, 0, 1, 0, 0, 0))
+  static readonly Y_AXIS = new Line3P(new Even3P(0, 0, 1, 0, 0, 0, 0, 0))
+  static readonly Z_AXIS = new Line3P(new Even3P(0, 1, 0, 0, 0, 0, 0, 0))
 }

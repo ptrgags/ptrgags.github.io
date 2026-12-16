@@ -1,8 +1,22 @@
 import { describe, it, expect } from 'vitest'
 import { vector_space_tests } from '../../test-helpers/vector_space_tests.ts'
-import { Direction3P, VS3P } from './Direction3P.ts'
+import { dir3, Direction3P, VS3P } from './Direction3P.ts'
+import { point3 } from './Point3P.ts'
+import { Plane3P } from './Plane3P.ts'
 
-describe('Direction3P', () => {})
+describe('Direction3P', () => {
+  describe('join', () => {
+    it('with point creates line', () => {
+      const start = point3(0, 0, 1)
+      const dir = dir3(1, 0, 0)
+
+      const result = dir.join(start)
+
+      const expected = Plane3P.ZX_PLANE.meet(new Plane3P(0, 0, 1, 1))
+      expect(result).toBePlane3P(expected)
+    })
+  })
+})
 
 // see interface definition
 vector_space_tests({

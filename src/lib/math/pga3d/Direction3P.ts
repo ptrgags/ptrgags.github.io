@@ -72,7 +72,13 @@ export class Direction3P implements Vec3 {
   join(other: Direction3P): Line3P
   join(other: Line3P): Plane3P
   join(other: Point3P | Direction3P | Line3P): Line3P | Plane3P {
-    throw new Error('not implemented')
+    if (other instanceof Point3P || other instanceof Direction3P) {
+      const bivec = this.trivec.vee(other.trivec)
+      return new Line3P(bivec)
+    }
+
+    const vec = this.trivec.vee(other.bivec)
+    return Plane3P.from_vec(vec)
   }
 
   equals(other: Direction3P): boolean {
@@ -80,6 +86,10 @@ export class Direction3P implements Vec3 {
   }
 
   static readonly ZERO = new Direction3P(0, 0, 0)
+}
+
+export function dir3(x: number, y: number, z: number): Direction3P {
+  return new Direction3P(x, y, z)
 }
 
 export const VS3P = new VectorSpace<Direction3P>({

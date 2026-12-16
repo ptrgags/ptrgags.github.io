@@ -129,7 +129,7 @@ describe('Direction2P', () => {
 
     expect(() => {
       a.set_length(length)
-    }).toThrowError('null vector')
+    }).toThrow('null vector')
   })
 
   it('set_length with short Direction2P snaps to length', () => {

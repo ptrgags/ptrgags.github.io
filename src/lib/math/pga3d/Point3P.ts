@@ -1,10 +1,11 @@
+import type { Equals } from '../../types/Equals.ts'
 import type { Vec3 } from '../vector/Vec3.ts'
 import { Direction3P } from './Direction3P.ts'
 import type { Line3P } from './Line3P.ts'
 import { Odd3P } from './Odd3P.ts'
 import { Plane3P } from './Plane3P.ts'
 
-export class Point3P implements Vec3 {
+export class Point3P implements Vec3, Equals<Point3P> {
   trivec: Odd3P
 
   constructor(x: number, y: number, z: number) {
@@ -64,5 +65,13 @@ export class Point3P implements Vec3 {
     throw new Error('not implemented')
   }
 
+  equals(other: Point3P): boolean {
+    return this.trivec.equals(other.trivec)
+  }
+
   static readonly ORIGIN = new Point3P(0, 0, 0)
+}
+
+export function point3(x: number, y: number, z: number): Point3P {
+  return new Point3P(x, y, z)
 }

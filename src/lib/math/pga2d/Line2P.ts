@@ -35,7 +35,7 @@ export class Line2P {
    * The x component of the normal
    * @type {number}
    */
-  get nx() {
+  get nx(): number {
     return this.vec.x
   }
 
@@ -43,7 +43,7 @@ export class Line2P {
    * The y-component of the normal
    * @type {number}
    */
-  get ny() {
+  get ny(): number {
     return this.vec.y
   }
 
@@ -51,7 +51,7 @@ export class Line2P {
    * The distance from the origin in the direction of the normal
    * @type {number}
    */
-  get d() {
+  get d(): number {
     return -this.vec.o
   }
 

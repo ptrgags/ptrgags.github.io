@@ -1,7 +1,7 @@
 import { is_nearly } from '../is_nearly.ts'
-import type { Line3P } from './Line3P.ts'
+import { Line3P } from './Line3P.ts'
 import { Odd3P } from './Odd3P.ts'
-import type { Point3P } from './Point3P.ts'
+import { Point3P } from './Point3P.ts'
 
 export class Plane3P {
   vec: Odd3P
@@ -20,6 +20,22 @@ export class Plane3P {
     }
   }
 
+  get nx(): number {
+    return this.vec.x
+  }
+
+  get ny(): number {
+    return this.vec.x
+  }
+
+  get nz(): number {
+    return this.vec.x
+  }
+
+  get d(): number {
+    return -this.vec.o
+  }
+
   static from_vec(vec: Odd3P): Plane3P {
     throw new Error('not implemented')
   }
@@ -27,7 +43,34 @@ export class Plane3P {
   meet(other: Line3P): Point3P
   meet(other: Plane3P): Line3P
   meet(other: Line3P | Plane3P): Point3P | Line3P {
-    throw new Error('not implemented')
+    if (other instanceof Plane3P) {
+      const bivec = this.vec.wedge(other.vec)
+      return new Line3P(bivec)
+    }
+
+    // TODO: This could be a Direction3P
+    const trivec = this.vec.wedge(other.bivec)
+    return Point3P.from_trivec(trivec)
+  }
+
+  /**
+   * Check if this line is equivalent to another. This uses is_nearly()
+   * due to floating point calculations
+   * @param {Line2P} other Another line
+   * @returns {boolean} true if the lines are equivalent (up to epsilon)
+   */
+  equals(other: Plane3P): boolean {
+    // The constructor normalizes the vector, so we
+    // can use an equality test here.
+    return this.vec.equals(other.vec)
+  }
+
+  toString(): string {
+    if (this.is_infinite) {
+      return `LineAtInfinity(${this.vec.o})`
+    }
+
+    return `Line2P(${this.nx}, ${this.ny}, ${this.nz}, ${this.d})`
   }
 
   static readonly XY_PLANE = new Plane3P(0, 0, 1, 0)
