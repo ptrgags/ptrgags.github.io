@@ -1,8 +1,7 @@
 ---
 layout: article
 title: Involute Gear
-date: 'YYYY-MM-DD'
-hide: false
+hide: true
 # URL relative to BACKBLAZE assets root
 thumbnail: pattern/TEMPLATE/thumbnail.png
 status: partial
