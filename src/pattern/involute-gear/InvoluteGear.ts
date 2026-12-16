@@ -1,14 +1,15 @@
+import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { Point2P } from '../../lib/math/pga2d/Point2P.ts'
 import { AngleOrientation, ArcAngles } from '../../lib/primitives/ArcAngles.ts'
+import { Arrow } from '../../lib/primitives/Arrow.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
 import { CircularArc } from '../../lib/primitives/CircularArc.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import type { DrawingLibrary } from '../../lib/primitives/DrawingLibrary.ts'
-import { Path } from '../../lib/primitives/Path.ts'
+import { LineSegment } from '../../lib/primitives/LineSegment.ts'
+import { ParametricCurve } from '../../lib/primitives/ParametricCurve.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
 import type { Vec2 } from '../../lib/primitives/Vec2.ts'
-import { Color } from '../../lib/styling/Color.ts'
-import { Style } from '../../lib/styling/Style.ts'
 
 // 20 degrees is a common value for this
 const DEFAULT_PRESSURE_ANGLE = (20 * Math.PI) / 180
@@ -21,19 +22,42 @@ function involute_size(alpha: number): number {
   return Math.tan(alpha) - alpha
 }
 
-function involute_ccw(radius: number, angular_size: number): (t: number) => Vec2 {
+function involute_pos(
+  radius_base: number,
+  angular_size: number,
+  phase: number,
+): (t: number) => Vec2 {
   return (t) => {
-    // TODO: fill this out
-    // r_b C(t + d) + t * r_b * C(x - pi/2 + d)
-    return new Point2P(0, 0)
+    // In the desmos graph the function was:
+    // r_b C(theta + d) + theta * r_b * C(theta - pi/2 + d)
+    // where theta is the angle in radians and d is the phase
+
+    const theta = angular_size * t
+    const a = Direction2P.from_angle(theta + phase).scale(radius_base)
+    const b = Direction2P.from_angle(theta + phase - 0.5 * Math.PI).scale(theta * radius_base)
+
+    return a.add(b)
   }
 }
 
-function involute_cw(radius: number, angular_size: number): (t: number) => Vec2 {
+function involute_neg(
+  radius_base: number,
+  angular_size: number,
+  phase: number,
+): (t: number) => Vec2 {
+  const additional_phase = Math.atan(1 / angular_size)
   return (t) => {
-    // TODO: fill this out
-    // r_b C(-t + d) - t * r_b * C(-x - pi/2 + d)
-    return new Point2P(0, 0)
+    // In the desmos graph the function was:
+    // r_b C(-theta + d) - theta * r_b * C(-theta - pi/2 + d)
+    // where theta is the angle in radians and d is the phase
+
+    const theta = -angular_size * t
+    const a = Direction2P.from_angle(theta + phase + additional_phase).scale(radius_base)
+    const b = Direction2P.from_angle(theta + phase + additional_phase - 0.5 * Math.PI).scale(
+      theta * radius_base,
+    )
+
+    return a.add(b)
   }
 }
 
@@ -53,6 +77,8 @@ function tooth_thickness(
       involute_size(alpha(radius, base_circle_radius)))
   )
 }
+
+const INVOLUTE_SAMPLES = 10
 
 interface InvoluteGearOptions {
   module: number
@@ -110,21 +136,41 @@ export class InvoluteGear implements Drawable {
 
     const parts = []
 
+    const angular_stride = pitch_end_angle
     for (let i = 0; i < teeth; i++) {
+      const phase = i * angular_stride
+
+      const angular_size = alpha(tip_circle_radius, base_circle_radius) + inv_angle
+
       // addendum
       // - involute
-
-      // - circular arc along the top
-      const tip_arc = new CircularArc(tip_circle, tip_arc_angles.phase_shift(i * pitch_end_angle))
-      // - involute
-
-      // bottom land
-      const root_arc = new CircularArc(
-        root_circle,
-        root_arc_angles.phase_shift(i * pitch_end_angle),
+      const inv1 = new ParametricCurve(
+        INVOLUTE_SAMPLES,
+        involute_pos(base_circle_radius, angular_size, phase),
       )
 
-      parts.push(root_arc, tip_arc)
+      // - circular arc along the top
+      const tip_arc = new CircularArc(tip_circle, tip_arc_angles.phase_shift(phase))
+
+      // - Same kind of involute curve, but traced backwards
+      const inv2 = new ParametricCurve(
+        INVOLUTE_SAMPLES,
+        involute_neg(base_circle_radius, angular_size, phase + tooth_end_angle),
+      )
+
+      // radial line from the involute to the root
+      const dir1 = Direction2P.from_angle(base_end_angle + phase)
+      const line1 = new LineSegment(dir1.scale(base_circle_radius), dir1.scale(root_circle_radius))
+
+      // bottom land
+      const root_arc = new CircularArc(root_circle, root_arc_angles.phase_shift(phase))
+
+      // radial line to the start of the next angle
+      const dir2 = Direction2P.from_angle(pitch_end_angle + phase)
+      const line2 = new LineSegment(dir2.scale(root_circle_radius), dir2.scale(base_circle_radius))
+
+      parts.push(inv1, tip_arc, inv2, line1, root_arc, line2)
+      //parts.push(inv1, inv2)
     }
 
     this.primitive = group(...parts)
