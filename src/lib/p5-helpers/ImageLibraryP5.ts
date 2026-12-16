@@ -8,13 +8,14 @@ import { Tilemap } from '../pixel/Tilemap.ts'
 import { Image } from '../pixel/Image.ts'
 import { Sprite } from '../pixel/Sprite.ts'
 import type { ImageManifest } from '../primitives/ImageManifest.ts'
+import { LazyAsync } from '../data_structures/LazyAsync.ts'
 
-enum ImageLoadingState {
-  NOT_LOADED,
-  LOADING,
-  LOADED,
-}
-
+/**
+ * Load image with an error message that includes the URL on failure
+ * @param p p5 library
+ * @param url URL of image
+ * @returns an image (I promise!)
+ */
 async function load_image(p: p5, url: string): Promise<p5.Image> {
   try {
     return await p.loadImage(url)
@@ -24,12 +25,36 @@ async function load_image(p: p5, url: string): Promise<p5.Image> {
   }
 }
 
+/**
+ * Load images described in a manifest
+ * @param p the p5 library
+ * @param manifest dictionary of id -> image URL
+ * @returns pairs of (id, img) (pinky swear!)
+ */
+async function load_images(p: p5, manifest: ImageManifest): Promise<[string, p5.Image][]> {
+  const promises: Promise<[string, p5.Image]>[] = []
+  for (const [id, url] of Object.entries(manifest)) {
+    const load_func: () => Promise<[string, p5.Image]> = async () => {
+      const img = await load_image(p, url)
+      return [id, img]
+    }
+    promises.push(load_func())
+  }
+
+  return await Promise.all(promises)
+}
+
 export class ImageLibraryP5 {
   manifest: ImageManifest
   images: { [id: string]: p5.Image | p5.Graphics }
   next_gfx_id: number = 0
-  is_loaded: boolean
-  loading_promise?: Promise<void>
+
+  /**
+   * Since this class is sometimes shared between sketches,
+   * using a LazyAsync acts like a shared pointer and ensures the requests
+   * are only made once.
+   */
+  lazy_images: LazyAsync<[string, p5.Image][], p5>
 
   /**
    * Constructor
@@ -38,8 +63,9 @@ export class ImageLibraryP5 {
   constructor(manifest: ImageManifest) {
     this.manifest = manifest
     this.images = {}
-    this.is_loaded = false
-    this.loading_promise = undefined
+    this.lazy_images = new LazyAsync(async (p: p5) => {
+      return await load_images(p, this.manifest)
+    })
   }
 
   /**
@@ -47,25 +73,13 @@ export class ImageLibraryP5 {
    * @param p
    */
   async preload(p: p5) {
-    if (this.is_loaded) {
-      // already loaded, nothing to do
-      return
+    const images = await this.lazy_images.get_value(p)
+
+    // Store the fetched images. Other things may be added to this
+    // dict with e.g. register_gfx()
+    for (const [id, img] of images) {
+      this.images[id] = img
     }
-
-    if (!this.loading_promise) {
-      const promises = []
-      for (const [id, url] of Object.entries(this.manifest)) {
-        const load_func = async () => {
-          this.images[id] = await load_image(p, url)
-        }
-        promises.push(load_func())
-      }
-
-      this.loading_promise = Promise.all(promises).then(() => {})
-    }
-
-    await this.loading_promise
-    this.is_loaded = true
   }
 
   register_gfx(gfx: p5.Graphics): string {
