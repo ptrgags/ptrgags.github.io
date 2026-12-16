@@ -12,7 +12,3 @@ export interface TransformAngles2 {
   transform_angle(angle: number): number
   transform_orientation(orientation: 1 | -1): 1 | -1
 }
-
-export interface Transformable2<T extends TransformPoints2> {
-  transform(transformation: T): this
-}
