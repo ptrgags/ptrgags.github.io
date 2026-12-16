@@ -16,4 +16,6 @@ import {PRINTABLES, SKETCHES} from './maze-zine'
 
 lorem ipsum blah blah blah
 
-<PDFPrintable :printable="PRINTABLES.maze_zine" />
+<PDFPrintable :printable="PRINTABLES.easy" />
+<PDFPrintable :printable="PRINTABLES.medium" />
+<PDFPrintable :printable="PRINTABLES.hard" />

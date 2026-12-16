@@ -85,13 +85,17 @@ export function solve_maze(maze: Grid<MazeCell>, entrance: GridIndex): Grid<Solu
   return solution
 }
 
+interface CellWithParent {
+  parent: GridIndex | undefined
+}
+
 /**
  * Get the path from the entrance to the desired cell
  * @param solution The solution (see solve_maze())
  * @param destination The desired destination from the entrance
  * @returns path [entrance, cell1, cell2, ..., cellk, destination]
  */
-export function get_path(solution: Grid<SolutionCell>, destination: GridIndex): GridIndex[] {
+export function get_path(solution: Grid<CellWithParent>, destination: GridIndex): GridIndex[] {
   let current_index = destination
   let current = solution.get(current_index)
   const path = [current_index]

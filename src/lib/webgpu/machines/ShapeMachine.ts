@@ -1,5 +1,7 @@
 import { fetch_text } from '../../fetch_text.ts'
 import type { InputSystem } from '../../input/InputSystem.ts'
+import type { Color } from '../../styling/Color.ts'
+import type { Oklch } from '../../styling/Oklch.ts'
 import type { BindGroup } from '../BindGroup.ts'
 import { compile_shader } from '../compile_shader.ts'
 import { CyclicCounter } from '../CyclicCounter.ts'
@@ -17,6 +19,7 @@ export interface ShapeMachineSketch {
   imports?: LazyShader[]
   meshes: GPUPackedMesh[]
   current_mesh?: CyclicCounter
+  clear_color?: Color | Oklch | string
 
   configure_input?: (input: InputSystem) => void
   update?: (time: number) => void
@@ -38,7 +41,9 @@ export class ShapeMachine implements Machine {
   constructor(sketch: ShapeMachineSketch) {
     this.sketch = sketch
 
-    this.render_pipeline = new RenderPipeline()
+    this.render_pipeline = new RenderPipeline({
+      clear_color: sketch.clear_color,
+    })
 
     if (sketch.meshes.length === 0) {
       throw new Error('there must be at least one mesh')
