@@ -9,12 +9,12 @@ import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { vec2 } from '../../lib/primitives/Vec2.ts'
 import type { Dimensionlike } from '../../lib/primitives/Dimensionlike.ts'
-import { LazyP5 } from '../../lib/p5-helpers/LazyP5.ts'
 import { GridIndex } from '../../lib/data_structures/Grid.ts'
 import { WallpaperP1 } from '../../lib/symmetry/wallpaper_groups.ts'
 import { CRS2 } from '../../lib/math/vector/CRS2.ts'
 import { mod } from '../../lib/math/mod.ts'
 import { rotate_right } from '../../lib/array/rotate_right.ts'
+import { Lazy } from '../../lib/data_structures/Lazy.ts'
 
 const IMAGES = new ImageLibraryP5({
   yarns: '/assets/tilesets/yarns4.png',
@@ -37,7 +37,7 @@ function weave_tile(
 
 const TILE_SIZE = new Direction2P(16, 16)
 
-const WEAVE_TILESET = new LazyP5((p: p5) => {
+const WEAVE_TILESET = new Lazy((p: p5) => {
   const tileset = IMAGES.make_tilemap(
     p,
     'yarns',

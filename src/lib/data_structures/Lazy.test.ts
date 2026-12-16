@@ -20,26 +20,11 @@ describe('Lazy', () => {
       return 3
     })
 
-    const result = lazy.value
+    const result = lazy.get_value()
 
     expect(called).toBe(true)
     expect(lazy.initialized).toBe(true)
     expect(result).toBe(3)
-  })
-
-  it('setting value bypasses init function', () => {
-    let called = false
-    const lazy = new Lazy(() => {
-      called = true
-      return 3
-    })
-
-    lazy.value = 5
-    const result = lazy.value
-
-    expect(result).toBe(5)
-    expect(lazy.initialized).toBe(true)
-    expect(called).toBe(false)
   })
 
   it('Works with type that allows undefined', () => {
@@ -49,12 +34,22 @@ describe('Lazy', () => {
       return undefined
     })
 
-    // Setting the value should initialize the
-    lazy.value = undefined
-
-    const result = lazy.value
-    expect(result).toBe(undefined)
+    const result = lazy.get_value()
+    expect(result).toBeUndefined()
     expect(lazy.initialized).toBe(true)
-    expect(called).toBe(false)
+  })
+
+  it('Works with argument', () => {
+    let called = false
+    const lazy = new Lazy((x: number) => {
+      called = true
+      return x
+    })
+
+    const result = lazy.get_value(5)
+
+    const expected = 5
+    expect(result).toEqual(expected)
+    expect(lazy.initialized).toBe(true)
   })
 })
