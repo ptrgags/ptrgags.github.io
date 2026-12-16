@@ -5,7 +5,10 @@ import { CircularArc } from '../../lib/primitives/CircularArc.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import type { DrawingLibrary } from '../../lib/primitives/DrawingLibrary.ts'
 import { Path } from '../../lib/primitives/Path.ts'
+import { group, style } from '../../lib/primitives/shorthand.ts'
 import type { Vec2 } from '../../lib/primitives/Vec2.ts'
+import { Color } from '../../lib/styling/Color.ts'
+import { Style } from '../../lib/styling/Style.ts'
 
 // 20 degrees is a common value for this
 const DEFAULT_PRESSURE_ANGLE = (20 * Math.PI) / 180
@@ -79,19 +82,19 @@ export class InvoluteGear implements Drawable {
     const tip_circle = new Circle(Point2P.ORIGIN, tip_circle_radius)
 
     const a = alpha(tip_circle_radius, base_circle_radius)
+    const thickness = tooth_thickness(
+      tip_circle_radius,
+      module,
+      reference_pitch_radius,
+      base_circle_radius,
+      pressure_angle,
+    )
+    const inv_angle = involute_size(a)
 
     const base_start_angle = 0
-    const tooth_start_angle = involute_size(a)
-    const tooth_end_angle =
-      tooth_start_angle +
-      tooth_thickness(
-        tip_circle_radius,
-        module,
-        reference_pitch_radius,
-        base_circle_radius,
-        pressure_angle,
-      )
-    const base_end_angle = tooth_end_angle + tooth_start_angle
+    const tooth_start_angle = inv_angle
+    const tooth_end_angle = inv_angle + thickness / tip_circle_radius
+    const base_end_angle = tooth_end_angle + inv_angle
     const pitch_end_angle = (2 * Math.PI) / teeth
 
     const tip_arc_angles = new ArcAngles(
@@ -121,10 +124,12 @@ export class InvoluteGear implements Drawable {
         root_arc_angles.phase_shift(i * pitch_end_angle),
       )
 
-      parts.push(tip_arc, root_arc)
+      parts.push(root_arc, tip_arc)
     }
 
-    this.primitive = new Path({ parts, closed: true })
+    this.primitive = group(...parts)
+
+    //this.primitive = new Path({ parts, closed: true })
   }
 
   draw(lib: DrawingLibrary): void {
