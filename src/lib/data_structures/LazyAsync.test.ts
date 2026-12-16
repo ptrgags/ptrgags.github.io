@@ -52,4 +52,20 @@ describe('LazyAsync', () => {
     expect(result).toEqual(expected)
     expect(lazy.initialized).toBe(true)
   })
+
+  it('when shared, init function is only called once', async () => {
+    let call_count = 0
+    const lazy = new LazyAsync(async () => {
+      call_count++
+      return call_count
+    })
+
+    const result1 = await lazy.get_value()
+    const result2 = await lazy.get_value()
+
+    const expected = 1
+    expect(result1).toEqual(expected)
+    expect(result2).toEqual(expected)
+    expect(call_count).toEqual(1)
+  })
 })
