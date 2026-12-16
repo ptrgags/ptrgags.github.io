@@ -59,11 +59,13 @@ export class Direction3P implements Vec3 {
   }
 
   add(other: Direction3P): Direction3P {
-    throw new Error('not implemented')
+    const { xyo, xzo, yzo } = this.trivec.add(other.trivec)
+    return new Direction3P(yzo, -xzo, xyo)
   }
 
   sub(other: Direction3P): Direction3P {
-    throw new Error('not implemented')
+    const { xyo, xzo, yzo } = this.trivec.sub(other.trivec)
+    return new Direction3P(yzo, -xzo, xyo)
   }
 
   join(other: Point3P): Line3P
