@@ -1,16 +1,26 @@
+import { ATC_SCREEN } from '../../core/dimensions.ts'
+import { AnalogConst } from '../../lib/input/const_signal.ts'
+import type { InputSystem } from '../../lib/input/InputSystem.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { Point2P } from '../../lib/math/pga2d/Point2P.ts'
-import { VSVec3, type Vec3 } from '../../lib/math/vector/Vec3.ts'
+import { vec3, VSVec3, type Vec3 } from '../../lib/math/vector/Vec3.ts'
+import { Mesh } from '../../lib/mesh/Mesh.ts'
+import { Arrow, ArrowParts } from '../../lib/primitives/Arrow.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
+import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 import { Polyline } from '../../lib/primitives/Polyline.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
 import { Text } from '../../lib/primitives/Text.ts'
-import { VSVec2, type Vec2 } from '../../lib/primitives/Vec2.ts'
+import { VSVec2 } from '../../lib/primitives/Vec2.ts'
 import { Color } from '../../lib/styling/Color.ts'
 import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
-import { Arrow, ArrowParts } from './Arrow.ts'
+import type { GPUPackedMesh } from '../../lib/webgpu/GPUPackedMesh.ts'
+import type { ShapeMachineSketch } from '../../lib/webgpu/machines/ShapeMachine.ts'
+import { SHADER_LIBRARY } from '../../lib/webgpu/ShaderLibrary.ts'
+import { make_shape_sketch } from '../../lib/webgpu/sketches.ts'
+import SHADER from './polar-zonohedron-mango.wgsl?url'
 
 export class PolarZonohedron {
   edge_length: number
@@ -57,6 +67,24 @@ export class PolarZonohedron {
     this.rows.push([VSVec3.sum(basis)])
   }
 
+  height(): number {
+    const n = this.basis.length
+    const vector_height = this.basis[0].z
+    return n * vector_height
+  }
+
+  max_radius(): number {
+    const n = this.basis.length
+    let max_s_sqr = 0
+    let sum = vec3(0, 0, 0)
+    for (let i = 0; i < n; i++) {
+      sum = VSVec3.add(sum, this.basis[i])
+      const s_sqr = sum.x * sum.x + sum.y * sum.y
+      max_s_sqr = Math.max(max_s_sqr, s_sqr)
+    }
+    return Math.sqrt(max_s_sqr)
+  }
+
   dimensions(): Direction2P {
     const angles = this.angles()
     const basis_count = this.basis.length
@@ -79,6 +107,105 @@ export class PolarZonohedron {
       result[i] = get_angle(this.rows[i][1], this.rows[i + 1][1], this.rows[i + 1][0])
     }
     return result
+  }
+
+  to_mesh(): Mesh {
+    const mesh = new Mesh()
+    const positions: number[][] = this.rows.map((row) => {
+      return row.map((pos) => mesh.add_position(pos))
+    })
+
+    // All the faces are rhombi of different sizes. I'll label
+    // the four vertices in what follows:
+    //     c
+    //   /   \
+    //  d     b
+    //   \   /
+    //     a
+
+    // Add UVs. for now, each rhombus is mapped separately
+    //    1,1
+    //   /   \
+    // 0,1   1,0
+    //   \   /
+    //    0,0
+    const uv_a = mesh.add_uv(new Point2P(0, 0))
+    const uv_b = mesh.add_uv(new Point2P(1, 0))
+    const uv_c = mesh.add_uv(new Point2P(1, 1))
+    const uv_d = mesh.add_uv(new Point2P(0, 1))
+
+    // Add the faces
+    const n = this.basis.length
+
+    // Note: faces are ordered
+    //    2
+    //  /   \
+    // 3     1
+    //  \   /
+    //    0
+
+    // first row shares the origin so needs to be handled slightly differently
+    for (let i = 0; i < n; i++) {
+      // origin
+      const pos_a = positions[0][0]
+      const pos_b = positions[1][(i + 1) % n]
+      const pos_c = positions[2][i]
+      const pos_d = positions[1][i]
+
+      mesh.add_quad(
+        {
+          pos: pos_a,
+          uv: uv_a,
+        },
+        {
+          pos: pos_b,
+          uv: uv_b,
+        },
+        {
+          pos: pos_c,
+          uv: uv_c,
+        },
+        {
+          pos: pos_d,
+          uv: uv_d,
+        },
+      )
+    }
+
+    // Handle faces in all the rows except top and bottom
+    // which are different
+    for (let i = 1; i < n - 2; i++) {
+      for (let j = 0; j < n; j++) {
+        const pos_a = positions[i][(j + 1) % n]
+        const pos_b = positions[i + 1][(j + 1) % n]
+        const pos_c = positions[i + 2][j]
+        const pos_d = positions[i + 1][j]
+
+        mesh.add_quad(
+          { pos: pos_a, uv: uv_a },
+          { pos: pos_b, uv: uv_b },
+          { pos: pos_c, uv: uv_c },
+          { pos: pos_d, uv: uv_d },
+        )
+      }
+    }
+
+    // handle the last row where the top point is shared by all rhombi
+    for (let i = 0; i < n; i++) {
+      const pos_a = positions[n - 2][(i + 1) % n]
+      const pos_b = positions[n - 1][(i + 1) % n]
+      // shared tip of rhombus
+      const pos_c = positions[n][0]
+      const pos_d = positions[n - 1][i]
+      mesh.add_quad(
+        { pos: pos_a, uv: uv_a },
+        { pos: pos_b, uv: uv_b },
+        { pos: pos_c, uv: uv_c },
+        { pos: pos_d, uv: uv_d },
+      )
+    }
+
+    return mesh.compute_face_normals()
   }
 }
 
@@ -157,11 +284,13 @@ export function printable_pattern(pixels_per_inch: number): [Drawable, Direction
   }
 
   const grain_arrow = new Arrow({
-    start: VSVec2.add(visual_center, new Direction2P(-25, 20)),
-    end: VSVec2.add(visual_center, new Direction2P(25, 20)),
+    curve: new LineSegment(
+      VSVec2.add(visual_center, new Direction2P(-25, 20)),
+      VSVec2.add(visual_center, new Direction2P(25, 20)),
+    ),
     tip: ArrowParts.ARROW_BOTH,
     tail: ArrowParts.ARROW_BOTH,
-    arrow_radii: new Direction2P(10, 5),
+    radii: new Direction2P(10, 5),
   })
 
   return [
@@ -179,4 +308,35 @@ export function printable_pattern(pixels_per_inch: number): [Drawable, Direction
     ),
     zonohedron.dimensions(),
   ]
+}
+
+export class PolarZonohedronMango implements ShapeMachineSketch {
+  zonohedron: PolarZonohedron
+
+  shader_url: string = SHADER
+  imports = [
+    SHADER_LIBRARY.constants,
+    SHADER_LIBRARY.camera,
+    SHADER_LIBRARY.ortho,
+    SHADER_LIBRARY.xforms,
+  ]
+  meshes: GPUPackedMesh[]
+
+  constructor() {
+    this.zonohedron = new PolarZonohedron(1, Math.PI / 4, 6)
+    this.meshes = [this.zonohedron.to_mesh().to_gpu_mesh().pack()]
+  }
+
+  configure_input(input: InputSystem) {
+    input.configure_uniforms({
+      analog: [
+        new AnalogConst(this.zonohedron.height()),
+        new AnalogConst(this.zonohedron.max_radius()),
+      ],
+    })
+  }
+}
+
+export const WEBGPU_SKETCHES = {
+  zonohedron: make_shape_sketch(ATC_SCREEN.dimensions, new PolarZonohedronMango()),
 }
