@@ -60,4 +60,14 @@ export class SoundSystem {
 
     this.sfx.play(id)
   }
+
+  /**
+   * Stop and reset
+   */
+  stop() {
+    this.transport.stop()
+    this.transport.jump_to(0)
+    this.music.clear()
+    this.sfx.clear()
+  }
 }

@@ -40,6 +40,11 @@ export class Transport {
     this.transport.start()
   }
 
+  stop() {
+    assert_initialized(this.transport)
+    this.transport.stop()
+  }
+
   schedule_now(callback: (time: number) => void): number {
     assert_initialized(this.transport)
     return this.transport.scheduleOnce(callback, '+0.1')

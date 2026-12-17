@@ -86,6 +86,7 @@ function get_time() {
   <button v-if="sound_on" @click="SOUND.play_music('metronome')">Metronome</button>
   <button v-if="sound_on" @click="SOUND.play_music('another')">Another Tune</button>
   <button v-if="sound_on" @click="SOUND.play_sfx('beep')">Beep</button>
+  <button v-if="sound_on" @click="SOUND.stop()">STOP!</button>
 
   <button @click="get_time">Current Ticks</button>
   <div>{{ time }}</div>
