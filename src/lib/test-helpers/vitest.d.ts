@@ -25,6 +25,7 @@ declare module 'vitest' {
     toBeDirection3P: (expected: T) => R
     toBeLine3P: (expected: T) => R
     toBePlane3P: (expected: T) => R
+    toBeHorizon3P: (expected: T) => R
 
     // 2D Conformal Geometric Algebra matchers
     toBeEven2C: (expected: T) => R

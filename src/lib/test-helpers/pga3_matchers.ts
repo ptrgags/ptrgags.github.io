@@ -99,7 +99,7 @@ export function diff_line_3p(diffs: string[], received: unknown, expected: unkno
 
 export function diff_horizon_3p(diffs: string[], received: unknown, expected: unknown): string[] {
   if (!(received instanceof Horizon3P)) {
-    diffs.push(`recieved is not a Line3P object: ${received}`)
+    diffs.push(`recieved is not a Horizon3P object: ${received}`)
     return diffs
   }
 

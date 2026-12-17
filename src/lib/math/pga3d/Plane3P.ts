@@ -1,4 +1,5 @@
 import { is_nearly } from '../is_nearly.ts'
+import { Horizon3P } from './Horizon3P.ts'
 import { Line3P } from './Line3P.ts'
 import { Odd3P } from './Odd3P.ts'
 import { Point3P } from './Point3P.ts'
@@ -42,11 +43,11 @@ export class Plane3P {
   }
 
   meet(other: Line3P): Point3P
-  meet(other: Plane3P): Line3P
-  meet(other: Line3P | Plane3P): Point3P | Line3P {
+  meet(other: Plane3P): Line3P | Horizon3P
+  meet(other: Line3P | Plane3P): Point3P | Line3P | Horizon3P {
     if (other instanceof Plane3P) {
       const bivec = this.vec.wedge(other.vec)
-      return new Line3P(bivec)
+      return Horizon3P.line_or_horizon(bivec)
     }
 
     // TODO: This could be a Direction3P
