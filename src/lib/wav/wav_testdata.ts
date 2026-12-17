@@ -1,11 +1,12 @@
-import { BITS_PER_SAMPLE, BYTES_PER_SAMPLE, CHANNELS_MONO } from './encode_wav.js'
+import { WavFile } from './WavFile.js'
+import { WavHeader } from './WavHeader.js'
 
 const RIFF_HEADER = ['R'.charCodeAt(0), 'I'.charCodeAt(0), 'F'.charCodeAt(0), 'F'.charCodeAt(0)]
 const WAVE_HEADER = ['W'.charCodeAt(0), 'A'.charCodeAt(0), 'V'.charCodeAt(0), 'E'.charCodeAt(0)]
 const FMT_HEADER = ['f'.charCodeAt(0), 'm'.charCodeAt(0), 't'.charCodeAt(0), ' '.charCodeAt(0)]
 const DATA_HEADER = ['d'.charCodeAt(0), 'a'.charCodeAt(0), 't'.charCodeAt(0), 'a'.charCodeAt(0)]
 
-export const EMPTY_SAMPLES = new Float32Array()
+export const EMPTY = new WavFile(WavHeader.CD_MONO, new Float32Array())
 export const EMPTY_WAV = new Uint8Array([
   ...RIFF_HEADER,
   // data length - 8 bytes
@@ -25,7 +26,7 @@ export const EMPTY_WAV = new Uint8Array([
   1,
   0,
   // number of channels = 1 (mono)
-  CHANNELS_MONO,
+  1,
   0,
   // sample rate 44100 = 172 * 256 + 68
   68,
@@ -38,10 +39,10 @@ export const EMPTY_WAV = new Uint8Array([
   1,
   0,
   // bytes per sample
-  BYTES_PER_SAMPLE,
+  WavHeader.CD_MONO.bytes_per_sample,
   0,
   // bits per sample
-  BITS_PER_SAMPLE,
+  WavHeader.CD_MONO.bits_per_sample,
   0,
   ...DATA_HEADER,
   // data length = 0 bytes
@@ -51,7 +52,8 @@ export const EMPTY_WAV = new Uint8Array([
   0,
 ])
 
-export const FOUR_SAMPLES = new Float32Array([1, 1, -1, 1])
+// 4 samples is 44100/4 = 11025 Hz tone exactly
+export const FOUR_SAMPLES = new WavFile(WavHeader.CD_MONO, new Float32Array([1, 1, -1, 1]))
 export const FOUR_SAMPLES_WAV = new Uint8Array([
   ...RIFF_HEADER,
   // data length - 8 bytes
@@ -71,7 +73,7 @@ export const FOUR_SAMPLES_WAV = new Uint8Array([
   1,
   0,
   // number of channels = 1 (mono)
-  CHANNELS_MONO,
+  1,
   0,
   // sample rate 44100 = 172 * 256 + 68
   68,
@@ -84,10 +86,10 @@ export const FOUR_SAMPLES_WAV = new Uint8Array([
   1,
   0,
   // bytes per sample
-  BYTES_PER_SAMPLE,
+  WavHeader.CD_MONO.bytes_per_sample,
   0,
   // bits per sample
-  BITS_PER_SAMPLE,
+  WavHeader.CD_MONO.bits_per_sample,
   0,
   ...DATA_HEADER,
   // data length = 8 bytes

@@ -1,19 +1,12 @@
 import { Tween } from '../animation/Tween.js'
 import { write_ascii } from '../binary/write_ascii.js'
+import { type WavFile } from './WavFile.js'
+import { WavAudioFormat } from './WavHeader.js'
 
 // WAV uses little-endian, see https://en.wikipedia.org/wiki/WAV#WAV_file_header
 const LITTLE_ENDIAN = true
 
-export const CHANNELS_MONO = 1
-
 const HEADER_SIZE = 44
-
-export const SAMPLE_RATE = 44100
-
-// 16-bit (CD-quality) audio
-export const BYTES_PER_SAMPLE = 2
-export const BITS_PER_SAMPLE = 8 * BYTES_PER_SAMPLE
-export const BYTES_PER_SECOND = SAMPLE_RATE * BYTES_PER_SAMPLE
 
 // max value is 0b01111111 11111111 = 2^15 - 1
 const MAX_VALUE_I16 = (1 << 15) - 1
@@ -40,11 +33,16 @@ function to_i16(sample: number) {
  * @param {Float32Array} samples Audio samples
  * @returns {ArrayBuffer}
  */
-export function encode_wav(samples: Float32Array): ArrayBuffer {
-  const data_length = BYTES_PER_SAMPLE * samples.length
+export function encode_wav(wav: WavFile): ArrayBuffer {
+  const { header, samples } = wav
+  const data_length = header.bytes_per_sample * samples.length
   const byte_length = HEADER_SIZE + data_length
   const buffer = new ArrayBuffer(byte_length)
   const data_view = new DataView(buffer)
+
+  if (header.audio_format === WavAudioFormat.FLOAT) {
+    throw new Error('not implemented: encoding WAV file with f32 values')
+  }
 
   // RIFF header ----------------------------
   let offset = write_ascii(data_view, 'RIFF', 0)
@@ -63,29 +61,29 @@ export function encode_wav(samples: Float32Array): ArrayBuffer {
   data_view.setUint32(offset, 16, LITTLE_ENDIAN)
   offset += 4
 
-  // format 1: PCM integer
-  // huh interesting, 2 would be float values...
-  data_view.setUint16(offset, 1, LITTLE_ENDIAN)
+  // audio format, either PCM integer or 32-bit float. Right now I only
+  // support the former
+  data_view.setUint16(offset, header.audio_format, LITTLE_ENDIAN)
   offset += 2
 
   // number of channels. 1 for mono
-  data_view.setUint16(offset, CHANNELS_MONO, LITTLE_ENDIAN)
+  data_view.setUint16(offset, header.channel_count, LITTLE_ENDIAN)
   offset += 2
 
   // sample rate in cycles/second
-  data_view.setUint32(offset, SAMPLE_RATE, LITTLE_ENDIAN)
+  data_view.setUint32(offset, header.sample_rate, LITTLE_ENDIAN)
   offset += 4
 
   // bytes to read per second
-  data_view.setUint32(offset, SAMPLE_RATE * BYTES_PER_SAMPLE, LITTLE_ENDIAN)
+  data_view.setUint32(offset, header.bytes_per_sec, LITTLE_ENDIAN)
   offset += 4
 
   // bytes per block = number of channels * bytes per sample
-  data_view.setUint16(offset, CHANNELS_MONO * BYTES_PER_SAMPLE, LITTLE_ENDIAN)
+  data_view.setUint16(offset, header.bytes_per_block, LITTLE_ENDIAN)
   offset += 2
 
   // 16 bits per sample
-  data_view.setUint16(offset, BYTES_PER_SAMPLE * 8, LITTLE_ENDIAN)
+  data_view.setUint16(offset, header.bits_per_sample, LITTLE_ENDIAN)
   offset += 2
 
   // "data" magic number
@@ -95,9 +93,9 @@ export function encode_wav(samples: Float32Array): ArrayBuffer {
   offset += 4
 
   for (const [i, value] of samples.entries()) {
-    data_view.setInt16(offset + BYTES_PER_SAMPLE * i, to_i16(value), LITTLE_ENDIAN)
+    data_view.setInt16(offset + header.bytes_per_sample * i, to_i16(value), LITTLE_ENDIAN)
   }
-  offset += BYTES_PER_SAMPLE * samples.length
+  offset += header.bytes_per_sample * samples.length
 
   if (offset !== byte_length) {
     console.log('actual', offset, 'expected', byte_length)
@@ -109,11 +107,11 @@ export function encode_wav(samples: Float32Array): ArrayBuffer {
 
 /**
  * Encode a WAV file to a File object e.g. to be downloaded
- * @param {Float32Array} samples Array of samples (in the range [-1, 1])
- * @param {string} filename Filename that must end with .wave
- * @returns {File} A file suitable for downloading
+ * @param samples Array of samples (in the range [-1, 1])
+ * @param filename Filename that must end with .wave
+ * @returns A file suitable for downloading
  */
-export function encode_wav_file(samples: Float32Array, filename: string): File {
+export function encode_wav_file(samples: WavFile, filename: string): File {
   if (!filename.endsWith('.wav')) {
     throw new Error('filename must end with .wav')
   }
