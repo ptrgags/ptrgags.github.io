@@ -8,7 +8,7 @@ SOUND.register_music('metronome', {
   loop: [0, 1],
   schedule: () => {
     const synth = new Tone.Synth().toDestination()
-    return new Tone.Part(
+    const part = new Tone.Part(
       (time, note) => {
         synth.triggerAttackRelease(note, '8n', time)
       },
@@ -18,15 +18,16 @@ SOUND.register_music('metronome', {
         ['0:2', 'C3'],
         ['0:3', 'C3'],
       ],
-    )
+    ).start(0)
+    return [part]
   },
 })
 
 SOUND.register_music('another', {
-  loop: [0, 2],
+  loop: [0, 3],
   schedule: () => {
     const synth = new Tone.Synth({ oscillator: { type: 'pulse' } }).toDestination()
-    return new Tone.Part(
+    const part = new Tone.Part(
       (time, note) => {
         synth.triggerAttackRelease(note, '8n', time)
       },
@@ -40,7 +41,21 @@ SOUND.register_music('another', {
         ['1:2', 'C4'],
         ['1:3', 'G4'],
       ],
-    )
+    ).start(0)
+
+    const synth2 = new Tone.Synth({ oscillator: { type: 'sawtooth' } }).toDestination()
+    const part2 = new Tone.Part(
+      (time, note) => {
+        synth2.triggerAttackRelease(note, '4n', time)
+      },
+      [
+        ['0:0', 'G4'],
+        ['0:1', 'F4'],
+        ['0:2', 'E4'],
+        ['0:3', 'D4'],
+      ],
+    ).start('2:0')
+    return [part, part2]
   },
 })
 

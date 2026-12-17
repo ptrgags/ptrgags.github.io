@@ -2,7 +2,7 @@ import type { ToneEvent } from 'tone'
 import type { Transport } from './Transport.ts'
 
 export interface MusicOptions {
-  schedule: () => ToneEvent
+  schedule: () => ToneEvent[]
   // Start and end measures if a loop is set
   loop?: [number, number]
 }
@@ -28,9 +28,8 @@ export class BackgroundMusic {
       throw new Error(`Unknown music ID: ${id}`)
     }
 
-    const event = options.schedule()
-    event.start(0)
-    this.scheduled_events.push(event)
+    const events = options.schedule()
+    this.scheduled_events.push(...events)
 
     if (options.loop) {
       const [start_measure, end_measure] = options.loop
