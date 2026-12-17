@@ -1,5 +1,6 @@
 import type { Dimensionlike } from '../../primitives/Dimensionlike.js'
 import type { Vec2 } from '../../primitives/Vec2.js'
+import { get_angle } from '../get_angle.js'
 import { is_nearly } from '../is_nearly.js'
 import { VectorSpace, type VectorOps } from '../VectorSpace.js'
 import { Even2P } from './Even2P.js'
@@ -71,6 +72,17 @@ export class Direction2P implements Vec2, Dimensionlike {
     const x = yo
     const y = -xo
     return new Direction2P(x, y)
+  }
+
+  /**
+   * Given two points a, b, compute the unit direction a -> b
+   * @param a the first point
+   * @param b the second point
+   */
+  static direction_between(a: Vec2, b: Vec2): Direction2P {
+    const displacement_a = Direction2P.from_vec2(a)
+    const displacement_b = Direction2P.from_vec2(b)
+    return displacement_b.sub(displacement_a).normalize()
   }
 
   to_point() {
@@ -305,6 +317,10 @@ export class Direction2P implements Vec2, Dimensionlike {
     return this.bivec.equals(other.bivec)
   }
 
+  angle(): number {
+    return get_angle(this)
+  }
+
   /**
    * Linearly interpolate between two directions
    * @param {Direction2P} a The first point
@@ -343,7 +359,7 @@ export class Direction2P implements Vec2, Dimensionlike {
   static readonly ZERO = new Direction2P(0, 0)
 }
 
-const DIRECTION2P_VEC_OPS: VectorOps<Direction2P> = {
+export const VS2P = new VectorSpace<Direction2P>({
   equals: (a: Direction2P, b: Direction2P) => a.equals(b),
   zero: () => Direction2P.ZERO,
   add: (a: Direction2P, b: Direction2P) => a.add(b),
@@ -361,6 +377,4 @@ const DIRECTION2P_VEC_OPS: VectorOps<Direction2P> = {
 
     return new Direction2P(x, y)
   },
-}
-
-export const VS2P = new VectorSpace(DIRECTION2P_VEC_OPS)
+})

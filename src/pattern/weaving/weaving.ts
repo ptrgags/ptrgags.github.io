@@ -1,0 +1,171 @@
+import type p5 from 'p5'
+import { DrawP5 } from '../../lib/p5-helpers/DrawP5.ts'
+import type { Drawable } from '../../lib/primitives/Drawable.ts'
+import { SWATCH } from '../../core/dimensions.ts'
+import { ImageLibraryP5 } from '../../lib/p5-helpers/ImageLibraryP5.ts'
+import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
+import { vec2 } from '../../lib/primitives/Vec2.ts'
+import type { Dimensionlike } from '../../lib/primitives/Dimensionlike.ts'
+import { GridIndex } from '../../lib/data_structures/Grid.ts'
+import { WallpaperP1 } from '../../lib/symmetry/wallpaper_groups.ts'
+import { CRS2 } from '../../lib/math/vector/CRS2.ts'
+import { rotate_right } from '../../lib/array/rotate_right.ts'
+import { Lazy } from '../../lib/data_structures/Lazy.ts'
+
+const IMAGES = new ImageLibraryP5({
+  yarns: '/assets/tilesets/yarns4.png',
+})
+
+enum YarnDirection {
+  HORIZONTAL,
+  VERTICAL,
+}
+
+function weave_tile(
+  horizontal_color: number,
+  vertical_color: number,
+  direction: YarnDirection,
+): number {
+  const row = horizontal_color
+  const col = direction * 4 + vertical_color
+  return row * 8 + col
+}
+
+const TILE_SIZE = new Direction2P(16, 16)
+
+const WEAVE_TILESET = new Lazy((p: p5) => {
+  const tileset = IMAGES.make_tilemap(
+    p,
+    'yarns',
+    TILE_SIZE,
+    TILE_SIZE.mul_components(new Direction2P(8, 4)),
+  )
+  const patch_horizontal = [
+    [0, 0, 0, 0],
+    [2, 2, 2, 2],
+    [4, 4, 4, 4],
+    [6, 6, 6, 6],
+  ]
+  const patch_vertical = [
+    [1, 3, 5, 7],
+    [1, 3, 5, 7],
+    [1, 3, 5, 7],
+    [1, 3, 5, 7],
+  ]
+
+  // under strands
+  tileset.blit_patch(new GridIndex(0, 0), patch_vertical)
+  tileset.blit_patch(new GridIndex(0, 4), patch_horizontal)
+  // over strands
+  tileset.blit_patch(new GridIndex(0, 0), patch_horizontal)
+  tileset.blit_patch(new GridIndex(0, 4), patch_vertical)
+
+  return tileset
+})
+
+interface WeaveType {
+  // in the first row, how many yarns long is the first horizontal segment
+  horizontal_count: number
+  // in the first row, how many vertical yarns cross the first horizontal segment
+  vertical_count: number
+  // how many yarns to shift the pattern to the right in each subsequent row
+  shift: number
+}
+
+const PLAIN: WeaveType = {
+  horizontal_count: 1,
+  vertical_count: 1,
+  shift: 1,
+}
+
+const TWILL_22: WeaveType = {
+  horizontal_count: 2,
+  vertical_count: 2,
+  shift: 1,
+}
+
+const SATIN: WeaveType = {
+  horizontal_count: 4,
+  vertical_count: 1,
+  shift: 2,
+}
+
+const HORIZONTAL_COLOR = 2
+const VERTICAL_COLOR = 0
+
+function make_weave(p: p5, images: ImageLibraryP5, weave_type: WeaveType): Drawable {
+  const tileset = WEAVE_TILESET.get_value(p)
+
+  // The unit of repeat will be a square of crossings given by the weave
+  // settings. For some choices of shift this could potentially be smaller,
+  // if it divides the width of the square, but a square will always work
+  const repeat_size = weave_type.horizontal_count + weave_type.vertical_count
+
+  const a = weave_tile(HORIZONTAL_COLOR, VERTICAL_COLOR, YarnDirection.HORIZONTAL)
+  const b = weave_tile(HORIZONTAL_COLOR, VERTICAL_COLOR, YarnDirection.VERTICAL)
+
+  // the first row has n horizontal tiles and m vertical tiles in that order
+  // i.e. [n, n, ..., n, m, m, ..., m]
+  const first_row = []
+  for (let i = 0; i < weave_type.horizontal_count; i++) {
+    first_row.push(a)
+  }
+  for (let i = 0; i < weave_type.vertical_count; i++) {
+    first_row.push(b)
+  }
+
+  // Shift each subsequent row
+  const rows = [first_row]
+  for (let i = 0; i < repeat_size - 1; i++) {
+    const next_row = rotate_right(rows[i], weave_type.shift)
+    rows.push(next_row)
+  }
+
+  const tilemap = images.make_tilemap(
+    p,
+    tileset.map.image_id,
+    TILE_SIZE,
+    TILE_SIZE.scale(repeat_size),
+  )
+  tilemap.blit_all(rows)
+
+  const repeats = Math.ceil(SWATCH.dimensions.width / (repeat_size * TILE_SIZE.x))
+
+  const repeat = new WallpaperP1({
+    crs: new CRS2(
+      vec2(0, 0),
+      vec2(repeat_size * TILE_SIZE.x, 0),
+      vec2(0, repeat_size * TILE_SIZE.y),
+    ),
+    range: [vec2(0, 0), vec2(repeats - 1, repeats - 1)],
+    children: tilemap,
+  })
+
+  return repeat
+}
+
+function make_weaving_sketch(canvas_size: Dimensionlike, weave_type: WeaveType) {
+  return (p: p5) => {
+    const lib = new DrawP5(p, IMAGES)
+    p.setup = async () => {
+      await IMAGES.preload(p)
+
+      const { width, height } = canvas_size
+      p.createCanvas(width, height)
+      p.pixelDensity(1)
+      p.noSmooth()
+
+      const scene = make_weave(p, IMAGES, weave_type)
+
+      p.noLoop()
+      p.background(0)
+      scene.draw(lib)
+    }
+  }
+}
+
+export const SKETCHES = {
+  plain: make_weaving_sketch(SWATCH.dimensions, PLAIN),
+  twill22: make_weaving_sketch(SWATCH.dimensions, TWILL_22),
+  satin: make_weaving_sketch(SWATCH.dimensions, SATIN),
+}

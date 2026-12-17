@@ -1,22 +1,6 @@
-import { Oklch } from './Oklch.js'
-import { Color } from './Color.js'
-
-/**
- * Convert from a variety of color formats to a sRGB color
- * @param {Color | Oklch | string} color A color, an Oklch color, or a string hex code
- * @returns {Color}
- */
-function to_srgb(color: Color | Oklch | string): Color {
-  if (color instanceof Oklch) {
-    return color.to_srgb()
-  }
-
-  if (color instanceof Color) {
-    return color
-  }
-
-  return Color.from_hex_code(color)
-}
+import { Oklch } from './Oklch'
+import { Color } from './Color'
+import { to_srgb } from './to_srgb'
 
 export interface StyleDescriptor {
   stroke?: Color | Oklch | string
