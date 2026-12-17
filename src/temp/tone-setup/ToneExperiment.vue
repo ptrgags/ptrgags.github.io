@@ -69,15 +69,24 @@ SOUND.register_sfx('beep', {
 
 const sound_on = ref(false)
 
+function every_frame(callback: () => void) {
+  function inner() {
+    callback()
+    requestAnimationFrame(inner)
+  }
+  requestAnimationFrame(inner)
+}
+
 async function start_audio() {
   await SOUND.init()
   sound_on.value = true
+  every_frame(update_time)
 }
 
-const time = ref(0)
+const time = ref('0.000')
 
-function get_time() {
-  time.value = SOUND.time_ticks
+function update_time() {
+  time.value = SOUND.time_beats.toFixed(3)
 }
 </script>
 
@@ -88,6 +97,6 @@ function get_time() {
   <button v-if="sound_on" @click="SOUND.play_sfx('beep')">Beep</button>
   <button v-if="sound_on" @click="SOUND.stop()">STOP!</button>
 
-  <button @click="get_time">Current Ticks</button>
+  <button @click="update_time">Current Ticks</button>
   <div>{{ time }}</div>
 </template>

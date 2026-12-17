@@ -26,7 +26,7 @@ export class SoundSystem {
   }
 
   // transport ============================================================
-  get time_ticks(): number {
+  get time_beats(): number {
     if (!this.audio_ready) {
       return 0
     }
