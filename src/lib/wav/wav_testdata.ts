@@ -53,7 +53,7 @@ export const EMPTY_WAV = new Uint8Array([
 ])
 
 // 4 samples is 44100/4 = 11025 Hz tone exactly
-export const FOUR_SAMPLES = new WavFile(WavHeader.CD_MONO, new Float32Array([1, 1, -1, 1]))
+export const FOUR_SAMPLES = new WavFile(WavHeader.CD_MONO, new Float32Array([1, 1, -1, -1]))
 export const FOUR_SAMPLES_WAV = new Uint8Array([
   ...RIFF_HEADER,
   // data length - 8 bytes
