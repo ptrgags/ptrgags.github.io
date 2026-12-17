@@ -1,11 +1,14 @@
+import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
+import { CRS2 } from '../math/vector/CRS2.ts'
 import type { Equals } from '../types/Equals.ts'
+import type { ArrowCompatible } from './Arrow.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 import { Polyline } from './Polyline.ts'
 import { VSVec2, type Vec2 } from './Vec2.ts'
 
-export class BezierCurve implements Equals<BezierCurve>, Drawable {
+export class BezierCurve implements Equals<BezierCurve>, Drawable, ArrowCompatible {
   a: Vec2
   b: Vec2
   c: Vec2
@@ -85,5 +88,17 @@ export class BezierCurve implements Equals<BezierCurve>, Drawable {
    */
   get control_polyline(): Polyline {
     return new Polyline({ vertices: [this.a, this.b, this.c, this.d], closed: false })
+  }
+
+  get start_frame(): CRS2 {
+    // control point a sets the origin, the direction ab sets the tangent direction
+    const tangent = Direction2P.direction_between(this.a, this.b)
+    return CRS2.tangent_frame(this.a, tangent)
+  }
+
+  get end_frame(): CRS2 {
+    // control point d sets the origin, direction cd sets the tangent direction
+    const tangent = Direction2P.direction_between(this.c, this.d)
+    return CRS2.tangent_frame(this.d, tangent)
   }
 }

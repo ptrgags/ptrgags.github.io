@@ -1,4 +1,5 @@
 import type { Vec2 } from '../../primitives/Vec2'
+import { get_angle } from '../get_angle.ts'
 import { Group } from '../Group'
 import { is_inf } from '../is_inf'
 import { is_nearly } from '../is_nearly'
@@ -109,7 +110,7 @@ export class Complex implements Vec2 {
       return undefined
     }
 
-    return Math.atan2(this.imag, this.real)
+    return get_angle(this)
   }
 
   get conj(): Complex {

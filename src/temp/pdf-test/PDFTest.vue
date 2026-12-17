@@ -20,11 +20,12 @@ import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 import { TradingCard } from '../../lib/printables/TradingCard.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { ATC3x3 } from '../../lib/printables/ATC3x3.ts'
+import { ImageLibraryPDF } from '../../lib/pdf/ImageLibraryPDF.ts'
 
 const pdf_file: Ref<File | undefined> = ref(undefined)
 
 const TEST_SCENE = group(
-  Zine.DEFAULT_PAGE,
+  Zine.BLANK,
   style(Style.lines(Color.RED, 2), new Rect(new Point2P(10, 10), new Direction2P(100, 200))),
   style(
     Style.flat(Color.BLUE),
@@ -43,7 +44,7 @@ const TEST_SCENE = group(
 )
 
 const TEST_CIRCLE = group(
-  Zine.DEFAULT_PAGE,
+  Zine.BLANK,
   style(
     new Style({ stroke: Color.RED, width: 4, fill: Color.YELLOW }),
     new Circle(ATC_SCREEN.center, 100),
@@ -51,7 +52,7 @@ const TEST_CIRCLE = group(
 )
 
 const TEST_TEXT = group(
-  Zine.DEFAULT_PAGE,
+  Zine.BLANK,
   style(
     Style.lines(Color.CYAN, 2),
     new LineSegment(new Point2P(250, 0), new Point2P(250, 700)),
@@ -85,9 +86,14 @@ const DEFAULT_ZINE = new Zine({
 
 const sketch = make_static_sketch(ATC_SCREEN.dimensions, TRADING_CARD_TEST)
 
+const IMAGES = new ImageLibraryPDF({
+  dungeon: '/assets/kenney/tiny-dungeon-2x.png',
+})
+
 const PDF = new PDFDoc({
   page_size_inches: new Direction2P(10, 7),
   pixels_per_inch: 200,
+  image_library: IMAGES,
 })
 
 const PDF2 = new PDFDoc({
@@ -98,12 +104,20 @@ const PDF2 = new PDFDoc({
 onMounted(async () => {
   await PDF.init()
   PDF.add_page(DEFAULT_ZINE)
-  PDF.add_page(new Zine({ pages: {} }))
+
+  const img = IMAGES.make_image('dungeon')
+  PDF.add_page(
+    new Zine({
+      pages: {
+        page5: img,
+      },
+    }),
+  )
 
   await PDF2.init()
   PDF2.add_centered_page(ATC3x3.BLANK, ATC3x3.DIMENSIONS)
 
-  pdf_file.value = await PDF2.finish('test-multipage.pdf')
+  pdf_file.value = await PDF.finish('test-multipage.pdf')
 })
 </script>
 
