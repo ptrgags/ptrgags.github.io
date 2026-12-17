@@ -12,6 +12,7 @@ import { Plane3P } from '../math/pga3d/Plane3P.ts'
 import { Point3P } from '../math/pga3d/Point3P.ts'
 import { Direction3P } from '../math/pga3d/Direction3P.ts'
 import { Line3P } from '../math/pga3d/Line3P.ts'
+import { Horizon3P } from '../math/pga3d/Horizon3P.ts'
 
 function diff_even_2p(diffs: string[], received: unknown, expected: unknown): string[] {
   if (!(received instanceof Even2P)) {
@@ -102,10 +103,10 @@ function diff_point_3p(diffs: string[], received: unknown, expected: unknown): s
   diff_property(diffs, received, expected, 'is_direction')
   const r_trivec = received.trivec
   const e_trivec = (expected as Point3P).trivec
-  // TODO: this isn't right
-  diff_float_property(diffs, r_trivec, e_trivec, 'yo', 'x')
-  diff_float_property(diffs, r_trivec, e_trivec, 'xo', '-y')
-  diff_float_property(diffs, r_trivec, e_trivec, 'xy', 'weight')
+  diff_float_property(diffs, r_trivec, e_trivec, 'yzo', 'x')
+  diff_float_property(diffs, r_trivec, e_trivec, 'xzo', '-y')
+  diff_float_property(diffs, r_trivec, e_trivec, 'xyo', 'z')
+  diff_float_property(diffs, r_trivec, e_trivec, 'xyz', 'weight')
 
   return diffs
 }
@@ -133,12 +134,12 @@ export function diff_dir_3p(diffs: string[], received: unknown, expected: unknow
   }
 
   diff_property(diffs, received, expected, 'is_direction')
-  const r_bivec = received.trivec
-  const e_bivec = (expected as Direction3P).trivec
-  // TODO: this isn't right
-  diff_float_property(diffs, r_bivec, e_bivec, 'yo', 'x')
-  diff_float_property(diffs, r_bivec, e_bivec, 'xo', '-y')
-  diff_float_property(diffs, r_bivec, e_bivec, 'xy', 'weight')
+  const r_trivec = received.trivec
+  const e_trivec = (expected as Direction3P).trivec
+  diff_float_property(diffs, r_trivec, e_trivec, 'yzo', 'x')
+  diff_float_property(diffs, r_trivec, e_trivec, 'xzo', '-y')
+  diff_float_property(diffs, r_trivec, e_trivec, 'xyo', 'z')
+  diff_float_property(diffs, r_trivec, e_trivec, 'xyz', 'weight')
 
   return diffs
 }
@@ -159,9 +160,41 @@ function diff_line_2p(diffs: string[], received: unknown, expected: unknown): st
   return diffs
 }
 
+export function diff_line_3p(diffs: string[], received: unknown, expected: unknown): string[] {
+  if (!(received instanceof Line3P)) {
+    diffs.push(`recieved is not a Line3P object: ${received}`)
+    return diffs
+  }
+
+  diff_property(diffs, received, expected, 'is_direction')
+  const r_bivec = received.bivec
+  const e_bivec = (expected as Line3P).bivec
+  diff_float_property(diffs, r_bivec, e_bivec, 'xy')
+  diff_float_property(diffs, r_bivec, e_bivec, 'xz')
+  diff_float_property(diffs, r_bivec, e_bivec, 'xo')
+  diff_float_property(diffs, r_bivec, e_bivec, 'yz')
+  diff_float_property(diffs, r_bivec, e_bivec, 'yo')
+  diff_float_property(diffs, r_bivec, e_bivec, 'zo')
+  return diffs
+}
+
+export function diff_horizon_3p(diffs: string[], received: unknown, expected: unknown): string[] {
+  if (!(received instanceof Horizon3P)) {
+    diffs.push(`recieved is not a Line3P object: ${received}`)
+    return diffs
+  }
+
+  const r_bivec = received.bivec
+  const e_bivec = (expected as Horizon3P).bivec
+  diff_float_property(diffs, r_bivec, e_bivec, 'xo')
+  diff_float_property(diffs, r_bivec, e_bivec, 'yo')
+  diff_float_property(diffs, r_bivec, e_bivec, 'zo')
+  return diffs
+}
+
 function diff_plane_3p(diffs: string[], received: unknown, expected: unknown): string[] {
   if (!(received instanceof Plane3P)) {
-    diffs.push(`recieved is not a Line object: ${received}`)
+    diffs.push(`recieved is not a Plane3P object: ${received}`)
     return diffs
   }
 
@@ -211,5 +244,8 @@ export const PGA_MATCHERS = {
   },
   toBePlane3P(this: MatcherState, received: unknown, expected: unknown): MatcherResult {
     return custom_equality_matcher(Plane3P, diff_plane_3p, received, expected)
+  },
+  toBeHorizon3P(this: MatcherState, received: unknown, expected: unknown): MatcherResult {
+    return custom_equality_matcher(Horizon3P, diff_horizon_3p, received, expected)
   },
 }

@@ -1,3 +1,4 @@
+import type { Equals } from '../../types/Equals.ts'
 import { is_nearly } from '../is_nearly.ts'
 import { Even3P } from './Even3P.ts'
 import { Line3P } from './Line3P.ts'
@@ -5,7 +6,7 @@ import { Line3P } from './Line3P.ts'
 /**
  * A line at infinity parallel to any plane with normal (nx, ny, nz)
  */
-export class Horizon3P {
+export class Horizon3P implements Equals<Horizon3P> {
   bivec: Even3P
   /**
    * Constructor
@@ -15,6 +16,10 @@ export class Horizon3P {
    */
   constructor(nx: number, ny: number, nz: number) {
     this.bivec = new Even3P(0, 0, 0, nx, 0, ny, nz, 0)
+  }
+
+  equals(other: Horizon3P): boolean {
+    return this.bivec.equals(other.bivec)
   }
 
   static readonly XY_HORIZON = new Horizon3P(0, 0, 1)

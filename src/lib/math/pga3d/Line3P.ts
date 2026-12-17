@@ -1,10 +1,10 @@
-import { is_nearly } from '../is_nearly.ts'
+import type { Equals } from '../../types/Equals.ts'
 import { Direction3P } from './Direction3P.ts'
 import { Even3P } from './Even3P.ts'
 import { Plane3P } from './Plane3P.ts'
 import { Point3P } from './Point3P.ts'
 
-export class Line3P {
+export class Line3P implements Equals<Line3P> {
   bivec: Even3P
 
   /**
@@ -24,6 +24,10 @@ export class Line3P {
   join(other: Point3P): Plane3P {
     const vec = this.bivec.vee(other.trivec)
     return Plane3P.from_vec(vec)
+  }
+
+  equals(other: Line3P): boolean {
+    return this.bivec.equals(other.bivec)
   }
 
   // TODO: Double check these
