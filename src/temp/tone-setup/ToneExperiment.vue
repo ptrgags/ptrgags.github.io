@@ -96,7 +96,5 @@ function update_time() {
   <button v-if="sound_on" @click="SOUND.play_music('another')">Another Tune</button>
   <button v-if="sound_on" @click="SOUND.play_sfx('beep')">Beep</button>
   <button v-if="sound_on" @click="SOUND.stop()">STOP!</button>
-
-  <button @click="update_time">Current Ticks</button>
-  <div>{{ time }}</div>
+  <div>Current beat: {{ time }}</div>
 </template>
