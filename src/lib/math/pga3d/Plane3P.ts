@@ -25,11 +25,11 @@ export class Plane3P {
   }
 
   get ny(): number {
-    return this.vec.x
+    return this.vec.y
   }
 
   get nz(): number {
-    return this.vec.x
+    return this.vec.z
   }
 
   get d(): number {
@@ -37,7 +37,8 @@ export class Plane3P {
   }
 
   static from_vec(vec: Odd3P): Plane3P {
-    throw new Error('not implemented')
+    const { x: nx, y: ny, z: nz, o: d } = vec
+    return new Plane3P(nx, ny, nz, -d)
   }
 
   meet(other: Line3P): Point3P

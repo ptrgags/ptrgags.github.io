@@ -21,7 +21,7 @@ export class Line3P implements Equals<Line3P> {
     return Direction3P.dir_or_point(trivec)
   }
 
-  join(other: Point3P): Plane3P {
+  join(other: Point3P | Direction3P): Plane3P {
     const vec = this.bivec.vee(other.trivec)
     return Plane3P.from_vec(vec)
   }

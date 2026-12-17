@@ -26,7 +26,8 @@ export class Point3P implements Vec3, Equals<Point3P> {
   }
 
   static from_trivec(trivec: Odd3P): Point3P {
-    throw new Error('not implemented')
+    const { yzo, xzo, xyo } = trivec
+    return new Point3P(yzo, -xzo, xyo)
   }
 
   to_direction() {
