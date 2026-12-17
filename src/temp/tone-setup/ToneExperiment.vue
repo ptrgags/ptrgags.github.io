@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import * as Tone from 'tone'
 import { ref } from 'vue'
-import { SoundSystem } from './SoundSystem.ts'
+import { SoundSystem } from '../../lib/sound/SoundSystem.ts'
 
 const SOUND = new SoundSystem()
 SOUND.register_music('metronome', {
