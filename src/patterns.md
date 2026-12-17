@@ -27,6 +27,7 @@ These building blocks are used in the patterns that follow
 <PatternSwatch :page="PATTERNS['/pattern/circular-arc/']" />
 <PatternSwatch :page="PATTERNS['/pattern/bezier-curve/']" />
 <PatternSwatch :page="PATTERNS['/pattern/wave/']" />
+<PatternSwatch :page="PATTERNS['/pattern/circular-motion/']" />
 <!--<PatternSwatch :page="PATTERNS['/pattern/involute-gear/']" />-->
 
 ## Patterns
