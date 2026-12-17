@@ -1,27 +1,19 @@
 import * as Tone from 'tone'
-
-export interface MusicOptions {
-  schedule: () => void
-  // Start and end measures if a loop is set
-  loop?: [number, number]
-}
-
-export interface SFXOptions {
-  schedule: (time: number) => void
-}
+import { BackgroundMusic, type MusicOptions } from './BackgroundMusic.ts'
+import { SoundEffects, type SFXOptions } from './SoundEffects.ts'
 
 export class SoundSystem {
   audio_ready: boolean
   events: EventTarget
-  music: Map<string, MusicOptions>
-  sfx: Map<string, SFXOptions>
+  music: BackgroundMusic
+  sfx: SoundEffects
 
   constructor() {
     this.audio_ready = false
     this.events = new EventTarget()
 
-    this.music = new Map()
-    this.sfx = new Map()
+    this.music = new BackgroundMusic()
+    this.sfx = new SoundEffects()
   }
 
   async init() {
@@ -41,7 +33,7 @@ export class SoundSystem {
 
   // Music ==================================================================
   register_music(id: string, options: MusicOptions) {
-    this.music.set(id, options)
+    this.music.register(id, options)
   }
 
   play_music(id: string) {
@@ -49,30 +41,12 @@ export class SoundSystem {
       throw new Error('Audio not yet ready! Did you call init()?')
     }
 
-    const options = this.music.get(id)
-    if (!options) {
-      throw new Error(`Unknown music ID: ${id}`)
-    }
-
-    const transport = Tone.getTransport()
-
-    options.schedule()
-
-    if (options.loop) {
-      const [start_measure, end_measure] = options.loop
-      const start_time = `${start_measure}:0`
-      const end_time = `${end_measure}:0`
-      transport.setLoopPoints(start_time, end_time)
-      transport.loop = true
-    }
-
-    transport.position = 0
-    transport.start()
+    this.music.play(id, Tone.getTransport())
   }
 
   // Sound Effects ===========================================================
   register_sfx(id: string, options: SFXOptions) {
-    this.sfx.set(id, options)
+    this.sfx.register(id, options)
   }
 
   play_sfx(id: string) {
@@ -80,16 +54,6 @@ export class SoundSystem {
       throw new Error('Audio not yet ready! Did you call init()?')
     }
 
-    const options = this.sfx.get(id)
-    if (!options) {
-      throw new Error(`Unknown music ID: ${id}`)
-    }
-
-    const transport = Tone.getTransport()
-    transport.scheduleOnce((time) => {
-      options.schedule(time)
-    }, '+0.1')
-
-    transport.start()
+    this.sfx.play(id, Tone.getTransport())
   }
 }

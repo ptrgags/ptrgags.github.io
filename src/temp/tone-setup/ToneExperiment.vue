@@ -45,7 +45,7 @@ SOUND.register_music('another', {
 })
 
 SOUND.register_sfx('beep', {
-  schedule: (time) => {
+  schedule: (time: number) => {
     const synth = new Tone.Synth({ oscillator: { type: 'pulse' } }).toDestination()
     synth.triggerAttackRelease('C5', '8n', time)
     synth.triggerAttackRelease('G4', '8n', '+4n')
