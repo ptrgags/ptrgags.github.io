@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { EMPTY_SAMPLES, EMPTY_WAV, FOUR_SAMPLES, FOUR_SAMPLES_WAV } from './wav_testdata.ts'
+import { EMPTY, EMPTY_WAV, FOUR_SAMPLES, FOUR_SAMPLES_WAV } from './wav_testdata.ts'
 import { decode_wav } from './decode_wav.ts'
 
 describe('decode_wav', () => {
@@ -8,7 +8,7 @@ describe('decode_wav', () => {
 
     const result = decode_wav(wav.buffer)
 
-    const expected = EMPTY_SAMPLES
+    const expected = EMPTY
     expect(result).toEqual(expected)
   })
 
