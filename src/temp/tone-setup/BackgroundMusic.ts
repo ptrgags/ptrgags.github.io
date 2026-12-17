@@ -1,4 +1,4 @@
-import type { TransportInstance } from 'tone'
+import type { Transport } from './Transport.ts'
 
 export interface MusicOptions {
   schedule: () => void
@@ -8,16 +8,18 @@ export interface MusicOptions {
 
 export class BackgroundMusic {
   music: Map<string, MusicOptions>
+  transport: Transport
 
-  constructor() {
+  constructor(transport: Transport) {
     this.music = new Map()
+    this.transport = transport
   }
 
   register(id: string, options: MusicOptions) {
     this.music.set(id, options)
   }
 
-  play(id: string, transport: TransportInstance) {
+  play(id: string) {
     const options = this.music.get(id)
     if (!options) {
       throw new Error(`Unknown music ID: ${id}`)
@@ -29,11 +31,10 @@ export class BackgroundMusic {
       const [start_measure, end_measure] = options.loop
       const start_time = `${start_measure}:0`
       const end_time = `${end_measure}:0`
-      transport.setLoopPoints(start_time, end_time)
-      transport.loop = true
+      this.transport.set_loop(start_time, end_time)
     }
 
-    transport.position = 0
-    transport.start()
+    this.transport.jump_to(0)
+    this.transport.start()
   }
 }
