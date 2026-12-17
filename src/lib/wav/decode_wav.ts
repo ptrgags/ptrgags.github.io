@@ -27,7 +27,7 @@ function parse_riff_chunk(data_view: DataView, offset: number): [number, RiffChu
   return [after, { magic, length, data }]
 }
 
-export function decode_wav(wav_buffer: ArrayBuffer) {
+export function decode_wav(wav_buffer: ArrayBuffer): Float32Array {
   const data_view = new DataView(wav_buffer)
 
   const [after_end, riff] = parse_riff_chunk(data_view, 0)
@@ -47,4 +47,6 @@ export function decode_wav(wav_buffer: ArrayBuffer) {
   for (const chunk of chunks) {
     console.log(chunk.magic, 'chunk', chunk.length, 'bytes')
   }
+
+  return new Float32Array()
 }
