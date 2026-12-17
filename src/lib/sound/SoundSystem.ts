@@ -44,6 +44,7 @@ export class SoundSystem {
       throw new Error('Audio not yet ready! Did you call init()?')
     }
 
+    this.music.clear()
     this.music.play(id)
   }
 

@@ -1,4 +1,4 @@
-import type { TransportInstance } from 'tone'
+import type { ToneEvent, TransportInstance } from 'tone'
 import type { TransportTime } from 'tone/build/esm/core/type/Units'
 
 function assert_initialized(
