@@ -4,7 +4,7 @@ title: .wav file parsing test
 ---
 
 <script setup lang="ts">
-import TempComponent from './TempComponent.vue'
+import WavParseTest from './WavParseTest.vue'
 </script>
 
-<TempComponent />
+<WavParseTest />
