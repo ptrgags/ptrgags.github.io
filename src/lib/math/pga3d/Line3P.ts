@@ -30,8 +30,10 @@ export class Line3P implements Equals<Line3P> {
     return this.bivec.equals(other.bivec)
   }
 
-  // TODO: Double check these
+  // x-axis = yz
   static readonly X_AXIS = new Line3P(new Even3P(0, 0, 0, 0, 1, 0, 0, 0))
-  static readonly Y_AXIS = new Line3P(new Even3P(0, 0, 1, 0, 0, 0, 0, 0))
+  // y-axis = zx = -xz
+  static readonly Y_AXIS = new Line3P(new Even3P(0, 0, -1, 0, 0, 0, 0, 0))
+  // z-axis = xy
   static readonly Z_AXIS = new Line3P(new Even3P(0, 1, 0, 0, 0, 0, 0, 0))
 }

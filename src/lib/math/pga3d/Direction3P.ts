@@ -1,6 +1,7 @@
 import { is_nearly } from '../is_nearly.ts'
 import type { Vec3 } from '../vector/Vec3.ts'
 import { VectorSpace } from '../VectorSpace.ts'
+import { Horizon3P } from './Horizon3P.ts'
 import { Line3P } from './Line3P.ts'
 import { Odd3P } from './Odd3P.ts'
 import { Plane3P } from './Plane3P.ts'
@@ -71,12 +72,12 @@ export class Direction3P implements Vec3 {
   }
 
   join(other: Point3P): Line3P
-  join(other: Direction3P): Line3P
+  join(other: Direction3P): Horizon3P
   join(other: Line3P): Plane3P
-  join(other: Point3P | Direction3P | Line3P): Line3P | Plane3P {
+  join(other: Point3P | Direction3P | Line3P): Line3P | Plane3P | Horizon3P {
     if (other instanceof Point3P || other instanceof Direction3P) {
       const bivec = this.trivec.vee(other.trivec)
-      return new Line3P(bivec)
+      return Horizon3P.line_or_horizon(bivec)
     }
 
     const vec = this.trivec.vee(other.bivec)
@@ -85,6 +86,13 @@ export class Direction3P implements Vec3 {
 
   equals(other: Direction3P): boolean {
     return this.trivec.equals(other.trivec)
+  }
+
+  toString() {
+    const x_str = this.x.toPrecision(3)
+    const y_str = this.y.toPrecision(3)
+    const z_str = this.z.toPrecision(3)
+    return `Direction3P(${x_str}, ${y_str}, ${z_str})`
   }
 
   static dir_or_point(trivec: Odd3P): Direction3P | Point3P {

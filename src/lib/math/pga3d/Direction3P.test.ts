@@ -1,19 +1,31 @@
 import { describe, it, expect } from 'vitest'
 import { vector_space_tests } from '../../test-helpers/vector_space_tests.ts'
-import { dir3, Direction3P, VS3P } from './Direction3P.ts'
-import { point3 } from './Point3P.ts'
+import { Direction3P, VS3P } from './Direction3P.ts'
+import { Point3P } from './Point3P.ts'
 import { Plane3P } from './Plane3P.ts'
+import type { Line3P } from './Line3P.ts'
+import { Horizon3P } from './Horizon3P.ts'
 
 describe('Direction3P', () => {
   describe('join', () => {
     it('with point creates line', () => {
-      const start = point3(0, 0, 1)
-      const dir = dir3(1, 0, 0)
+      const start = new Point3P(0, 0, 1)
+      const dir = new Direction3P(1, 0, 0)
 
       const result = dir.join(start)
 
-      const expected = Plane3P.ZX_PLANE.meet(new Plane3P(0, 0, 1, 1))
+      const expected = Plane3P.ZX_PLANE.meet(new Plane3P(0, 0, 1, 1)) as Line3P
       expect(result).toBePlane3P(expected)
+    })
+
+    it('with another direction computes horizon with normal perpendicular to both', () => {
+      const a = new Direction3P(1, 0, 0)
+      const b = new Direction3P(0, 1, 0)
+
+      const result = a.join(b)
+
+      const expected = new Horizon3P(0, 0, 1)
+      expect(result).toBeHorizon3P(expected)
     })
   })
 })
@@ -49,7 +61,7 @@ vector_space_tests({
   combo: [
     [1, 0.5, -3],
     [new Direction3P(1, 2, 1), new Direction3P(-3, 4, 1), new Direction3P(5, -6, -1)],
-    new Direction3P(-15.5, 22, -1.5),
+    new Direction3P(-15.5, 22, 4.5),
   ],
   sum: [
     [new Direction3P(1, 2, 3), new Direction3P(2, 3, 4), new Direction3P(3, 1, 5)],

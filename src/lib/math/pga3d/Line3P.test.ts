@@ -48,7 +48,7 @@ describe('Line3P', () => {
       const b = new Point3P(1, 1, 1)
       const line_ab = a.join(b)
       // cube -y face
-      const parallel_plane = new Plane3P(0, 1, 0, -1)
+      const parallel_plane = new Plane3P(0, -1, 0, 1)
 
       const result = line_ab.meet(parallel_plane)
 

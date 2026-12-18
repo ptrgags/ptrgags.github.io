@@ -69,10 +69,10 @@ export class Plane3P {
 
   toString(): string {
     if (this.is_infinite) {
-      return `LineAtInfinity(${this.vec.o})`
+      return `PlaneAtInfinity(${this.vec.o})`
     }
 
-    return `Line2P(${this.nx}, ${this.ny}, ${this.nz}, ${this.d})`
+    return `Plane3P(${this.nx}, ${this.ny}, ${this.nz}, ${this.d})`
   }
 
   static readonly XY_PLANE = new Plane3P(0, 0, 1, 0)

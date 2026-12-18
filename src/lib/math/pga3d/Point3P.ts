@@ -76,6 +76,13 @@ export class Point3P implements Vec3, Equals<Point3P> {
     return this.trivec.equals(other.trivec)
   }
 
+  toString() {
+    const x_str = this.x.toPrecision(3)
+    const y_str = this.y.toPrecision(3)
+    const z_str = this.z.toPrecision(3)
+    return `Point3P(${x_str}, ${y_str}, ${z_str})`
+  }
+
   static readonly ORIGIN = new Point3P(0, 0, 0)
 }
 

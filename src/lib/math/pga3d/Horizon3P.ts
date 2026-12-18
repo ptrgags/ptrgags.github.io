@@ -22,10 +22,6 @@ export class Horizon3P implements Equals<Horizon3P> {
     return this.bivec.equals(other.bivec)
   }
 
-  static readonly XY_HORIZON = new Horizon3P(0, 0, 1)
-  static readonly YZ_HORIZON = new Horizon3P(1, 0, 0)
-  static readonly ZX_HORIZON = new Horizon3P(0, 1, 0)
-
   static line_or_horizon(bivec: Even3P): Line3P | Horizon3P {
     const { xy, xz, xo, yz, yo, zo } = bivec
 
@@ -36,4 +32,8 @@ export class Horizon3P implements Equals<Horizon3P> {
 
     return new Line3P(bivec)
   }
+
+  static readonly XY_HORIZON = new Horizon3P(0, 0, 1)
+  static readonly YZ_HORIZON = new Horizon3P(1, 0, 0)
+  static readonly ZX_HORIZON = new Horizon3P(0, 1, 0)
 }
