@@ -9,6 +9,7 @@ import type { Vec2 } from './Vec2.ts'
 import type { TransformPoints2, TransformLengths2 } from '../math/Transformable2.ts'
 import type { Equals } from '../types/Equals.ts'
 import { is_nearly } from '../math/is_nearly.ts'
+import { get_angle } from '../math/get_angle.ts'
 
 export class Circle implements Drawable, Equals<Circle> {
   center: Point2P
@@ -55,6 +56,11 @@ export class Circle implements Drawable, Equals<Circle> {
       parts: this.to_bezier_curves(),
       closed: true,
     })
+  }
+
+  get_angle(point: Vec2): number {
+    const from_center = Point2P.from_vec2(point).sub(this.center)
+    return get_angle(from_center)
   }
 
   draw(lib: DrawingLibrary): void {

@@ -17,7 +17,6 @@ data.forEach(x => {
 </script>
 
 
-
 ## Building Blocks
 
 These building blocks are used in the patterns that follow
@@ -27,12 +26,16 @@ These building blocks are used in the patterns that follow
 <PatternSwatch :page="PATTERNS['/pattern/circle/']" />
 <PatternSwatch :page="PATTERNS['/pattern/circular-arc/']" />
 <PatternSwatch :page="PATTERNS['/pattern/bezier-curve/']" />
+<PatternSwatch :page="PATTERNS['/pattern/wave/']" />
+<PatternSwatch :page="PATTERNS['/pattern/circular-motion/']" />
+<!--<PatternSwatch :page="PATTERNS['/pattern/involute-gear/']" />-->
 
 ## Patterns
 
 
 <PatternSwatch :page="PATTERNS['/pattern/rule-lines/']" />
 <PatternSwatch :page="PATTERNS['/pattern/gridlines/']" />
+<PatternSwatch :page="PATTERNS['/pattern/weaving/']" />
 <PatternSwatch :page="PATTERNS['/pattern/gear-tree/']" />
 <PatternSwatch :page="PATTERNS['/pattern/musical-meter/']" />
 <!--<PatternCard :page="PATTERNS['/pattern/number-line-arcs/']" />-->

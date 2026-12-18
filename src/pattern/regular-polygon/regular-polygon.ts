@@ -7,6 +7,8 @@ import { SWATCH } from '../../core/dimensions.ts'
 import { RegularPolygon } from '../../lib/math/RegularPolygon.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { Style } from '../../lib/styling/Style.ts'
+import { regular_polygon_paths } from '../../lib/math/RegularPolygonPaths.ts'
+import { Color } from '../../lib/styling/Color.ts'
 
 function bestagon(): Drawable {
   const hex1 = new RegularPolygon(6, 64).make_polygon()
@@ -18,6 +20,24 @@ function bestagon(): Drawable {
   )
 }
 
+function paths(): Drawable {
+  const hex = new RegularPolygon(6, 64)
+
+  const connections: [number, number][] = [
+    [0, 2],
+    [0, 4],
+    [3, 5],
+  ]
+
+  return xform(
+    Rigid.translation(SWATCH.center),
+    style(Style.DEFAULT_FLAT, regular_polygon_paths(hex, [0.2, 0.4], connections)),
+    style(Style.flat(Color.BLUE), regular_polygon_paths(hex, [0.6, 0.8], connections)),
+    style(Style.DEFAULT_LINES, hex.make_polygon()),
+  )
+}
+
 export const SKETCHES = {
   template: make_static_sketch(SWATCH.dimensions, bestagon()),
+  paths: make_static_sketch(SWATCH.dimensions, paths()),
 }
