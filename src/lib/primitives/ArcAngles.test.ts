@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { AngleOrientation, ArcAngles } from './ArcAngles.ts'
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
+import { Rigid } from './Rigid.ts'
+import { vec2 } from './Vec2.ts'
 
 describe('ArcAngles', () => {
   describe('angle', () => {
@@ -123,6 +125,27 @@ describe('ArcAngles', () => {
 
       const expected = new Direction2P(-1 / 2, -Math.sqrt(3) / 2)
       expect(result).toBeDirection2P(expected)
+    })
+  })
+
+  describe('transform', () => {
+    it('with translation fixes angles', () => {
+      const angles = new ArcAngles(Math.PI / 4, (3 * Math.PI) / 4, AngleOrientation.POSITIVE)
+      const trans = Rigid.translation(vec2(3, 4))
+
+      const result = angles.transform(trans)
+
+      const expected = angles
+      expect(result).toEqual(expected)
+    })
+
+    it('with reflection reverses angles and orientation', () => {
+      const angles = new ArcAngles(Math.PI / 4, (3 * Math.PI) / 4, AngleOrientation.POSITIVE)
+
+      const result = angles.transform(Rigid.FLIP_Y)
+
+      const expected = new ArcAngles(-Math.PI / 4, (-3 * Math.PI) / 4, AngleOrientation.NEGATIVE)
+      expect(result).toEqual(expected)
     })
   })
 })

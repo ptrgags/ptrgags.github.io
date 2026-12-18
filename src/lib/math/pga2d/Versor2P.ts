@@ -29,9 +29,10 @@ export class Versor2P {
    * @returns An even versor
    */
   static translation(offset: Vec2): Versor2P {
+    // T(d) = 1 + d/2 * o
     const { x, y } = offset
-    const xo = x
-    const yo = y
+    const xo = 0.5 * x
+    const yo = 0.5 * y
     const versor = new Even2P(1, 0, xo, yo)
     return new Versor2P(versor)
   }

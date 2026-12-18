@@ -5,7 +5,7 @@ import { Group } from './Group.ts'
 import type { Rigid } from './Rigid.ts'
 import { StyleOp } from './StyleOp.ts'
 import { TextStyleOp } from './TextStyleOp.ts'
-import { TransformationOp, type Transformation } from './TransformationOp.ts'
+import { TransformationOp, type GraphicsTransformation } from './TransformationOp.ts'
 
 /**
  * Shorthand for wrapping children in a group. it saves a few characters
@@ -68,7 +68,7 @@ export function style(
  * @returns A transformation operator
  */
 export function xform(
-  transform: Transformation,
+  transform: GraphicsTransformation,
   ...children: Drawable[]
 ): Group | TransformationOp {
   if (children.length === 0) {

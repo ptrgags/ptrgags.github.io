@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { Point2P } from '../math/pga2d/Point2P.ts'
 import { BezierCurve } from './BezierCurve.ts'
+import { vec2 } from './Vec2.ts'
+import { Rigid } from './Rigid.ts'
 
 describe('BezierCurve', () => {
   it('from_b_spline computes correct control points for square', () => {
@@ -22,5 +24,20 @@ describe('BezierCurve', () => {
     expect(result.b).toBePoint2P(expected_b)
     expect(result.c).toBePoint2P(expected_c)
     expect(result.d).toBePoint2P(expected_d)
+  })
+
+  describe('transform', () => {
+    it('with transformation moves curve', () => {
+      const bezier = new BezierCurve(vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 1))
+      const xform = new Rigid({
+        translation: vec2(-1, 0),
+        rotation: Math.PI / 2,
+      })
+
+      const result = bezier.transform(xform)
+
+      const expected = new BezierCurve(vec2(-1, 0), vec2(-1, 1), vec2(-2, 1), vec2(-2, 0))
+      expect(result).toBeBezier(expected)
+    })
   })
 })
