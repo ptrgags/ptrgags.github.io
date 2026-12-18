@@ -129,7 +129,7 @@ describe('Direction2P', () => {
 
     expect(() => {
       a.set_length(length)
-    }).toThrowError('null vector')
+    }).toThrow('null vector')
   })
 
   it('set_length with short Direction2P snaps to length', () => {
@@ -247,7 +247,7 @@ describe('Direction2P', () => {
     it('with N < 1 throws error', () => {
       expect(() => {
         return Direction2P.roots_of_unity(0)
-      }).toThrowError('n must be a positive integer')
+      }).toThrow('n must be a positive integer')
     })
 
     it('with N = 1 produces single point', () => {
