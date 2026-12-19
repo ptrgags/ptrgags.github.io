@@ -2,13 +2,16 @@ import type p5 from 'p5'
 import type { DrawP5 } from '../../lib/p5-helpers/DrawP5.ts'
 import { make_sketch, make_static_sketch, type SceneP5 } from '../../lib/p5-helpers/sketches.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
-import { group } from '../../lib/primitives/shorthand.ts'
+import { group, style } from '../../lib/primitives/shorthand.ts'
 import { ATC_SCREEN } from '../../core/dimensions.ts'
 import { CRS32 } from '../../lib/math/vector/CRS32.ts'
-import { vec2 } from '../../lib/primitives/Vec2.ts'
+import { vec2, type Vec2 } from '../../lib/primitives/Vec2.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { GridDrawing } from '../../lib/primitives/GridDrawing.ts'
 import { Axes3 } from '../../lib/primitives/Axes3.ts'
+import { Dots } from '../../lib/primitives/Dots.ts'
+import { Style } from '../../lib/styling/Style.ts'
+import { point3 } from '../../lib/math/pga3d/Point3P.ts'
 
 function cube(): Drawable {
   const L = 50
@@ -19,9 +22,35 @@ function cube(): Drawable {
     Direction2P.DIR_Y.scale(-L),
   )
   const drawing = new GridDrawing(ISO_CRS)
-  const ISO_AXES = new Axes3(ISO_CRS, 2)
+  const ISO_AXES = new Axes3(ISO_CRS, 1)
 
-  return group(ISO_AXES)
+  const positions: Vec2[] = []
+
+  // First let's do something really simple: Create points directly and
+  // render as dots.
+  const point_ppp = point3(1, 1, 1)
+  const point_ppn = point3(1, 1, -1)
+  const point_pnp = point3(1, -1, 1)
+  const point_pnn = point3(1, -1, -1)
+  const point_npp = point3(-1, 1, 1)
+  const point_npn = point3(-1, 1, -1)
+  const point_nnp = point3(-1, -1, 1)
+  const point_nnn = point3(-1, -1, -1)
+  const vertices = [
+    point_ppp,
+    point_ppn,
+    point_pnp,
+    point_pnn,
+    point_npp,
+    point_npn,
+    point_nnp,
+    point_nnn,
+  ]
+  positions.push(...vertices.map((v) => ISO_CRS.position(v)))
+
+  const dots = new Dots(positions)
+
+  return group(ISO_AXES, style(Style.DEFAULT_FLAT, dots))
 }
 
 class TEMPLATE implements SceneP5 {
