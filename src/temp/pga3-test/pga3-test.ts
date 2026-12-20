@@ -12,6 +12,10 @@ import { Axes3 } from '../../lib/primitives/Axes3.ts'
 import { Dots } from '../../lib/primitives/Dots.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { point3 } from '../../lib/math/pga3d/Point3P.ts'
+import { Line3P } from '../../lib/math/pga3d/Line3P.ts'
+import { Plane3P } from '../../lib/math/pga3d/Plane3P.ts'
+import { Arrow } from '../../lib/primitives/Arrow.ts'
+import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 
 function cube(): Drawable {
   const L = 50
@@ -46,11 +50,21 @@ function cube(): Drawable {
     point_nnp,
     point_nnn,
   ]
-  positions.push(...vertices.map((v) => ISO_CRS.position(v)))
+  //positions.push(...vertices.map((v) => ISO_CRS.position(v)))
+
+  const plane_x2 = new Plane3P(1, 0, 0, 2)
+  const plane_xn2 = new Plane3P(1, 0, 0, -2)
+  const x_axis = Line3P.X_AXIS
+  const point_x_start = x_axis.meet(plane_xn2)
+  const point_x_end = x_axis.meet(plane_x2)
+  const axis_arrow = new Arrow({ curve: drawing.segment(point_x_start, point_x_end) })
+  positions.push(ISO_CRS.position(point_x_start), ISO_CRS.position(point_x_end))
 
   const dots = new Dots(positions)
 
-  return group(ISO_AXES, style(Style.DEFAULT_FLAT, dots))
+  const lines: Drawable[] = [axis_arrow]
+
+  return group(ISO_AXES, style(Style.DEFAULT_FLAT, dots), style(Style.DEFAULT_LINES, ...lines))
 }
 
 class TEMPLATE implements SceneP5 {

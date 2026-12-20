@@ -30,6 +30,17 @@ export class Line3P implements Equals<Line3P> {
     return this.bivec.equals(other.bivec)
   }
 
+  toString(): string {
+    const { xy, xz, yz, xo, yo, zo } = this.bivec
+    const dx = yz.toPrecision(2)
+    const dy = (-xz).toPrecision(2)
+    const dz = xy.toPrecision(2)
+    const mx = xo.toPrecision(2)
+    const my = yo.toPrecision(2)
+    const mz = zo.toPrecision(2)
+    return `Line3P(d=(${dx}, ${-dy}, ${dz}), m=(${mx}, ${my}, ${mz}))`
+  }
+
   // x-axis = yz
   static readonly X_AXIS = new Line3P(new Even3P(0, 0, 0, 0, 1, 0, 0, 0))
   // y-axis = zx = -xz
