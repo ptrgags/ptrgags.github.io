@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { vector_space_tests } from '../../test-helpers/vector_space_tests.ts'
 import { Direction3P, VS3P } from './Direction3P.ts'
 import { Point3P } from './Point3P.ts'
-import { Plane3P } from './Plane3P.ts'
-import type { Line3P } from './Line3P.ts'
+import { Line3P } from './Line3P.ts'
 import { Horizon3P } from './Horizon3P.ts'
+import { vec3 } from '../vector/Vec3.ts'
 
 describe('Direction3P', () => {
   describe('join', () => {
@@ -14,7 +14,7 @@ describe('Direction3P', () => {
 
       const result = dir.join(start)
 
-      const expected = Plane3P.ZX_PLANE.meet(new Plane3P(0, 0, 1, 1)) as Line3P
+      const expected = new Line3P(vec3(-1, 0, 0), vec3(0, 1, 0))
       expect(result).toBeLine3P(expected)
     })
 
@@ -24,7 +24,7 @@ describe('Direction3P', () => {
 
       const result = a.join(b)
 
-      const expected = new Horizon3P(0, 0, 1)
+      const expected = new Horizon3P(0, 0, -1)
       expect(result).toBeHorizon3P(expected)
     })
   })

@@ -52,6 +52,19 @@ export class Line3P implements Equals<Line3P> {
     return new Line3P(vec3(dx, dy, dz), vec3(mx, my, mz))
   }
 
+  get direction(): Vec3 {
+    const { xy, xz, yz } = this.bivec
+    return { x: yz, y: -xz, z: xy }
+  }
+
+  /**
+   * Return the moment
+   */
+  get moment(): Vec3 {
+    const { xo, yo, zo } = this.bivec
+    return { x: xo, y: yo, z: zo }
+  }
+
   meet(other: Plane3P): Point3P | Direction3P {
     const trivec = this.bivec.wedge(other.vec)
     return Direction3P.dir_or_point(trivec)

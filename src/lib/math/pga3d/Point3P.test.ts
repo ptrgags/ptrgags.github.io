@@ -4,6 +4,7 @@ import { Line3P } from './Line3P.ts'
 import { Even3P } from './Even3P.ts'
 import { Direction3P } from './Direction3P.ts'
 import { Plane3P } from './Plane3P.ts'
+import { vec3 } from '../vector/Vec3.ts'
 
 describe('Point3P', () => {
   describe('join', () => {
@@ -13,10 +14,7 @@ describe('Point3P', () => {
 
       const result = a.join(b)
 
-      const xy = 1
-      const xo = -1
-      const yo = 1
-      const expected = new Line3P(new Even3P(0, xy, 0, xo, 0, yo, 0, 0))
+      const expected = new Line3P(vec3(0, 0, 1), vec3(-1, 1, 0))
       expect(result).toBeLine3P(expected)
     })
 

@@ -8,6 +8,7 @@ import { Line3P } from '../math/pga3d/Line3P.ts'
 import { Plane3P } from '../math/pga3d/Plane3P.ts'
 import { Horizon3P } from '../math/pga3d/Horizon3P.ts'
 import { diff_float_property, diff_property } from './diff_properties.ts'
+import { diff_vec3 } from './vec_matchers.ts'
 
 function diff_even_3p(diffs: string[], received: unknown, expected: unknown): string[] {
   if (!(received instanceof Even3P)) {
@@ -85,15 +86,9 @@ export function diff_line_3p(diffs: string[], received: unknown, expected: unkno
     return diffs
   }
 
-  diff_property(diffs, received, expected, 'is_direction')
-  const r_bivec = received.bivec
-  const e_bivec = (expected as Line3P).bivec
-  diff_float_property(diffs, r_bivec, e_bivec, 'xy')
-  diff_float_property(diffs, r_bivec, e_bivec, 'xz')
-  diff_float_property(diffs, r_bivec, e_bivec, 'xo')
-  diff_float_property(diffs, r_bivec, e_bivec, 'yz')
-  diff_float_property(diffs, r_bivec, e_bivec, 'yo')
-  diff_float_property(diffs, r_bivec, e_bivec, 'zo')
+  const expected_line = expected as Line3P
+  diff_vec3(diffs, received.direction, expected_line.direction, 'direction')
+  diff_vec3(diffs, received.moment, expected_line.moment, 'moment')
   return diffs
 }
 
