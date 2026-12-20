@@ -12,6 +12,7 @@ export class Line3P implements Equals<Line3P> {
   /**
    * A line in 3D PGA is defined by Plücker coordinates.
    * The line will be normalized such that dir will have unit length.
+   * @see {@link https://en.wikipedia.org/wiki/Pl%C3%BCcker_coordinates | Plücker coordinates}
    * @param dir Direction the line points (lines are oriented)
    * @param moment
    */
