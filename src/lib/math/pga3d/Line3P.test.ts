@@ -52,7 +52,8 @@ describe('Line3P', () => {
 
       const result = line_ab.meet(parallel_plane)
 
-      const expected = new Direction3P(0, 0, 1)
+      // Planes are 2 units apart
+      const expected = new Direction3P(0, 0, 2)
       expect(result).toBeDirection3P(expected)
     })
   })
