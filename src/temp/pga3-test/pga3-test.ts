@@ -16,6 +16,7 @@ import { Line3P } from '../../lib/math/pga3d/Line3P.ts'
 import { Plane3P } from '../../lib/math/pga3d/Plane3P.ts'
 import { Arrow } from '../../lib/primitives/Arrow.ts'
 import { LineSegment } from '../../lib/primitives/LineSegment.ts'
+import { Oklch } from '../../lib/styling/Oklch.ts'
 
 function cube(): Drawable {
   const L = 50
@@ -28,7 +29,7 @@ function cube(): Drawable {
   const drawing = new GridDrawing(ISO_CRS)
   const ISO_AXES = new Axes3(ISO_CRS, 1)
 
-  const positions: Vec2[] = []
+  const expected_positions: Vec2[] = []
 
   // First let's do something really simple: Create points directly and
   // render as dots.
@@ -50,23 +51,37 @@ function cube(): Drawable {
     point_nnp,
     point_nnn,
   ]
-  //positions.push(...vertices.map((v) => ISO_CRS.position(v)))
+  expected_positions.push(...vertices.map((v) => ISO_CRS.position(v)))
 
-  // draw an oriented line clipped to a finite range
-  const range = 3
-  const plane_x = new Plane3P(1, 0, 0, range)
-  const plane_xn = new Plane3P(1, 0, 0, -range)
-  const x_axis = Line3P.X_AXIS
-  const point_x_start = x_axis.meet(plane_xn)
-  const point_x_end = x_axis.meet(plane_x)
-  const axis_arrow = new Arrow({ curve: drawing.segment(point_x_start, point_x_end) })
-  positions.push(ISO_CRS.position(point_x_start), ISO_CRS.position(point_x_end))
+  // 6 planes of the unit cube
+  const plane_px = new Plane3P(1, 0, 0, 1)
+  const plane_nx = new Plane3P(-1, 0, 0, 1)
+  const plane_py = new Plane3P(0, 1, 0, 1)
+  const plane_ny = new Plane3P(0, -1, 0, 1)
+  const plane_pz = new Plane3P(0, 0, 1, 1)
+  const plane_nz = new Plane3P(0, 0, -1, 1)
 
-  const dots = new Dots(positions)
+  // meet +x and +y planes to get the edge between them
+  const edge_pxpy = plane_px.meet(plane_py) as Line3P
+  // clip to the +/- z faces of the cube and render as an arrow
+  const edge = new Arrow({
+    curve: drawing.segment(edge_pxpy.meet(plane_nz), edge_pxpy.meet(plane_pz)),
+  })
 
-  const lines: Drawable[] = [axis_arrow]
+  // meet 3 planes to make a point
+  const corner = (plane_py.meet(plane_nx) as Line3P).meet(plane_pz)
+  const positions: Vec2[] = [ISO_CRS.position(corner)]
 
-  return group(ISO_AXES, style(Style.DEFAULT_FLAT, dots), style(Style.DEFAULT_LINES, ...lines))
+  const expected_dots = new Dots(expected_positions)
+  const dots = new Dots(positions, 8)
+  const lines: Drawable[] = [edge]
+
+  return group(
+    ISO_AXES,
+    style(Style.flat(Oklch.grey(0.5)), expected_dots),
+    style(Style.DEFAULT_FLAT, dots),
+    style(Style.DEFAULT_LINES, ...lines),
+  )
 }
 
 class TEMPLATE implements SceneP5 {
