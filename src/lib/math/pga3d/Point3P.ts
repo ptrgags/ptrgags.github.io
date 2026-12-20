@@ -75,11 +75,15 @@ export class Point3P implements Vec3, Equals<Point3P> {
   }
 
   add(dir: Direction3P): Point3P {
-    throw new Error('not implemented')
+    const { x: dx, y: dy, z: dz } = dir
+    // the xyz component will always be 1 + 0 = 1, so the result will always be a Point.
+    return new Point3P(this.x + dx, this.y + dy, this.z + dz)
   }
 
   sub(other: Point3P): Direction3P {
-    throw new Error('not implemented')
+    const { x, y, z } = other
+    // the xyz component will always be 1 - 1 = 0, so the result is always a Direction
+    return new Direction3P(this.x - x, this.y - y, this.z - z)
   }
 
   join(other: Point3P): Line3P

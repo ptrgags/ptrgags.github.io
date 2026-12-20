@@ -58,7 +58,7 @@ export class Direction3P implements Vec3 {
   }
 
   scale(scalar: number): Direction3P {
-    return new Direction3P(scalar * this.x, scalar * this.z, scalar * this.y)
+    return new Direction3P(scalar * this.x, scalar * this.y, scalar * this.z)
   }
 
   dual(): Plane3P {

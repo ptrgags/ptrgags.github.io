@@ -15,7 +15,7 @@ describe('Direction3P', () => {
       const result = dir.join(start)
 
       const expected = Plane3P.ZX_PLANE.meet(new Plane3P(0, 0, 1, 1)) as Line3P
-      expect(result).toBePlane3P(expected)
+      expect(result).toBeLine3P(expected)
     })
 
     it('with another direction computes horizon with normal perpendicular to both', () => {
