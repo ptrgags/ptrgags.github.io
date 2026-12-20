@@ -69,6 +69,7 @@ export class Direction2P implements Vec2, Dimensionlike {
     if (!is_nearly(xy, 0)) {
       throw new Error('Trying to create Direction from a point!')
     }
+    // include sign flips to cancel out those in the constructor
     const x = yo
     const y = -xo
     return new Direction2P(x, y)
@@ -85,7 +86,7 @@ export class Direction2P implements Vec2, Dimensionlike {
     return displacement_b.sub(displacement_a).normalize()
   }
 
-  to_point() {
+  to_point(): Point2P {
     return new Point2P(this.x, this.y)
   }
 
@@ -181,13 +182,15 @@ export class Direction2P implements Vec2, Dimensionlike {
    * @returns {Direction2P} The point with unit length, or the original point for points with 0 norm
    */
   normalize(): Direction2P {
-    const { x, y } = this
     const length = this.mag()
     if (is_nearly(length, 0)) {
+      console.warn('trying to normalize null direction')
       return this
     }
 
-    return new Direction2P(x / length, y / length)
+    const { x, y } = this
+    const scale_factor = 1 / length
+    return new Direction2P(scale_factor * x, scale_factor * y)
   }
 
   /**
@@ -197,6 +200,7 @@ export class Direction2P implements Vec2, Dimensionlike {
    */
   add(other: Direction2P): Direction2P {
     const { xo, yo } = this.bivec.add(other.bivec)
+    // include sign flips to cancel out those in the constructor
     const x = yo
     const y = -xo
     return new Direction2P(x, y)
@@ -209,6 +213,7 @@ export class Direction2P implements Vec2, Dimensionlike {
    */
   sub(other: Direction2P): Direction2P {
     const { xo, yo } = this.bivec.sub(other.bivec)
+    // include sign flips to cancel out those in the constructor
     const x = yo
     const y = -xo
     return new Direction2P(x, y)

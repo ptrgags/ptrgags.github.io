@@ -14,14 +14,22 @@ export function diff_vec2(diffs: string[], received: unknown, expected: unknown)
   return diffs
 }
 
-export function diff_vec3(diffs: string[], received: unknown, expected: unknown): string[] {
+export function diff_vec3(
+  diffs: string[],
+  received: unknown,
+  expected: unknown,
+  label?: string,
+): string[] {
   if (!is_vec3(received)) {
     diffs.push(`received is not a vec3: ${received}`)
     return diffs
   }
-  diff_float_property(diffs, received, expected, 'x')
-  diff_float_property(diffs, received, expected, 'y')
-  diff_float_property(diffs, received, expected, 'z')
+
+  const prefix = label ? `${label}: ` : ''
+
+  diff_float_property(diffs, received, expected, 'x', `${prefix}x`)
+  diff_float_property(diffs, received, expected, 'y', `${prefix}y`)
+  diff_float_property(diffs, received, expected, 'z', `${prefix}z`)
 
   return diffs
 }

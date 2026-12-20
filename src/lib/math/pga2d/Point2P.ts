@@ -47,9 +47,11 @@ export class Point2P implements Vec2 {
   static from_bivec(bivec: Even2P): Point2P {
     const { xy, xo, yo } = bivec
     if (is_nearly(xy, 0)) {
-      throw new Error('Trying to create a Point from a direction!')
+      throw new Error('Trying to create a point from a direction!')
     }
 
+    // Normalize so the xy component is 1
+    // Also, include the sign flips to cancel out those in the constructor
     const x = yo / xy
     const y = -xo / xy
     return new Point2P(x, y)
@@ -91,11 +93,9 @@ export class Point2P implements Vec2 {
    * @param {Direction} dir The direction to add
    */
   add(dir: Direction2P): Point2P {
-    // the xy component will always be 1 + 0 = 1, so always a Point.
-    const { xo, yo } = this.bivec.add(dir.bivec)
-    const x = yo
-    const y = -xo
-    return new Point2P(x, y)
+    const { x: dx, y: dy } = dir
+    // the xy component will always be 1 + 0 = 1, so the result will always be a Point.
+    return new Point2P(this.x + dx, this.y + dy)
   }
 
   /**
@@ -105,10 +105,9 @@ export class Point2P implements Vec2 {
    * @returns {Direction} A direction from other to self
    */
   sub(other: Point2P): Direction2P {
-    const { xo, yo } = this.bivec.sub(other.bivec)
-    const x = yo
-    const y = -xo
-    return new Direction2P(x, y)
+    const { x, y } = other
+    // the xy component will always be 1 - 1 = 0, so the result is always a Direction
+    return new Direction2P(this.x - x, this.y - y)
   }
 
   /**
