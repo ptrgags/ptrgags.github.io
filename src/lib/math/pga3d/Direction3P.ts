@@ -11,10 +11,12 @@ export class Direction3P implements Vec3 {
   trivec: Odd3P
 
   constructor(x: number, y: number, z: number) {
-    const xyz = 1
-    const xyo = z
-    const xzo = -y
-    const yzo = x
+    // See Point3P for explanation of the signs
+    // The only difference is now the xyz component is 0
+    const xyz = 0
+    const yzo = -x
+    const xzo = y
+    const xyo = -z
     this.trivec = new Odd3P(0, 0, 0, 0, xyz, xyo, xzo, yzo)
   }
 
@@ -28,8 +30,15 @@ export class Direction3P implements Vec3 {
   }
 
   static from_trivec(trivec: Odd3P): Direction3P {
-    const { yzo, xzo, xyo } = trivec
-    return new Direction3P(yzo, -xzo, xyo)
+    const { xyz, yzo, xzo, xyo } = trivec
+    if (!is_nearly(xyz, 0)) {
+      throw new Error('trying to create a direction3 from a point3!')
+    }
+    // include sign flips to cancel out those in the constructor
+    const x = -yzo
+    const y = xzo
+    const z = -xyo
+    return new Direction3P(x, y, z)
   }
 
   to_point(): Point3P {
@@ -37,15 +46,15 @@ export class Direction3P implements Vec3 {
   }
 
   get x() {
-    return this.trivec.yzo
+    return -this.trivec.yzo
   }
 
   get y() {
-    return -this.trivec.xzo
+    return this.trivec.xzo
   }
 
   get z() {
-    return this.trivec.xyo
+    return -this.trivec.xyo
   }
 
   scale(scalar: number): Direction3P {
@@ -63,12 +72,35 @@ export class Direction3P implements Vec3 {
 
   add(other: Direction3P): Direction3P {
     const { xyo, xzo, yzo } = this.trivec.add(other.trivec)
-    return new Direction3P(yzo, -xzo, xyo)
+    // include sign flips to cancel out those in the constructor
+    return new Direction3P(-yzo, xzo, -xyo)
   }
 
   sub(other: Direction3P): Direction3P {
     const { xyo, xzo, yzo } = this.trivec.sub(other.trivec)
-    return new Direction3P(yzo, -xzo, xyo)
+    // include sign flips to cancel out those in the constructor
+    return new Direction3P(-yzo, xzo, -xyo)
+  }
+
+  mag_sqr(): number {
+    const { x, y, z } = this
+    return x * x + y * y + z * z
+  }
+
+  mag(): number {
+    return Math.sqrt(this.mag_sqr())
+  }
+
+  normalize(): Direction3P {
+    const length = this.mag()
+    if (is_nearly(length, 0)) {
+      console.warn('trying to normalize null direction')
+      return this
+    }
+
+    const { x, y, z } = this
+    const scale_factor = 1 / length
+    return new Direction3P(scale_factor * x, scale_factor * y, scale_factor * z)
   }
 
   join(other: Point3P): Line3P

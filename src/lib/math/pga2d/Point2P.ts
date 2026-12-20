@@ -47,9 +47,11 @@ export class Point2P implements Vec2 {
   static from_bivec(bivec: Even2P): Point2P {
     const { xy, xo, yo } = bivec
     if (is_nearly(xy, 0)) {
-      throw new Error('Trying to create a Point from a direction!')
+      throw new Error('Trying to create a point from a direction!')
     }
 
+    // Normalize so the xy component is 1
+    // Also, include the sign flips to cancel out those in the constructor
     const x = yo / xy
     const y = -xo / xy
     return new Point2P(x, y)

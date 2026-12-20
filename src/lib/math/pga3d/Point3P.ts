@@ -1,4 +1,5 @@
 import type { Equals } from '../../types/Equals.ts'
+import { is_nearly } from '../is_nearly.ts'
 import type { Vec3 } from '../vector/Vec3.ts'
 import { Direction3P } from './Direction3P.ts'
 import { Line3P } from './Line3P.ts'
@@ -9,10 +10,23 @@ export class Point3P implements Vec3, Equals<Point3P> {
   trivec: Odd3P
 
   constructor(x: number, y: number, z: number) {
+    // Okay the signs here were non-obvious so let me explain.
+    // a point in 3D PGA is defined as the intersection of 3 planes.
+    // more specifically, axis-aligned planes shifted by the coordinates:
+    //
+    // if the desired coordinates are (A, B, C) (to avoid confusion with basis vectors)
+    // plane_x = x -Ao    plane in +x-direction through +a
+    // plane_y = y -Bo    ... and likewise for the other axes
+    // plane_z = z -Co
+    // then we want to meet the three planes in the order X ^ Y ^ Z
+    // I'll save you the algebra, it expands to:
+    // 1xyz + -Ayzo + Bxzo + -Cxyo
+    //
+    // so the x and z coordinates get a negative sign, while y is positive.
     const xyz = 1
-    const xyo = z
-    const xzo = -y
-    const yzo = x
+    const yzo = -x
+    const xzo = y
+    const xyo = -z
     this.trivec = new Odd3P(0, 0, 0, 0, xyz, xyo, xzo, yzo)
   }
 
@@ -26,8 +40,17 @@ export class Point3P implements Vec3, Equals<Point3P> {
   }
 
   static from_trivec(trivec: Odd3P): Point3P {
-    const { yzo, xzo, xyo } = trivec
-    return new Point3P(yzo, -xzo, xyo)
+    const { xyz, yzo, xzo, xyo } = trivec
+    if (is_nearly(xyz, 0)) {
+      throw new Error('Trying to create a point from a direction!')
+    }
+
+    // Normalize so the xyz component will be exactly 1
+    // Also, include the sign flips to cancel out those in the constructor
+    const x = -yzo / xyz
+    const y = xzo / xyz
+    const z = -xyo / xyz
+    return new Point3P(x, y, z)
   }
 
   to_direction() {
@@ -35,15 +58,15 @@ export class Point3P implements Vec3, Equals<Point3P> {
   }
 
   get x() {
-    return this.trivec.yzo
+    return -this.trivec.yzo
   }
 
   get y() {
-    return -this.trivec.xzo
+    return this.trivec.xzo
   }
 
   get z() {
-    return this.trivec.xyo
+    return -this.trivec.xyo
   }
 
   dual(): Plane3P {
