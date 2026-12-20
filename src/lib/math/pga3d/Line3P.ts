@@ -1,4 +1,6 @@
 import type { Equals } from '../../types/Equals.ts'
+import { is_nearly } from '../is_nearly.ts'
+import { vec3, type Vec3 } from '../vector/Vec3.ts'
 import { Direction3P } from './Direction3P.ts'
 import { Even3P } from './Even3P.ts'
 import { Plane3P } from './Plane3P.ts'
@@ -8,12 +10,45 @@ export class Line3P implements Equals<Line3P> {
   bivec: Even3P
 
   /**
-   * Do not construct directly, compute either from joining two points
-   * or meeting two planes
-   * @param bivec
+   * A line in 3D PGA is defined by Plücker coordinates.
+   * The line will be normalized such that dir will have unit length.
+   * @param dir Direction the line points (lines are oriented)
+   * @param moment
    */
-  constructor(bivec: Even3P) {
-    this.bivec = bivec
+  constructor(dir: Vec3, moment: Vec3) {
+    const { x: dx, y: dy, z: dz } = dir
+    const { x: mx, y: my, z: mz } = moment
+
+    const mag_sqr = dx * dx + dy * dy + dz * dz
+    if (is_nearly(mag_sqr, 0)) {
+      throw new Error('trying to create an infinite Line3P! Use Horizon3P instead')
+    }
+
+    const mag = Math.sqrt(mag_sqr)
+    // double check this...
+    const yz = dx / mag
+    const xz = -dy / mag
+    const xy = dz / mag
+    const xo = mx / mag
+    const yo = my / mag
+    const zo = mz / mag
+    this.bivec = new Even3P(0, xy, xz, xo, yz, yo, zo, 0)
+  }
+
+  static through_origin(dir: Vec3): Line3P {
+    return new Line3P(dir, vec3(0, 0, 0))
+  }
+
+  static from_bivec(bivec: Even3P): Line3P {
+    const { xy, xz, yz, xo, yo, zo } = bivec
+    const dx = yz
+    const dy = -xz
+    const dz = xy
+    const mx = xo
+    const my = yo
+    const mz = zo
+
+    return new Line3P(vec3(dx, dy, dz), vec3(mx, my, mz))
   }
 
   meet(other: Plane3P): Point3P | Direction3P {
@@ -42,9 +77,9 @@ export class Line3P implements Equals<Line3P> {
   }
 
   // x-axis = yz
-  static readonly X_AXIS = new Line3P(new Even3P(0, 0, 0, 0, 1, 0, 0, 0))
+  static readonly X_AXIS = Line3P.through_origin(vec3(1, 0, 0))
   // y-axis = zx = -xz
-  static readonly Y_AXIS = new Line3P(new Even3P(0, 0, -1, 0, 0, 0, 0, 0))
+  static readonly Y_AXIS = Line3P.through_origin(vec3(0, 1, 0))
   // z-axis = xy
-  static readonly Z_AXIS = new Line3P(new Even3P(0, 1, 0, 0, 0, 0, 0, 0))
+  static readonly Z_AXIS = Line3P.through_origin(vec3(0, 0, 1))
 }

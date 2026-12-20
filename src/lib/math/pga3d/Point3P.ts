@@ -92,7 +92,7 @@ export class Point3P implements Vec3, Equals<Point3P> {
   join(other: Point3P | Direction3P | Line3P): Line3P | Plane3P {
     if (other instanceof Point3P || other instanceof Direction3P) {
       const bivec = this.trivec.vee(other.trivec)
-      return new Line3P(bivec)
+      return Line3P.from_bivec(bivec)
     }
 
     const vec = this.trivec.vee(other.bivec)
