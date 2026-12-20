@@ -4,6 +4,11 @@ import type { Style } from '../styling/Style.ts'
 import { is_nearly } from '../math/is_nearly.ts'
 import type { HorizontalTextAlign, TextStyle, VerticalTextAlign } from '../styling/TextStyle.ts'
 import type { Vec2 } from '../primitives/Vec2.ts'
+import type { BezierCurve } from '../primitives/BezierCurve.ts'
+import { LineSegment } from '../primitives/LineSegment.ts'
+import type { Circle } from '../primitives/Circle.ts'
+import type { Rect } from '../primitives/Rect.ts'
+import { ImageLibraryP5 } from './ImageLibraryP5.ts'
 
 /**
  * Convert string align values to p5.js constants
@@ -46,14 +51,18 @@ export class DrawP5 implements DrawingLibrary {
    * p5 instance
    */
   private p: p5
+  image_library: ImageLibraryP5
 
-  constructor(p: p5) {
+  constructor(p: p5, image_library?: ImageLibraryP5) {
     this.p = p
+    this.image_library = image_library ?? ImageLibraryP5.EMPTY
   }
 
-  circle(cx: number, cy: number, r: number): void {
+  circle(circ: Circle): void {
     // p5 defines a circle in terms of diameter for some reason
-    this.p.circle(cx, cy, 2 * r)
+    const { center, radius } = circ
+    const { x, y } = center
+    this.p.circle(x, y, 2 * radius)
   }
 
   arc(
@@ -75,20 +84,43 @@ export class DrawP5 implements DrawingLibrary {
     this.p.line(x1, y1, x2, y2)
   }
 
-  polyline(points: Vec2[]): void {
-    this.p.beginShape()
-    for (const { x, y } of points) {
-      this.p.vertex(x, y)
-    }
-    this.p.endShape()
+  bezier(a: Vec2, b: Vec2, c: Vec2, d: Vec2): void {
+    this.p.bezier(a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y)
   }
 
-  polygon(points: Vec2[]): void {
+  polyline(points: Vec2[], closed: boolean): void {
     this.p.beginShape()
     for (const { x, y } of points) {
       this.p.vertex(x, y)
     }
-    this.p.endShape(this.p.CLOSE)
+    const close_flag = closed ? this.p.CLOSE : undefined
+    this.p.endShape(close_flag)
+  }
+
+  path(parts: (LineSegment | BezierCurve)[], closed: boolean): void {
+    if (parts.length === 0) {
+      return
+    }
+
+    this.p.beginShape()
+    const { x: start_x, y: start_y } = parts[0].start
+    this.p.vertex(start_x, start_y)
+    for (const part of parts) {
+      // Since paths are relative to the current point, we skip the
+      // start point of each path part
+      if (part instanceof LineSegment) {
+        const { x, y } = part.end
+        this.p.vertex(x, y)
+      } else {
+        const { b, c, d } = part
+        this.p.bezierVertex(b.x, b.y)
+        this.p.bezierVertex(c.x, c.y)
+        this.p.bezierVertex(d.x, d.y)
+      }
+    }
+
+    const close_flag = closed ? this.p.CLOSE : undefined
+    this.p.endShape(close_flag)
   }
 
   rect(x: number, y: number, width: number, height: number): void {
@@ -99,7 +131,7 @@ export class DrawP5 implements DrawingLibrary {
     this.p.text(value, x, y)
   }
 
-  apply_style(style: Style): void {
+  begin_style(style: Style): void {
     const p = this.p
     if (style.stroke && !is_nearly(style.stroke.a, 0)) {
       const { r, g, b, a } = style.stroke
@@ -118,7 +150,11 @@ export class DrawP5 implements DrawingLibrary {
     }
   }
 
-  apply_text_style(text_style: TextStyle): void {
+  end_style(): void {
+    // Since we always set the stroke and fill, there's nothing to do here.
+  }
+
+  begin_text_style(text_style: TextStyle): void {
     this.p.textSize(text_style.size)
 
     const h_align = get_horizontal_align(this.p, text_style.h_align)
@@ -126,23 +162,47 @@ export class DrawP5 implements DrawingLibrary {
     this.p.textAlign(h_align, v_align)
   }
 
-  apply_rigid(
+  end_text_style(): void {
+    // nothing to do here
+  }
+
+  begin_xform_rigid(
     translation_x: number,
     translation_y: number,
     rotation: number,
     flip_y: boolean,
   ): void {
+    this.p.push()
+
     this.p.translate(translation_x, translation_y)
     this.p.rotate(rotation)
     const scale_y = flip_y ? -1 : 1
     this.p.scale(1, scale_y)
   }
 
-  push(): void {
-    this.p.push()
+  end_xform(): void {
+    this.p.pop()
   }
 
-  pop(): void {
-    this.p.pop()
+  image(image_id: string, position: Vec2): void {
+    const image = this.image_library.get_p5_image(image_id)
+    this.p.image(image, position.x, position.y)
+  }
+
+  image_frame(image_id: string, src_rect: Rect, position: Vec2): void {
+    const image = this.image_library.get_p5_image(image_id)
+    const { width, height } = src_rect.dimensions
+    const src_position = src_rect.position
+    this.p.image(
+      image,
+      position.x,
+      position.y,
+      width,
+      height,
+      src_position.x,
+      src_position.y,
+      width,
+      height,
+    )
   }
 }
