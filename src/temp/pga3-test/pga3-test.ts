@@ -52,11 +52,13 @@ function cube(): Drawable {
   ]
   //positions.push(...vertices.map((v) => ISO_CRS.position(v)))
 
-  const plane_x2 = new Plane3P(1, 0, 0, 2)
-  const plane_xn2 = new Plane3P(1, 0, 0, -2)
+  // draw an oriented line clipped to a finite range
+  const range = 3
+  const plane_x = new Plane3P(1, 0, 0, range)
+  const plane_xn = new Plane3P(1, 0, 0, -range)
   const x_axis = Line3P.X_AXIS
-  const point_x_start = x_axis.meet(plane_xn2)
-  const point_x_end = x_axis.meet(plane_x2)
+  const point_x_start = x_axis.meet(plane_xn)
+  const point_x_end = x_axis.meet(plane_x)
   const axis_arrow = new Arrow({ curve: drawing.segment(point_x_start, point_x_end) })
   positions.push(ISO_CRS.position(point_x_start), ISO_CRS.position(point_x_end))
 
