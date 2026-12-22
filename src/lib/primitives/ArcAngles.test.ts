@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { AngleOrientation, ArcAngles } from './ArcAngles.ts'
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Rigid } from './Rigid.ts'
-import { vec2 } from './Vec2.ts'
+import { vec2 } from '../math/vector/Vec2.ts'
 
 describe('ArcAngles', () => {
   describe('angle', () => {

@@ -5,7 +5,7 @@ import { QUARTER_CIRCLE_TANGENT_LENGTH } from './arc_to_bezier.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
 import { expect_arrays } from '../test-helpers/expect_arrays.ts'
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
-import { vec2 } from './Vec2.ts'
+import { vec2 } from '../math/vector/Vec2.ts'
 import { Rigid } from './Rigid.ts'
 
 describe('Circle', () => {

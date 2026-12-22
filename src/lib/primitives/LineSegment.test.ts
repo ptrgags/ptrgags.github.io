@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { LineSegment } from './LineSegment.ts'
-import { vec2 } from './Vec2.ts'
+import { vec2 } from '../math/vector/Vec2.ts'
 import { Rigid } from './Rigid.ts'
 
 describe('LineSegment', () => {

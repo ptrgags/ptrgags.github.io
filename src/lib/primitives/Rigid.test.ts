@@ -3,7 +3,7 @@ import { GRigid, Rigid } from './Rigid.js'
 import { Direction2P } from '../math/pga2d/Direction2P.js'
 import { group_tests } from '../test-helpers/group_tests.js'
 import { Point2P } from '../math/pga2d/Point2P.js'
-import { vec2 } from './Vec2.js'
+import { vec2 } from '../math/vector/Vec2.js'
 
 describe('Rigid', () => {
   it('translation sets correct settings', () => {

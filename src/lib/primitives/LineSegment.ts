@@ -5,7 +5,7 @@ import type { Equals } from '../types/Equals.ts'
 import type { ArrowCompatible } from './Arrow.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
-import { VSVec2, type Vec2 } from './Vec2.ts'
+import { VSVec2, type Vec2 } from '../math/vector/Vec2.ts'
 
 export class LineSegment implements Drawable, ArrowCompatible, Equals<LineSegment> {
   start: Vec2

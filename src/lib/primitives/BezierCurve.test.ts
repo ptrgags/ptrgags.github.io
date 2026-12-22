@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { Point2P } from '../math/pga2d/Point2P.ts'
 import { BezierCurve } from './BezierCurve.ts'
-import { vec2 } from './Vec2.ts'
+import { vec2 } from '../math/vector/Vec2.ts'
 import { Rigid } from './Rigid.ts'
 
 describe('BezierCurve', () => {
