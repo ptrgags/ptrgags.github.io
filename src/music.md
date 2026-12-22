@@ -23,11 +23,7 @@ Out of all these albums, I'm most proud of Loops!
 
 ## The Ephemeral Jukebox
 
-I wanted a way to share music experiments and tracks that aren't ready for
-a full album. So I added the following page, the Ephemeral Jukebox. It serves
-as a rolling playlist of songs I want to share. The tracklist will change
-over time as I make more music and/or when I want to highlight particular
-tracks.
+A rolling playlist of songs I want to share but are not part of an album.
 
 <div class="horizontal">
 <ThumbnailCard :card="THE_JUKEBOX" />
@@ -35,7 +31,7 @@ tracks.
 
 ## Music Experiments (p5.js + ToneJS)
 
-in my [p5.js sketchbook](https://ptrgags.dev/p5-sketchbook/), I've been
+In my [p5.js sketchbook](https://ptrgags.dev/p5-sketchbook/), I've been
 experimenting with adding music to my math art in various ways, as well as exploring patterns
 in music theory.
 
@@ -63,7 +59,6 @@ in music theory.
     
 
 ## Music Trading Cards
-
 
 I'm trying to find a way to make music shareable in small chunks, that will help me stay
 motivated to make more. In 2025 I tried making these "music trading cards". Here I'm taking a
