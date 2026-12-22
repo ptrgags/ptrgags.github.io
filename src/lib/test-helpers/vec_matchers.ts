@@ -1,5 +1,5 @@
 import type { MatcherResult, MatcherState } from 'vitest'
-import { is_vec2, VSVec2, type Vec2 } from '../primitives/Vec2.ts'
+import { is_vec2, VSVec2, type Vec2 } from '../math/vector/Vec2.ts'
 import { diff_float_property, format_diff } from './diff_properties.ts'
 import { is_vec3, type Vec3 } from '../math/vector/Vec3.ts'
 

@@ -1,5 +1,5 @@
 import { VSVec3, type Vec3 } from '../math/vector/Vec3.ts'
-import { VSVec2, type Vec2 } from '../primitives/Vec2.ts'
+import { VSVec2, type Vec2 } from '../math/vector/Vec2.ts'
 import { compute_normal } from './compute_normal.ts'
 import { GPUMesh, type GPUVertex } from './GPUMesh.ts'
 import type { TriangleSoup } from './TriangleSoup.ts'

@@ -10,7 +10,7 @@ import { Arrow, type ArrowOptions } from '../../lib/primitives/Arrow.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
 import { CircularArc } from '../../lib/primitives/CircularArc.ts'
 import { Path } from '../../lib/primitives/Path.ts'
-import type { Vec2 } from '../../lib/primitives/Vec2.ts'
+import type { Vec2 } from '../../lib/math/vector/Vec2.ts'
 
 export enum ArcConvention {
   /**

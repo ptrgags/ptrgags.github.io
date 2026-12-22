@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { get_angle } from './get_angle.ts'
-import { vec2 } from '../primitives/Vec2.ts'
+import { vec2 } from './vector/Vec2.ts'
 
 describe('get_angle', () => {
   it('with origin returns 0', () => {

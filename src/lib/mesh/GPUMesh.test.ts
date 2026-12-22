@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { GPUMesh } from './GPUMesh.ts'
 import { vec3 } from '../math/vector/Vec3.ts'
-import { vec2 } from '../primitives/Vec2.ts'
+import { vec2 } from '../math/vector/Vec2.ts'
 import type { TriangleSoup } from './TriangleSoup.ts'
 import { VertexAttribute } from '../webgpu/VertexBuffer.ts'
 

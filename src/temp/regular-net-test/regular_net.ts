@@ -7,7 +7,7 @@ import { Oklch } from '../../lib/styling/Oklch.ts'
 import { group, style, xform } from '../../lib/primitives/shorthand.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { Color } from '../../lib/styling/Color.ts'
-import type { Vec2 } from '../../lib/primitives/Vec2.ts'
+import type { Vec2 } from '../../lib/math/vector/Vec2.ts'
 
 export interface RegularPolygonNet {
   sides: number

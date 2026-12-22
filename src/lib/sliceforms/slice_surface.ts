@@ -3,7 +3,7 @@ import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
 import type { Dimensionlike } from '../primitives/Dimensionlike.ts'
 import { Polyline } from '../primitives/Polyline.ts'
-import type { Vec2 } from '../primitives/Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 
 export type Surface = (uv: Vec2) => number
 

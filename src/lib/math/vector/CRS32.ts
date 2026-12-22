@@ -1,4 +1,4 @@
-import type { Vec2 } from '../../primitives/Vec2.ts'
+import type { Vec2 } from './Vec2.ts'
 import { Direction2P, VS2P } from '../pga2d/Direction2P.ts'
 import { Point2P } from '../pga2d/Point2P.ts'
 import type { CRS } from './CRS.ts'

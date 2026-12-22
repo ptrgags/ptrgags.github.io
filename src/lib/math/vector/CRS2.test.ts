@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { CRS2 } from './CRS2.ts'
-import { vec2 } from '../../primitives/Vec2.ts'
+import { vec2 } from './Vec2.ts'
 import { Direction2P } from '../pga2d/Direction2P.ts'
 import { Point2P } from '../pga2d/Point2P.ts'
 

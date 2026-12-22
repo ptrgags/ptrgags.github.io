@@ -1,8 +1,7 @@
 import type { Dimensionlike } from '../primitives/Dimensionlike.ts'
 import type { Drawable } from '../primitives/Drawable.ts'
 import type { DrawingLibrary } from '../primitives/DrawingLibrary.ts'
-import { vec2, type Vec2 } from '../primitives/Vec2.ts'
-import { ImageFrames } from './ImageFrames.ts'
+import { vec2, type Vec2 } from '../math/vector/Vec2.ts'
 
 /**
  * A static image that's drawn on the screen as-is, unlike sprites and tilesets.

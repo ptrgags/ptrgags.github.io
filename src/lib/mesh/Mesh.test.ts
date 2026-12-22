@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { Mesh } from './Mesh.ts'
 import { vec3 } from '../math/vector/Vec3.ts'
-import { vec2 } from '../primitives/Vec2.ts'
+import { vec2 } from '../math/vector/Vec2.ts'
 import type { TriangleSoup } from './TriangleSoup.ts'
 import { GPUMesh } from './GPUMesh.ts'
 

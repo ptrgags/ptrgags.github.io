@@ -1,5 +1,5 @@
 import { vec3 } from '../../math/vector/Vec3.ts'
-import { vec2 } from '../../primitives/Vec2.ts'
+import { vec2 } from '../../math/vector/Vec2.ts'
 import { Mesh } from '../Mesh.ts'
 
 export class Pyramid {

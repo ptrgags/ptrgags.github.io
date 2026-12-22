@@ -1,4 +1,4 @@
-import type { Vec2 } from '../primitives/Vec2.ts'
+import type { Vec2 } from './vector/Vec2.ts'
 
 export interface TransformPoints2 {
   transform_point(p: Vec2): Vec2

@@ -1,7 +1,7 @@
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import type { DrawingLibrary } from '../../lib/primitives/DrawingLibrary.ts'
 import { Gridlines } from '../../lib/primitives/Gridlines.ts'
-import type { Vec2 } from '../../lib/primitives/Vec2.ts'
+import type { Vec2 } from '../../lib/math/vector/Vec2.ts'
 import { Rect } from '../../lib/primitives/Rect.ts'
 
 export interface PulsePrimitiveOptions {

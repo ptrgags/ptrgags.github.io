@@ -1,4 +1,4 @@
-import type { Vec2 } from '../../primitives/Vec2'
+import type { Vec2 } from '../vector/Vec2'
 import { get_angle } from '../get_angle.ts'
 import { Group } from '../Group'
 import { is_inf } from '../is_inf'

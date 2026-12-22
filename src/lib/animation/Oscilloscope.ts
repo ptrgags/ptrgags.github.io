@@ -6,7 +6,7 @@ import { Polyline } from '../primitives/Polyline.ts'
 import type { Rect } from '../primitives/Rect.ts'
 import { group } from '../primitives/shorthand.ts'
 import type { LayeredDrawable } from '../primitives/StyleLayers.ts'
-import { vec2, type Vec2 } from '../primitives/Vec2.ts'
+import { vec2, type Vec2 } from '../math/vector/Vec2.ts'
 import type { Wave } from './Wave.ts'
 
 export enum WaveType {

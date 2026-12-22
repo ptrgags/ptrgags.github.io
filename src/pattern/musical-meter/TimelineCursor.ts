@@ -1,7 +1,7 @@
 import type { Animated } from '../../lib/animation/Animated.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import type { DrawingLibrary } from '../../lib/primitives/DrawingLibrary.ts'
-import type { Vec2 } from '../../lib/primitives/Vec2.ts'
+import type { Vec2 } from '../../lib/math/vector/Vec2.ts'
 
 export class TimelineCursor implements Animated, Drawable {
   // Start position for the cursor

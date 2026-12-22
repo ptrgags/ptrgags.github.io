@@ -1,4 +1,4 @@
-import type { Vec2 } from '../../primitives/Vec2.ts'
+import type { Vec2 } from '../../math/vector/Vec2.ts'
 import { Group } from '../Group.ts'
 import { Direction2P } from './Direction2P.ts'
 import { Even2P } from './Even2P.ts'
