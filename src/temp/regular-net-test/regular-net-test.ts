@@ -2,7 +2,7 @@ import { group, style, xform } from '../../lib/primitives/shorthand.ts'
 import { ATC_SCREEN } from '../../core/dimensions.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
-import { vec2 } from '../../lib/primitives/Vec2.ts'
+import { vec2 } from '../../lib/math/vector/Vec2.ts'
 
 import { Color } from '../../lib/styling/Color.ts'
 

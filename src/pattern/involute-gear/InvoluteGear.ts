@@ -8,8 +8,7 @@ import type { DrawingLibrary } from '../../lib/primitives/DrawingLibrary.ts'
 import { LineSegment } from '../../lib/primitives/LineSegment.ts'
 import { ParametricCurve } from '../../lib/primitives/ParametricCurve.ts'
 import { Path } from '../../lib/primitives/Path.ts'
-import { group, style } from '../../lib/primitives/shorthand.ts'
-import type { Vec2 } from '../../lib/primitives/Vec2.ts'
+import type { Vec2 } from '../../lib/math/vector/Vec2.ts'
 
 // 20 degrees is a common value for this
 const DEFAULT_PRESSURE_ANGLE = (20 * Math.PI) / 180

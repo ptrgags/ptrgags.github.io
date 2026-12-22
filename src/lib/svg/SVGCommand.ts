@@ -1,4 +1,4 @@
-import type { Vec2 } from '../primitives/Vec2'
+import type { Vec2 } from '../math/vector/Vec2'
 
 export class SVGCommand {
   static move_to(point: Vec2): string {

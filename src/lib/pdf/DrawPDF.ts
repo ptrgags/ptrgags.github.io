@@ -6,7 +6,7 @@ import { CircularArc } from '../primitives/CircularArc.ts'
 import type { DrawingLibrary } from '../primitives/DrawingLibrary.ts'
 import { LineSegment } from '../primitives/LineSegment.ts'
 import type { Rect } from '../primitives/Rect.ts'
-import { vec2, type Vec2 } from '../primitives/Vec2.ts'
+import { vec2, type Vec2 } from '../math/vector/Vec2.ts'
 import { Color } from '../styling/Color.ts'
 import { Style } from '../styling/Style.ts'
 import {

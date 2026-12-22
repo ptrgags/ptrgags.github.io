@@ -4,7 +4,7 @@ import type { CRS2 } from '../math/vector/CRS2.ts'
 import type { Drawable } from '../primitives/Drawable.ts'
 import type { DrawingLibrary } from '../primitives/DrawingLibrary.ts'
 import { Rigid } from '../primitives/Rigid.ts'
-import { vec2, VSVec2, type Vec2 } from '../primitives/Vec2.ts'
+import { vec2, VSVec2, type Vec2 } from '../math/vector/Vec2.ts'
 import { SymmetryNode } from './SymmetryNode.ts'
 
 type TranslationSlot = Index2D

@@ -9,7 +9,7 @@ import { TradingCard } from '../../lib/printables/TradingCard.ts'
 import { group, style } from '../../lib/primitives/shorthand.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { ATC_SCREEN } from '../../core/dimensions.ts'
-import { vec2 } from '../../lib/primitives/Vec2.ts'
+import { vec2 } from '../../lib/math/vector/Vec2.ts'
 import { Text } from '../../lib/primitives/Text.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
 

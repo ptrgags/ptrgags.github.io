@@ -16,7 +16,7 @@ import { group, style } from '../../lib/primitives/shorthand.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { SongMeter } from './SongMeter.ts'
 import { SongMeterPrimitive } from './SongMeterPrimitive.ts'
-import type { Vec2 } from '../../lib/primitives/Vec2.ts'
+import type { Vec2 } from '../../lib/math/vector/Vec2.ts'
 import { make_sketch, make_static_sketch, type SceneP5 } from '../../lib/p5-helpers/sketches.ts'
 import { SWATCH_WIDE } from '../../core/dimensions.ts'
 

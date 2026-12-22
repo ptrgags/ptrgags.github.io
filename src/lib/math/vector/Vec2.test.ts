@@ -1,4 +1,4 @@
-import { vector_space_tests } from '../test-helpers/vector_space_tests.ts'
+import { vector_space_tests } from '../../test-helpers/vector_space_tests.ts'
 import { vec2, VSVec2 } from './Vec2.ts'
 
 vector_space_tests({

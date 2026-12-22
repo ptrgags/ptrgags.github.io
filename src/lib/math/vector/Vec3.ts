@@ -1,5 +1,5 @@
 import { is_nearly } from '../is_nearly.ts'
-import { VectorSpace } from '../VectorSpace.ts'
+import { VectorSpace } from './VectorSpace.ts'
 
 export interface Vec3 {
   get x(): number

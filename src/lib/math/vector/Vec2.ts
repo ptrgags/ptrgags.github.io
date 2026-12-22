@@ -1,5 +1,5 @@
-import { is_nearly } from '../math/is_nearly.ts'
-import { VectorSpace } from '../math/VectorSpace.ts'
+import { is_nearly } from '../is_nearly.ts'
+import { VectorSpace } from './VectorSpace.ts'
 
 /**
  * For drawing purposes, we often only care that an object has (x, y)

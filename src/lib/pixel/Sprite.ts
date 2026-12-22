@@ -1,9 +1,8 @@
-import { Direction2P } from '../math/pga2d/Direction2P.js'
 import { Point2P } from '../math/pga2d/Point2P.js'
 import type { Dimensionlike } from '../primitives/Dimensionlike.js'
 import type { Drawable } from '../primitives/Drawable.js'
 import type { DrawingLibrary } from '../primitives/DrawingLibrary.js'
-import type { Vec2 } from '../primitives/Vec2.js'
+import type { Vec2 } from '../math/vector/Vec2.js'
 import type { Image } from './Image.js'
 import { ImageFrames } from './ImageFrames.js'
 

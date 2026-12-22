@@ -1,5 +1,5 @@
 import type { Vec3 } from '../math/vector/Vec3.ts'
-import type { Vec2 } from '../primitives/Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 import type { GPUPackedMesh } from '../webgpu/GPUPackedMesh.ts'
 import { VertexAttribute } from '../webgpu/VertexBuffer.ts'
 import type { TriangleSoup } from './TriangleSoup.ts'

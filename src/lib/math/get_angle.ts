@@ -1,4 +1,4 @@
-import type { Vec2 } from '../primitives/Vec2.ts'
+import type { Vec2 } from './vector/Vec2.ts'
 
 /**
  * Like atan2, but returns values in [0, 2pi] with the branch cut along the

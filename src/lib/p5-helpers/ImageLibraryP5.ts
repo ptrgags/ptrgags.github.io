@@ -1,7 +1,7 @@
 import type p5 from 'p5'
 import type { Dimensionlike } from '../primitives/Dimensionlike.ts'
 import { DrawingP5 } from './DrawingP5.ts'
-import type { Vec2 } from '../primitives/Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Tilemap } from '../pixel/Tilemap.ts'

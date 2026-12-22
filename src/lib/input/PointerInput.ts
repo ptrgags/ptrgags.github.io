@@ -1,4 +1,4 @@
-import type { Vec2 } from '../primitives/Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 import { ObserverSignal, type AnalogSignal, type DigitalSignal } from './Signal.ts'
 
 export function prevent_mobile_scroll(canvas: HTMLCanvasElement) {

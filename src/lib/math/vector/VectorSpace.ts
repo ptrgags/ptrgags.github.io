@@ -1,5 +1,3 @@
-import type { Equals } from '../types/Equals.ts'
-
 /**
  * Vector operations for a given type
  */

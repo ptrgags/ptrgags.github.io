@@ -1,6 +1,6 @@
 import { Grid, griderator, GridIndex } from '../../data_structures/Grid.ts'
 import { vec3, type Vec3 } from '../../math/vector/Vec3.ts'
-import { vec2, type Vec2 } from '../../primitives/Vec2.ts'
+import { vec2, type Vec2 } from '../../math/vector/Vec2.ts'
 import { Mesh } from '../Mesh.ts'
 
 export class Sphere {

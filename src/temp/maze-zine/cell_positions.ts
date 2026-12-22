@@ -1,5 +1,5 @@
 import type { Index2D } from '../../lib/math/Index2D.ts'
-import { vec2, type Vec2 } from '../../lib/primitives/Vec2.ts'
+import { vec2, type Vec2 } from '../../lib/math/vector/Vec2.ts'
 
 export function cell_corners(
   index: Index2D,

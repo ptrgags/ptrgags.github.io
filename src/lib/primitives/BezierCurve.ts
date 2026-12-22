@@ -7,7 +7,7 @@ import type { ArrowCompatible } from './Arrow.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 import { Polyline } from './Polyline.ts'
-import { VSVec2, type Vec2 } from './Vec2.ts'
+import { VSVec2, type Vec2 } from '../math/vector/Vec2.ts'
 
 export class BezierCurve implements Equals<BezierCurve>, Drawable, ArrowCompatible {
   a: Vec2

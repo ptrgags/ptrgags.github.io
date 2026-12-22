@@ -1,4 +1,4 @@
-import type { Vec2 } from '../../primitives/Vec2.js'
+import type { Vec2 } from '../../math/vector/Vec2.js'
 import { is_nearly } from '../is_nearly.js'
 import { Direction2P } from './Direction2P.js'
 import { Even2P } from './Even2P.js'
