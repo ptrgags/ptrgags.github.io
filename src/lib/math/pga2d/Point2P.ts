@@ -182,3 +182,7 @@ export class Point2P implements Vec2 {
 
   static readonly ORIGIN = new Point2P(0, 0)
 }
+
+export function point2(x: number, y: number): Point2P {
+  return new Point2P(x, y)
+}

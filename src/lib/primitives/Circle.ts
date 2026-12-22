@@ -79,3 +79,7 @@ export class Circle implements Drawable, Equals<Circle> {
 
   static readonly UNIT_CIRCLE = new Circle(Point2P.ORIGIN, 1)
 }
+
+export function circle(x: number, y: number, r: number): Circle {
+  return new Circle(new Point2P(x, y), r)
+}

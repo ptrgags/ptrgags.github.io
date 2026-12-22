@@ -2,7 +2,7 @@ import type { CRS } from '../math/vector/CRS.ts'
 import { BezierCurve } from './BezierCurve.ts'
 import { Circle } from './Circle.ts'
 import { LineSegment } from './LineSegment.ts'
-import type { Vec2 } from './Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 
 const DEFAULT_RADIUS = 4
 

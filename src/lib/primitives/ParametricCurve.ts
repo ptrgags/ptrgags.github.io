@@ -2,7 +2,7 @@ import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 import type { LineSegment } from './LineSegment.ts'
 import { Polyline } from './Polyline.ts'
-import type { Vec2 } from './Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 
 export class ParametricCurve implements Drawable {
   readonly num_points: number

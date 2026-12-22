@@ -2,19 +2,14 @@ import { ATC_SCREEN } from '../../core/dimensions.ts'
 import { Point2P } from '../../lib/math/pga2d/Point2P.ts'
 import { bone2 } from '../../lib/motifs/halloween.ts'
 import { make_static_sketch } from '../../lib/p5-helpers/sketches.ts'
-import { Circle } from '../../lib/primitives/Circle.ts'
+import { circle, Circle } from '../../lib/primitives/Circle.ts'
 import { CoralNode, CoralTree } from '../../lib/primitives/CoralTree.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
-import { Gridlines } from '../../lib/primitives/Gridlines.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { group, style, xform } from '../../lib/primitives/shorthand.ts'
 import { Color } from '../../lib/styling/Color.ts'
 import { Oklch } from '../../lib/styling/Oklch.ts'
 import { Style } from '../../lib/styling/Style.ts'
-
-export function circle(x: number, y: number, r: number): Circle {
-  return new Circle(new Point2P(x, y), r)
-}
 
 function make_bone(parent_circle: Circle, child_circle: Circle): Drawable {
   const a = parent_circle.center

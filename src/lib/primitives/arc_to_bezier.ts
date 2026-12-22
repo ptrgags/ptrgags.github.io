@@ -1,8 +1,7 @@
 import { Complex } from '../math/complex/Complex.ts'
-import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { BezierCurve } from './BezierCurve.ts'
 import type { Circle } from './Circle.ts'
-import type { Vec2 } from './Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 
 // exposed to help unit tests
 export const QUARTER_CIRCLE_TANGENT_LENGTH = (4 * (Math.SQRT2 - 1)) / 3

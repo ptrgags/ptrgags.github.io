@@ -5,7 +5,7 @@ import type { ArrowCompatible } from './Arrow.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 import { LineSegment } from './LineSegment.ts'
-import type { Vec2 } from './Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 
 export interface PolylineOptions {
   vertices: Vec2[]

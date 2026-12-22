@@ -2,7 +2,7 @@ import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import type { CRS2 } from '../math/vector/CRS2.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
-import type { Vec2 } from './Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 
 /**
  * To draw an arrow, we need a parametric curve that has a well-defined
@@ -102,4 +102,8 @@ export class Arrow implements Drawable {
       }
     }
   }
+}
+
+export function arrow(curve: Drawable & ArrowCompatible) {
+  return new Arrow({ curve })
 }

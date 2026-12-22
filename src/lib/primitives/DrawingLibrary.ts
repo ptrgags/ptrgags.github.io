@@ -4,7 +4,7 @@ import type { BezierCurve } from './BezierCurve.ts'
 import type { Circle } from './Circle.ts'
 import type { LineSegment } from './LineSegment.ts'
 import type { Rect } from './Rect.ts'
-import type { Vec2 } from './Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 
 /**
  * Generic 2D graphics drawing library
