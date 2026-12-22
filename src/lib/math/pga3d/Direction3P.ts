@@ -1,6 +1,6 @@
 import { is_nearly } from '../is_nearly.ts'
 import type { Vec3 } from '../vector/Vec3.ts'
-import { VectorSpace } from '../VectorSpace.ts'
+import { VectorSpace } from '../vector/VectorSpace.ts'
 import { Horizon3P } from './Horizon3P.ts'
 import { Line3P } from './Line3P.ts'
 import { Odd3P } from './Odd3P.ts'

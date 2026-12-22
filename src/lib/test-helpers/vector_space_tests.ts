@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { VectorSpace } from '../math/VectorSpace.ts'
+import type { VectorSpace } from '../math/vector/VectorSpace.ts'
 
 export interface VectorTestOptions<V> {
   label: string
