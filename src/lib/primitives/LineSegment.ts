@@ -5,7 +5,7 @@ import type { Equals } from '../types/Equals.ts'
 import type { ArrowCompatible } from './Arrow.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
-import { VSVec2, type Vec2 } from '../math/vector/Vec2.ts'
+import { vec2, VSVec2, type Vec2 } from '../math/vector/Vec2.ts'
 
 export class LineSegment implements Drawable, ArrowCompatible, Equals<LineSegment> {
   start: Vec2
@@ -49,4 +49,16 @@ export class LineSegment implements Drawable, ArrowCompatible, Equals<LineSegmen
   equals(other: LineSegment): boolean {
     return VSVec2.equals(this.start, other.start) && VSVec2.equals(this.end, other.end)
   }
+}
+
+export function segment(x1: number, y1: number, x2: number, y2: number): LineSegment {
+  return new LineSegment(vec2(x1, y1), vec2(x2, y2))
+}
+
+export function hseg(y: number, x1: number, x2: number): LineSegment {
+  return new LineSegment(vec2(x1, y), vec2(x2, y))
+}
+
+export function vseg(x: number, y1: number, y2: number): LineSegment {
+  return new LineSegment(vec2(x, y1), vec2(x, y2))
 }

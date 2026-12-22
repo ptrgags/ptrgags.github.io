@@ -7,7 +7,7 @@ import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 import { GridDrawing } from './GridDrawing.ts'
 import { group, style } from './shorthand.ts'
-import { vec2 } from './Vec2.ts'
+import { vec2 } from '../math/vector/Vec2.ts'
 
 export class Axes2 implements Drawable {
   primitive: Drawable

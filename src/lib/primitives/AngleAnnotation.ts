@@ -1,7 +1,7 @@
 import { Circle } from './Circle.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
-import type { Vec2 } from './Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 
 export interface AngleAnnotationOptions {
   center: Vec2

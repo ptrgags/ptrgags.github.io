@@ -383,3 +383,7 @@ export const VS2P = new VectorSpace<Direction2P>({
     return new Direction2P(x, y)
   },
 })
+
+export function dir2(x: number, y: number): Direction2P {
+  return new Direction2P(x, y)
+}

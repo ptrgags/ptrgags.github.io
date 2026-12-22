@@ -3,7 +3,7 @@ import { Point2P } from '../math/pga2d/Point2P.ts'
 import type { Dimensionlike } from './Dimensionlike.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
-import type { Vec2 } from './Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 
 export type RectHorizontalAlign = 'left' | 'center' | 'right' | number
 export type RectVerticalAlign = 'top' | 'center' | 'bottom' | number
@@ -98,4 +98,8 @@ export class Rect implements Drawable {
     }
     return new Rect(position, dimensions)
   }
+}
+
+export function rect(x: number, y: number, width: number, height: number): Rect {
+  return new Rect(new Point2P(x, y), new Direction2P(width, height))
 }

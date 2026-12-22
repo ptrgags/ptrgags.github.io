@@ -1,7 +1,7 @@
 import { BezierCurve } from './BezierCurve.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
-import type { Vec2 } from './Vec2.ts'
+import type { Vec2 } from '../math/vector/Vec2.ts'
 
 /**
  * A curved polygon where the edges are Bezier curves. The shape is always

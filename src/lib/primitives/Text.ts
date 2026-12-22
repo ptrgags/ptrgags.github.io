@@ -1,6 +1,6 @@
 import type { Drawable } from './Drawable.js'
 import type { DrawingLibrary } from './DrawingLibrary.js'
-import type { Vec2 } from './Vec2.js'
+import type { Vec2 } from '../math/vector/Vec2.js'
 
 /**
  * Text drawn on the screen. Text styling is handled separately
