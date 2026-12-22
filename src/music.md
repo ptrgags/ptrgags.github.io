@@ -5,10 +5,10 @@ title: Music
 <script setup lang="ts">
 import ThumbnailCard from '../src/components/ThumbnailCard.vue'
 import {ALL_ALBUM_THUMBNAILS} from './data/thumbnails'
-</script>
 
-My music stuff is scattered all over the place at the moment. I threw together this page to
-gather the links in one place.
+const THE_JUKEBOX = ALL_ALBUM_THUMBNAILS.find(x => /ephemeral-jukebox/.test(x.link))
+const EVERYTHING_BUT_THE_JUKEBOX = ALL_ALBUM_THUMBNAILS.filter(x => !/ephemeral-jukebox/.test(x.link))
+</script>
 
 ## Albums
 
@@ -17,10 +17,21 @@ description and liner notes for each track.
 
 Out of all these albums, I'm most proud of Loops!
 
-<template v-for="thumbnail in ALL_ALBUM_THUMBNAILS" :key="thumbnail.sort_key">
+<template v-for="thumbnail in EVERYTHING_BUT_THE_JUKEBOX" :key="thumbnail.sort_key">
     <ThumbnailCard :card="thumbnail" />
 </template>
 
+## The Ephemeral Jukebox
+
+I wanted a way to share music experiments and tracks that aren't ready for
+a full album. So I added the following page, the Ephemeral Jukebox. It serves
+as a rolling playlist of songs I want to share. The tracklist will change
+over time as I make more music and/or when I want to highlight particular
+tracks.
+
+<div class="horizontal">
+<ThumbnailCard :card="THE_JUKEBOX" />
+</div>
 
 ## Music Experiments (p5.js + ToneJS)
 

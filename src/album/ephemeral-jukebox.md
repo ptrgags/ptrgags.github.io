@@ -2,8 +2,8 @@
 layout: music-album
 id: 'ephemeral-jukebox'
 title: 'The Ephemeral Jukebox'
-release_date: '2026-10-09'
-sort_key: '2026-10-09:00'
+release_date: '2026-12 - present'
+sort_key: '2026-12-22:00'
 tracks:
   - filename: '2021-03-24_DanceInterruptedByElectricSquirrels.flac'
     title: Dance Interrupted by Electric Squirrels
@@ -86,7 +86,7 @@ or completed singles that don't yet have an album.
 
 The track list will change over time, so check back every once in a while!
 
-## First Update: 2026-12-21
+## First Update: 2026-12-22
 
 Looking through my hard drive, I found a lot of stray music files from the past
 several years. I gathered up my favorites to share with you here!
