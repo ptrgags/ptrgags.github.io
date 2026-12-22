@@ -5,10 +5,10 @@ title: Music
 <script setup lang="ts">
 import ThumbnailCard from '../src/components/ThumbnailCard.vue'
 import {ALL_ALBUM_THUMBNAILS} from './data/thumbnails'
-</script>
 
-My music stuff is scattered all over the place at the moment. I threw together this page to
-gather the links in one place.
+const THE_JUKEBOX = ALL_ALBUM_THUMBNAILS.find(x => /ephemeral-jukebox/.test(x.link))
+const EVERYTHING_BUT_THE_JUKEBOX = ALL_ALBUM_THUMBNAILS.filter(x => !/ephemeral-jukebox/.test(x.link))
+</script>
 
 ## Albums
 
@@ -17,14 +17,21 @@ description and liner notes for each track.
 
 Out of all these albums, I'm most proud of Loops!
 
-<template v-for="thumbnail in ALL_ALBUM_THUMBNAILS" :key="thumbnail.sort_key">
+<template v-for="thumbnail in EVERYTHING_BUT_THE_JUKEBOX" :key="thumbnail.sort_key">
     <ThumbnailCard :card="thumbnail" />
 </template>
 
+## The Ephemeral Jukebox
+
+A rolling playlist of songs I want to share but are not part of an album.
+
+<div class="horizontal">
+<ThumbnailCard :card="THE_JUKEBOX" />
+</div>
 
 ## Music Experiments (p5.js + ToneJS)
 
-in my [p5.js sketchbook](https://ptrgags.dev/p5-sketchbook/), I've been
+In my [p5.js sketchbook](https://ptrgags.dev/p5-sketchbook/), I've been
 experimenting with adding music to my math art in various ways, as well as exploring patterns
 in music theory.
 
@@ -52,7 +59,6 @@ in music theory.
     
 
 ## Music Trading Cards
-
 
 I'm trying to find a way to make music shareable in small chunks, that will help me stay
 motivated to make more. In 2025 I tried making these "music trading cards". Here I'm taking a
