@@ -1,4 +1,5 @@
-import type { Vec2 } from '../../lib/math/vector/Vec2.ts'
+import { vec2, type Vec2 } from '../../lib/math/vector/Vec2.ts'
+import { Circle } from '../../lib/primitives/Circle.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import type { DrawingLibrary } from '../../lib/primitives/DrawingLibrary.ts'
 
@@ -85,9 +86,9 @@ export class GearSchematic implements Drawable {
     // Draw a circle for the body of the gear
     const gear_style = this.gear_style
     if (gear_style === GearStyle.PSEUDO_GEAR) {
-      lib.circle(x, y, root_radius)
+      lib.circle(new Circle(vec2(x, y), root_radius))
     } else if (gear_style !== GearStyle.NO_CIRCLE) {
-      lib.circle(x, y, pitch_radius)
+      lib.circle(new Circle(vec2(x, y), pitch_radius))
     }
 
     // Draw tick marks for the teeth
