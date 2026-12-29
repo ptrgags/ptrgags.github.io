@@ -2,37 +2,45 @@ import type { Style } from '../styling/Style.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 
-function check_layer_counts(styles: Style[], children: LayeredDrawable[]) {
-  const n = styles.length
-  for (const child of children) {
-    if (child.layers.length !== n) {
-      throw new Error(`expected child with ${n} layers, got one with ${child.layers.length}`)
-    }
-  }
-}
-
-export interface LayeredDrawable {
-  get layers(): Drawable[]
-}
+export type NamedStyles = { [layer_id: string]: Style }
+export type NamedLayers = { [layer_id: string]: Drawable }
 
 export class StyleLayers implements Drawable {
-  styles: Style[]
-  children: LayeredDrawable[]
+  readonly styles: NamedStyles
+  readonly layers: NamedLayers
+  readonly render_order: string[]
 
-  constructor(styles: Style[], ...children: LayeredDrawable[]) {
-    check_layer_counts(styles, children)
-
+  constructor(styles: NamedStyles, layers: NamedLayers, render_order: string[]) {
     this.styles = styles
-    this.children = children
+    this.layers = layers
+    this.render_order = render_order
+
+    this.check_layer_ids()
+  }
+
+  check_layer_ids() {
+    for (const id of this.render_order) {
+      const style = this.styles[id]
+      if (style === undefined) {
+        throw new Error(`style layer ${id}: missing style`)
+      }
+
+      const layer = this.layers[id]
+      if (layer === undefined) {
+        throw new Error(`style layer ${id}: missing drawable`)
+      }
+    }
   }
 
   draw(lib: DrawingLibrary): void {
-    this.styles.forEach((style, i) => {
+    for (const id of this.render_order) {
+      // these were checked in the constructor
+      const style = this.styles[id]
+      const layer = this.layers[id]
+
       lib.begin_style(style)
-      this.children.forEach((child) => {
-        child.layers[i].draw(lib)
-      })
+      layer.draw(lib)
       lib.end_style()
-    })
+    }
   }
 }
