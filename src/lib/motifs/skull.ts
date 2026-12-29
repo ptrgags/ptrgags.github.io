@@ -3,7 +3,7 @@ import { Point2P } from '../math/pga2d/Point2P.ts'
 import { AngleOrientation, ArcAngles } from '../primitives/ArcAngles.ts'
 import { CircularArc } from '../primitives/CircularArc.ts'
 import { LineSegment } from '../primitives/LineSegment.ts'
-import type { LayeredDrawable } from '../primitives/StyleLayers.ts'
+import { type NamedStyles, StyleLayers } from '../primitives/StyleLayers.ts'
 import { Color } from '../styling/Color.ts'
 import { Style } from '../styling/Style.ts'
 import { Circle } from '../primitives/Circle.ts'
@@ -27,14 +27,11 @@ export const BONE_STYLE = new Style({
   width: 2,
 })
 
-export const SKULL_STYLES = [
-  // body
-  BONE_STYLE,
-  // eyes
-  Style.flat(Color.BLACK),
-  // lines for the teeth
-  Style.lines(Color.BLACK, 2),
-]
+export const SKULL_STYLES: NamedStyles = {
+  skull: BONE_STYLE,
+  eyes: Style.flat(Color.BLACK),
+  teeth: Style.lines(Color.BLACK, 2),
+}
 
 /**
  * Create a skull motif that _nearly_ fits in the unit circle. the teeth
@@ -42,7 +39,7 @@ export const SKULL_STYLES = [
  * Origin is in the center of the skull
  * @param unit_circle The unit circle for sizing
  */
-export function skull(unit_circle: Circle): LayeredDrawable {
+export function skull(unit_circle: Circle): StyleLayers {
   const top_circle = new Circle(Point2P.ORIGIN, 2.0)
   const left_circle = new Circle(Complex.ONE.neg, 1.0)
   const right_circle = new Circle(Complex.ONE, 1.0)
@@ -103,23 +100,27 @@ export function skull(unit_circle: Circle): LayeredDrawable {
   const teeth_lines = teeth_verticals.slice(1, 4).map((x) => {
     return transform_segment(x, transform_point)
   })
-  const lines = group(...teeth_lines)
+  const teeth = group(...teeth_lines)
 
-  return {
-    layers: [transform_path(skull, transform_point), eyes, lines],
-  }
+  return new StyleLayers(
+    SKULL_STYLES,
+    {
+      skull: transform_path(skull, transform_point),
+      eyes,
+      teeth,
+    },
+    ['skull', 'eyes', 'teeth'],
+  )
 }
 
-export const SKULL_JAW_STYLES = [
-  // body
-  new Style({
+export const SKULL_JAW_STYLES: NamedStyles = {
+  jaw: new Style({
     fill: Color.WHITE,
     stroke: Color.BLACK,
     width: 2,
   }),
-  // lines for the teeth
-  Style.lines(Color.BLACK, 2),
-]
+  teeth: Style.lines(Color.BLACK, 2),
+}
 
 /**
  * Rectangle and lines representing the lower jaw of the skull
@@ -128,8 +129,8 @@ export const SKULL_JAW_STYLES = [
  * @param unit_circle
  * @returns
  */
-export function skull_jaw(unit_circle: Circle): LayeredDrawable {
-  const body = new Rect(
+export function skull_jaw(unit_circle: Circle): StyleLayers {
+  const jaw = new Rect(
     new Point2P(-0.5 * unit_circle.radius, 0),
     new Direction2P(unit_circle.radius, 0.5 * unit_circle.radius),
   )
@@ -140,10 +141,16 @@ export function skull_jaw(unit_circle: Circle): LayeredDrawable {
       return new LineSegment(new Point2P(x, 0), new Point2P(x, 0.25 * unit_circle.radius))
     })
     .toArray()
+  const teeth = group(...teeth_lines)
 
-  return {
-    layers: [body, group(...teeth_lines)],
-  }
+  return new StyleLayers(
+    SKULL_JAW_STYLES,
+    {
+      jaw,
+      teeth,
+    },
+    ['jaw', 'teeth'],
+  )
 }
 
 /**
