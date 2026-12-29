@@ -102,15 +102,11 @@ export function skull(unit_circle: Circle): StyleLayers {
   })
   const teeth = group(...teeth_lines)
 
-  return new StyleLayers(
-    SKULL_STYLES,
-    {
-      skull: transform_path(skull, transform_point),
-      eyes,
-      teeth,
-    },
-    ['skull', 'eyes', 'teeth'],
-  )
+  return new StyleLayers(SKULL_STYLES, ['skull', 'eyes', 'teeth'], {
+    skull: transform_path(skull, transform_point),
+    eyes,
+    teeth,
+  })
 }
 
 export const SKULL_JAW_STYLES: NamedStyles = {
@@ -143,14 +139,10 @@ export function skull_jaw(unit_circle: Circle): StyleLayers {
     .toArray()
   const teeth = group(...teeth_lines)
 
-  return new StyleLayers(
-    SKULL_JAW_STYLES,
-    {
-      jaw,
-      teeth,
-    },
-    ['jaw', 'teeth'],
-  )
+  return new StyleLayers(SKULL_JAW_STYLES, ['jaw', 'teeth'], {
+    jaw,
+    teeth,
+  })
 }
 
 /**

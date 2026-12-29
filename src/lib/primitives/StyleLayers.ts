@@ -7,12 +7,12 @@ export type NamedLayers = { [layer_id: string]: Drawable }
 
 export class StyleLayers implements Drawable {
   readonly styles: NamedStyles
-  readonly layers: NamedLayers
+  readonly children: NamedLayers[]
   readonly render_order: string[]
 
-  constructor(styles: NamedStyles, layers: NamedLayers, render_order: string[]) {
+  constructor(styles: NamedStyles, render_order: string[], ...children: NamedLayers[]) {
     this.styles = styles
-    this.layers = layers
+    this.children = children
     this.render_order = render_order
 
     this.check_layer_ids()
@@ -20,26 +20,30 @@ export class StyleLayers implements Drawable {
 
   check_layer_ids() {
     for (const id of this.render_order) {
+      // Check that there's a style for this layer
       const style = this.styles[id]
       if (style === undefined) {
         throw new Error(`style layer ${id}: missing style`)
       }
 
-      const layer = this.layers[id]
-      if (layer === undefined) {
-        throw new Error(`style layer ${id}: missing drawable`)
+      // Make sure each child has a corresponding drawable
+      for (const [i, child] of this.children.entries()) {
+        const layer = child[id]
+        if (layer === undefined) {
+          throw new Error(`child ${i}, style layer ${id}: missing drawable`)
+        }
       }
     }
   }
 
   draw(lib: DrawingLibrary): void {
-    for (const id of this.render_order) {
+    for (const layer_id of this.render_order) {
       // these were checked in the constructor
-      const style = this.styles[id]
-      const layer = this.layers[id]
+      const style = this.styles[layer_id]
+      const layers = this.children.map((child) => child[layer_id])
 
       lib.begin_style(style)
-      layer.draw(lib)
+      layers.forEach((x) => x.draw(lib))
       lib.end_style()
     }
   }

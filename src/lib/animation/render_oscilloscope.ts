@@ -5,7 +5,7 @@ import { LineSegment } from '../primitives/LineSegment.ts'
 import { Polyline } from '../primitives/Polyline.ts'
 import type { Rect } from '../primitives/Rect.ts'
 import { group } from '../primitives/shorthand.ts'
-import type { LayeredDrawable } from '../primitives/StyleLayers.ts'
+import type { NamedLayers } from '../primitives/StyleLayers.ts'
 import { vec2, type Vec2 } from '../math/vector/Vec2.ts'
 import type { Wave } from './Wave.ts'
 
@@ -73,28 +73,16 @@ function unipolar_axes(bounds: Rect): Drawable {
   )
 }
 
-/**
- * Draw a single cycle of a Wave
- * @see Wave
- */
-export class Oscilloscope implements LayeredDrawable {
-  axes: Drawable
-  curve: Drawable
+export function render_oscilloscope(options: OscilloscopeOptions): NamedLayers {
+  const wave = options.wave
+  const sample_count = options.sample_count
+  const bounds = options.bounds
 
-  constructor(options: OscilloscopeOptions) {
-    const wave = options.wave
-    const sample_count = options.sample_count
-    const bounds = options.bounds
-
-    this.curve =
-      options.wave_type === WaveType.UNIPOLAR
-        ? render_unipolar_wave(wave, sample_count, bounds)
-        : render_bipolar_wave(wave, sample_count, bounds)
-    this.axes =
-      options.wave_type === WaveType.UNIPOLAR ? unipolar_axes(bounds) : bipolar_axes(bounds)
-  }
-
-  get layers(): Drawable[] {
-    return [this.axes, this.curve]
-  }
+  const curve =
+    options.wave_type === WaveType.UNIPOLAR
+      ? render_unipolar_wave(wave, sample_count, bounds)
+      : render_bipolar_wave(wave, sample_count, bounds)
+  const axes =
+    options.wave_type === WaveType.UNIPOLAR ? unipolar_axes(bounds) : bipolar_axes(bounds)
+  return { curve, axes }
 }
