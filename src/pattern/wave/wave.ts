@@ -4,7 +4,7 @@ import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import { style } from '../../lib/primitives/shorthand.ts'
 import { SWATCH } from '../../core/dimensions.ts'
 import { Style } from '../../lib/styling/Style.ts'
-import { Oscilloscope, WaveType } from '../../lib/animation/Oscilloscope.ts'
+import { render_oscilloscope, WaveType } from '../../lib/animation/render_oscilloscope.ts'
 import { Wave } from '../../lib/animation/Wave.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { Rect } from '../../lib/primitives/Rect.ts'
@@ -21,20 +21,21 @@ function thumbnail(): Drawable {
   const top_bounds = top_half.align(graph_size, 'center', 'center')
   const bottom_bounds = bottom_half.align(graph_size, 'center', 'center')
 
-  const sine_osc = new Oscilloscope({
+  const sine_osc = render_oscilloscope({
     wave: Wave.sine(),
     wave_type: WaveType.BIPOLAR,
     bounds: top_bounds,
     sample_count: 100,
   })
-  const square_osc = new Oscilloscope({
+  const square_osc = render_oscilloscope({
     wave: Wave.square(),
     wave_type: WaveType.UNIPOLAR,
     bounds: bottom_bounds,
     sample_count: 100,
   })
   return new StyleLayers(
-    [Style.lines(Color.WHITE, 1), Style.lines(Color.RED, 2)],
+    { axes: Style.lines(Color.WHITE, 1), curve: Style.lines(Color.RED, 2) },
+    ['axes', 'curve'],
     sine_osc,
     square_osc,
   )

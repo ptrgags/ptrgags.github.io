@@ -5,24 +5,19 @@ import { Point2P } from '../../lib/math/pga2d/Point2P.ts'
 import {
   bone2,
   candy_corn,
-  CANDY_CORN_STYLES,
-  CHOCO_STYLES,
   chocolate_bar,
   ghost,
   GHOST_BLUE,
-  ghost_styles,
   peppermint,
-  PEPPERMINT_STYLES,
   witch_hat,
-  WITCH_HAT_STYLES,
 } from '../../lib/motifs/halloween.ts'
-import { BONE_STYLE, skull, SKULL_STYLES } from '../../lib/motifs/skull.ts'
+import { BONE_STYLE, skull } from '../../lib/motifs/skull.ts'
 import { make_static_sketch } from '../../lib/p5-helpers/sketches.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { group, style, xform } from '../../lib/primitives/shorthand.ts'
-import { StyleLayers, type LayeredDrawable } from '../../lib/primitives/StyleLayers.ts'
+import { StyleLayers, type NamedStyles } from '../../lib/primitives/StyleLayers.ts'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.ts'
 import type { Printable } from '../../lib/printables/Printable.ts'
 import { Color } from '../../lib/styling/Color.ts'
@@ -33,18 +28,17 @@ import { ArcConvention, NumberLineArcs } from '../../pattern/number-line-arcs/Nu
 
 function p1_witch_hats(): Drawable {
   const unit_circle = new Circle(Point2P.ORIGIN, 64)
-  const hat = witch_hat(unit_circle)
 
   return new FriezeP1({
     crs: new CRS12(SWATCH_WIDE.center, new Direction2P(128, 0)),
     x_range: [-3, 2 + 5],
-    children: new StyleLayers(WITCH_HAT_STYLES, hat),
+    children: witch_hat(unit_circle),
   })
 }
 
 function p1m1_skull_and_bones(): Drawable {
   const unit_circle = new Circle(Point2P.ORIGIN, 32)
-  const head = new StyleLayers(SKULL_STYLES, skull(unit_circle))
+  const head = skull(unit_circle)
   const bone_prim = xform(
     new Rigid({
       translation: new Direction2P(64, 0),
@@ -61,18 +55,9 @@ function p1m1_skull_and_bones(): Drawable {
 }
 
 function p11m_candy(): Drawable {
-  const corn_prim = new StyleLayers(
-    CANDY_CORN_STYLES,
-    candy_corn(new Circle(new Point2P(0, 32), 24)),
-  )
-  const peppermint_prim = new StyleLayers(
-    PEPPERMINT_STYLES,
-    peppermint(new Circle(new Point2P(52, 32), 20)),
-  )
-  const chocolate_prim = new StyleLayers(
-    CHOCO_STYLES,
-    chocolate_bar(new Circle(new Point2P(128, 32), 20)),
-  )
+  const corn_prim = candy_corn(new Circle(new Point2P(0, 32), 24))
+  const peppermint_prim = peppermint(new Circle(new Point2P(52, 32), 20))
+  const chocolate_prim = chocolate_bar(new Circle(new Point2P(128, 32), 20))
 
   return new FriezeP11M({
     crs: new CRS12(SWATCH_WIDE.center, new Direction2P(192, 0)),
@@ -117,8 +102,11 @@ function p11g_braided_bones(): Drawable {
   })
 }
 
-const GHOST_SWIRL_STYLES = [Style.flat(GHOST_BLUE), Style.flat(Color.BLACK)]
-function ghost_swirl(): LayeredDrawable {
+const GHOST_SWIRL_STYLES: NamedStyles = {
+  body: Style.flat(GHOST_BLUE),
+  eyes: Style.flat(Color.BLACK),
+}
+function ghost_swirl(): StyleLayers {
   const arcs = new NumberLineArcs({
     origin: Point2P.ORIGIN,
     spacing: 4,
@@ -128,13 +116,14 @@ function ghost_swirl(): LayeredDrawable {
 
   const left_eye = arcs.make_path([3, 5, 3], true)
   const right_eye = arcs.make_path([7, 9, 7], true)
-  return {
-    layers: [body, group(left_eye, right_eye)],
-  }
+  return new StyleLayers(GHOST_SWIRL_STYLES, ['body', 'eyes'], {
+    body,
+    eyes: group(left_eye, right_eye),
+  })
 }
 
 function p2_intertwined_ghosts(): Drawable {
-  const swirl = new StyleLayers(GHOST_SWIRL_STYLES, ghost_swirl())
+  const swirl = ghost_swirl()
 
   return new FriezeP2({
     // adjust the spacing so the tails of the ghosts exactly overlap
@@ -145,11 +134,11 @@ function p2_intertwined_ghosts(): Drawable {
 }
 
 function ghost_swatch(): Drawable {
-  return xform(Rigid.translation(SWATCH.center), new StyleLayers(GHOST_SWIRL_STYLES, ghost_swirl()))
+  return xform(Rigid.translation(SWATCH.center), ghost_swirl())
 }
 
 function p2mg_ghosts(): Drawable {
-  const motif = new StyleLayers(ghost_styles(), ghost(new Circle(new Point2P(16, -32), 16)))
+  const motif = ghost(new Circle(new Point2P(16, -32), 16))
 
   return new FriezeP2({
     crs: new CRS12(SWATCH_WIDE.center, new Direction2P(64, 0)),
@@ -159,7 +148,7 @@ function p2mg_ghosts(): Drawable {
 }
 
 function p2mm_hex_candy(): Drawable {
-  const candy = new StyleLayers(CANDY_CORN_STYLES, candy_corn(new Circle(new Point2P(-40, 0), 32)))
+  const candy = candy_corn(new Circle(new Point2P(-40, 0), 32))
   const motif = new RepeatCyclic({
     order: 6,
     children: candy,

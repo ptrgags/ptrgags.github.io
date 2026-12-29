@@ -7,18 +7,12 @@ import { SWATCH } from '../../core/dimensions.ts'
 import {
   bone,
   candy_corn,
-  CANDY_CORN_STYLES,
-  CHOCO_STYLES,
   chocolate_bar,
   ghost,
-  ghost_styles,
   peppermint,
-  PEPPERMINT_STYLES,
   witch_hat,
-  WITCH_HAT_STYLES,
 } from '../../lib/motifs/halloween.ts'
 import { Circle } from '../../lib/primitives/Circle.ts'
-import { StyleLayers } from '../../lib/primitives/StyleLayers.ts'
 import { Style } from '../../lib/styling/Style.ts'
 import { Color } from '../../lib/styling/Color.ts'
 import { RepeatCyclic } from '../../lib/symmetry/RepeatCyclic.ts'
@@ -29,40 +23,9 @@ import { Rect } from '../../lib/primitives/Rect.ts'
 import { range } from '../../lib/math/iteration/range.ts'
 import { Point2P } from '../../lib/math/pga2d/Point2P.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
-import {
-  BONE_STYLE,
-  skull,
-  skull_jaw,
-  SKULL_JAW_STYLES,
-  SKULL_STYLES,
-  tailbone,
-  vertebra,
-} from '../../lib/motifs/skull.ts'
-import { ArcConvention, NumberLineArcs } from '../../pattern/number-line-arcs/NumberLineArcs.ts'
-
-class TEMPLATE implements SceneP5 {
-  primitive: Drawable
-
-  constructor() {
-    this.primitive = group()
-  }
-
-  update(p: p5): void {}
-
-  draw(lib: DrawP5): void {
-    this.primitive.draw(lib)
-  }
-}
+import { BONE_STYLE, skull, skull_jaw, tailbone, vertebra } from '../../lib/motifs/skull.ts'
 
 const UNIT_CIRCLE = new Circle(SWATCH.center, 64)
-
-function ghost_stamp(): Drawable {
-  return new StyleLayers(ghost_styles(), ghost(UNIT_CIRCLE))
-}
-
-function candy_corn_stamp(): Drawable {
-  return new StyleLayers(CANDY_CORN_STYLES, candy_corn(UNIT_CIRCLE))
-}
 
 function bone_stamp(): Drawable {
   return xform(
@@ -79,11 +42,8 @@ function skull_stamp(): Drawable {
 
   return group(
     style(Style.flat(Color.CYAN), SKULL_CIRCLE),
-    new StyleLayers(SKULL_STYLES, skull(SKULL_CIRCLE)),
-    xform(
-      Rigid.translation(new Direction2P(128, 128)),
-      new StyleLayers(SKULL_JAW_STYLES, skull_jaw(SKULL_CIRCLE)),
-    ),
+    skull(SKULL_CIRCLE),
+    xform(Rigid.translation(new Direction2P(128, 128)), skull_jaw(SKULL_CIRCLE)),
     xform(
       Rigid.translation(new Direction2P(128, 128 + 32 + 8)),
       style(BONE_STYLE, vertebra(SKULL_CIRCLE)),
@@ -93,10 +53,6 @@ function skull_stamp(): Drawable {
       style(BONE_STYLE, tailbone(SKULL_CIRCLE)),
     ),
   )
-}
-
-function witch_hat_stamp(): Drawable {
-  return new StyleLayers(WITCH_HAT_STYLES, witch_hat(UNIT_CIRCLE))
 }
 
 class SpineWaveProto implements SceneP5 {
@@ -139,23 +95,14 @@ class SpineWaveProto implements SceneP5 {
   }
 }
 
-function peppermint_stamp(): Drawable {
-  return new StyleLayers(PEPPERMINT_STYLES, peppermint(new Circle(SWATCH.center, 64)))
-}
-
-function chocolate_bar_stamp(): Drawable {
-  return new StyleLayers(CHOCO_STYLES, chocolate_bar(new Circle(SWATCH.center, 64)))
-}
-
 export const SKETCHES = {
-  template: make_sketch(SWATCH.dimensions, new TEMPLATE()),
-  ghost: make_static_sketch(SWATCH.dimensions, ghost_stamp()),
-  candy_corn: make_static_sketch(SWATCH.dimensions, candy_corn_stamp()),
+  ghost: make_static_sketch(SWATCH.dimensions, ghost(UNIT_CIRCLE)),
+  candy_corn: make_static_sketch(SWATCH.dimensions, candy_corn(UNIT_CIRCLE)),
   bone: make_static_sketch(SWATCH.dimensions, bone_stamp()),
   skull: make_static_sketch(SWATCH.dimensions, skull_stamp()),
-  witch_hat: make_static_sketch(SWATCH.dimensions, witch_hat_stamp()),
-  peppermint: make_static_sketch(SWATCH.dimensions, peppermint_stamp()),
-  chocolate: make_static_sketch(SWATCH.dimensions, chocolate_bar_stamp()),
+  witch_hat: make_static_sketch(SWATCH.dimensions, witch_hat(UNIT_CIRCLE)),
+  peppermint: make_static_sketch(SWATCH.dimensions, peppermint(new Circle(SWATCH.center, 64))),
+  chocolate: make_static_sketch(SWATCH.dimensions, chocolate_bar(new Circle(SWATCH.center, 64))),
 
   spine: make_sketch(SWATCH.dimensions, new SpineWaveProto(7)),
 }

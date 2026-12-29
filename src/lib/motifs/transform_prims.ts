@@ -10,6 +10,12 @@ import { Path } from '../primitives/Path.ts'
 import { Polyline } from '../primitives/Polyline.ts'
 import { Rect } from '../primitives/Rect.ts'
 
+/**
+ * @deprecated see LineSegment.transform()... once I have a Similarity class
+ * @param segment
+ * @param f
+ * @returns
+ */
 export function transform_segment(segment: LineSegment, f: (x: Complex) => Complex): LineSegment {
   const start = Complex.from_vec2(segment.start)
   const end = Complex.from_vec2(segment.end)
@@ -17,6 +23,12 @@ export function transform_segment(segment: LineSegment, f: (x: Complex) => Compl
 }
 
 // Don't have time to do this properly right now, so hacking things together
+/**
+ * @deprecated see Path.transform()
+ * @param path
+ * @param f
+ * @returns
+ */
 export function transform_path(path: Path, f: (x: Complex) => Complex): Path {
   const parts = path.parts.map((part) => {
     if (part instanceof LineSegment) {
@@ -35,6 +47,13 @@ export function transform_path(path: Path, f: (x: Complex) => Complex): Path {
   })
 }
 
+/**
+ *
+ * @deprecated see Polyline.transform()
+ * @param polyline
+ * @param f
+ * @returns
+ */
 export function transform_polyline(polyline: Polyline, f: (x: Complex) => Complex): Polyline {
   const vertices = polyline.points.map((x) => f(Complex.from_vec2(x)))
   return new Polyline({
@@ -43,6 +62,13 @@ export function transform_polyline(polyline: Polyline, f: (x: Complex) => Comple
   })
 }
 
+/**
+ *
+ * @deprecated see Rect.transform()
+ * @param rect
+ * @param f
+ * @returns
+ */
 export function transform_rect(rect: Rect, f: (x: Complex) => Complex): Rect {
   const pos = Complex.from_vec2(rect.position)
   const dims = Complex.from_vec2(rect.dimensions)
@@ -57,6 +83,13 @@ export function transform_rect(rect: Rect, f: (x: Complex) => Complex): Rect {
   )
 }
 
+/**
+ *
+ * @deprecated see Circle.transform()
+ * @param circle
+ * @param f
+ * @returns
+ */
 export function transform_circle(circle: Circle, f: (x: Complex) => Complex): Circle {
   const { center } = circle
   const xformed_center = f(Complex.from_vec2(center))
@@ -65,6 +98,12 @@ export function transform_circle(circle: Circle, f: (x: Complex) => Complex): Ci
   return new Circle(xformed_center, xformed_radius)
 }
 
+/**
+ *
+ * @deprecated maybe Similarity.zoom_circle()?
+ * @param circle
+ * @returns
+ */
 export function zoom_circle(circle: Circle): (x: Complex) => Complex {
   const k = new Complex(circle.radius)
   const d = Complex.from_vec2(circle.center)

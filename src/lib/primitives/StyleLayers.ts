@@ -2,37 +2,49 @@ import type { Style } from '../styling/Style.ts'
 import type { Drawable } from './Drawable.ts'
 import type { DrawingLibrary } from './DrawingLibrary.ts'
 
-function check_layer_counts(styles: Style[], children: LayeredDrawable[]) {
-  const n = styles.length
-  for (const child of children) {
-    if (child.layers.length !== n) {
-      throw new Error(`expected child with ${n} layers, got one with ${child.layers.length}`)
-    }
-  }
-}
-
-export interface LayeredDrawable {
-  get layers(): Drawable[]
-}
+export type NamedStyles = { [layer_id: string]: Style }
+export type NamedLayers = { [layer_id: string]: Drawable }
 
 export class StyleLayers implements Drawable {
-  styles: Style[]
-  children: LayeredDrawable[]
+  readonly styles: NamedStyles
+  readonly children: NamedLayers[]
+  readonly render_order: string[]
 
-  constructor(styles: Style[], ...children: LayeredDrawable[]) {
-    check_layer_counts(styles, children)
-
+  constructor(styles: NamedStyles, render_order: string[], ...children: NamedLayers[]) {
     this.styles = styles
     this.children = children
+    this.render_order = render_order
+
+    this.check_layer_ids()
+  }
+
+  check_layer_ids() {
+    for (const id of this.render_order) {
+      // Check that there's a style for this layer
+      const style = this.styles[id]
+      if (style === undefined) {
+        throw new Error(`style layer ${id}: missing style`)
+      }
+
+      // Make sure each child has a corresponding drawable
+      for (const [i, child] of this.children.entries()) {
+        const layer = child[id]
+        if (layer === undefined) {
+          throw new Error(`child ${i}, style layer ${id}: missing drawable`)
+        }
+      }
+    }
   }
 
   draw(lib: DrawingLibrary): void {
-    this.styles.forEach((style, i) => {
+    for (const layer_id of this.render_order) {
+      // these were checked in the constructor
+      const style = this.styles[layer_id]
+      const layers = this.children.map((child) => child[layer_id])
+
       lib.begin_style(style)
-      this.children.forEach((child) => {
-        child.layers[i].draw(lib)
-      })
+      layers.forEach((x) => x.draw(lib))
       lib.end_style()
-    })
+    }
   }
 }

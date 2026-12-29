@@ -8,14 +8,12 @@ import { Point2P } from '../math/pga2d/Point2P.ts'
 import { AngleOrientation, ArcAngles } from '../primitives/ArcAngles.ts'
 import { Circle } from '../primitives/Circle.ts'
 import { CircularArc } from '../primitives/CircularArc.ts'
-import type { Drawable } from '../primitives/Drawable.ts'
-import { Group } from '../primitives/Group.ts'
 import { LineSegment } from '../primitives/LineSegment.ts'
 import { Path } from '../primitives/Path.ts'
 import { Polyline } from '../primitives/Polyline.ts'
 import { Rect } from '../primitives/Rect.ts'
 import { group } from '../primitives/shorthand.ts'
-import { type LayeredDrawable } from '../primitives/StyleLayers.ts'
+import { StyleLayers, type NamedStyles } from '../primitives/StyleLayers.ts'
 import { Color } from '../styling/Color.ts'
 import { Oklch } from '../styling/Oklch.ts'
 import { Style } from '../styling/Style.ts'
@@ -29,13 +27,17 @@ import {
 
 export const GHOST_BLUE = '#c5f2fa'
 
-export function ghost_styles(): Style[] {
+export function ghost_styles(): NamedStyles {
   const style_body = Style.flat(GHOST_BLUE)
   const style_eyes_mouth = Style.flat(Color.BLACK)
-  return [style_body, style_eyes_mouth, style_eyes_mouth]
+  return {
+    body: style_body,
+    eyes: style_eyes_mouth,
+    mouth: style_eyes_mouth,
+  }
 }
 
-export function ghost(circle: Circle): LayeredDrawable {
+export function ghost(circle: Circle): StyleLayers {
   const SIDE_HEIGHT = 1.5
   const CIRCLE_SPACING = 2.0 / 5.0
   const BOTTOM_CIRCLE_RADIUS = 1.0 / 5.0
@@ -75,35 +77,34 @@ export function ghost(circle: Circle): LayeredDrawable {
   })
 
   const zoom = zoom_circle(circle)
-
-  return {
-    layers: [
-      transform_path(ghost_body, zoom),
-      group(transform_circle(left_eye, zoom), transform_circle(right_eye, zoom)),
-      transform_circle(mouth, zoom),
-    ],
+  const layers = {
+    body: transform_path(ghost_body, zoom),
+    eyes: group(transform_circle(left_eye, zoom), transform_circle(right_eye, zoom)),
+    mouth: transform_circle(mouth, zoom),
   }
+
+  return new StyleLayers(ghost_styles(), ['body', 'eyes', 'mouth'], layers)
 }
 
 function lerp(a: Complex, b: Complex, t: number): Complex {
   return VSComplex.combo([1 - t, t], [a, b])
 }
 
-export const CANDY_CORN_STYLES = [
+export const CANDY_CORN_STYLES: NamedStyles = {
   // Yellow base
-  Style.flat(new Color(255, 255, 0)),
+  base: Style.flat(new Color(255, 255, 0)),
   // Orange middle
-  Style.flat(new Color(255, 127, 0)),
+  mid: Style.flat(new Color(255, 127, 0)),
   // White tip
-  Style.flat(new Color(255, 255, 255)),
+  tip: Style.flat(new Color(255, 255, 255)),
   // black outline
-  Style.lines(Color.BLACK, 2),
-]
+  outline: Style.lines(Color.BLACK, 2),
+}
 
 /// Make a candy corn motif
 /// See my [desmos sketch](https://www.desmos.com/calculator/4gidpmhf7c) for
 /// an illustration
-export function candy_corn(circle: Circle): LayeredDrawable {
+export function candy_corn(circle: Circle): StyleLayers {
   // Start with a triangle at the third roots of unity
   const a = Complex.ONE
   const b = Complex.from_polar(1.0, (2.0 * Math.PI) / 3)
@@ -191,7 +192,15 @@ export function candy_corn(circle: Circle): LayeredDrawable {
 
   const zoom = zoom_circle(circle)
 
-  return { layers: [base, mid, tip, outline].map((x) => transform_path(x, zoom)) }
+  const layers = {
+    base: transform_path(base, zoom),
+    mid: transform_path(mid, zoom),
+    tip: transform_path(tip, zoom),
+
+    outline: transform_path(outline, zoom),
+  }
+
+  return new StyleLayers(CANDY_CORN_STYLES, ['base', 'mid', 'tip', 'outline'], layers)
 }
 
 /// Create a vertical cartoon bone that fits in [-2, 2] x [- (length/2 + 1), (length/2 + 1)]
@@ -289,18 +298,18 @@ export function bone2(length: number, radius: number): Path {
   })
 }
 
-export const WITCH_HAT_STYLES = [
-  new Style({
+export const WITCH_HAT_STYLES: NamedStyles = {
+  hat: new Style({
     fill: '#9261ba',
     stroke: Color.BLACK,
     width: 2,
   }),
-  Style.flat('#ffff00'),
-]
+  band: Style.flat('#ffff00'),
+}
 
 /// Create a motif shaped like a witch's hat.
 /// It's normalized so it fits in the unit circle
-export function witch_hat(circle: Circle): LayeredDrawable {
+export function witch_hat(circle: Circle): StyleLayers {
   // The circles can be found at https://www.desmos.com/calculator/nrdpneh58g
   // The brim of the hat is made from 3 circular arcs
   const circle_brim_bottom = new Circle(Complex.ZERO, 2.0)
@@ -321,7 +330,7 @@ export function witch_hat(circle: Circle): LayeredDrawable {
   const arc_brim_right = new CircularArc(circle_brim_right, angles_brim_right)
   const arc_point_bottom = new CircularArc(circle_point_bottom, angles_point_bottom)
   const arc_point_top = new CircularArc(circle_point_top, angles_point_top)
-  const outside = new Path({
+  const hat = new Path({
     parts: [arc_brim_left, arc_brim_bottom, arc_brim_right, arc_point_bottom, arc_point_top],
     closed: true,
   })
@@ -352,22 +361,25 @@ export function witch_hat(circle: Circle): LayeredDrawable {
     return zoom(shrink.mul(x))
   }
 
-  return {
-    layers: [transform_path(outside, transform_point), transform_path(band, transform_point)],
+  const layers = {
+    hat: transform_path(hat, transform_point),
+    band: transform_path(band, transform_point),
   }
+
+  return new StyleLayers(WITCH_HAT_STYLES, ['hat', 'band'], layers)
 }
 
-export const PEPPERMINT_STYLES = [
-  Style.flat(Oklch.grey(0.8)),
-  new Style({
+export const PEPPERMINT_STYLES: NamedStyles = {
+  wrapper: Style.flat(Oklch.grey(0.8)),
+  candy: new Style({
     fill: Color.WHITE,
     stroke: Oklch.grey(0.8),
     width: 2,
   }),
-  Style.flat(Color.RED),
-]
+  swirl: Style.flat(Color.RED),
+}
 
-export function peppermint(unit_circle: Circle): LayeredDrawable {
+export function peppermint(unit_circle: Circle): StyleLayers {
   const r = unit_circle.radius
   const arcs = new NumberLineArcs({
     origin: unit_circle.center,
@@ -405,26 +417,26 @@ export function peppermint(unit_circle: Circle): LayeredDrawable {
 
   const zoom = zoom_circle(unit_circle)
 
-  return {
-    layers: [
-      group(transform_polyline(wrapper, zoom), transform_polyline(flipped, zoom)),
-      unit_circle,
-      swirl,
-    ],
+  const layers = {
+    wrapper: group(transform_polyline(wrapper, zoom), transform_polyline(flipped, zoom)),
+    candy: unit_circle,
+    swirl,
   }
+
+  return new StyleLayers(PEPPERMINT_STYLES, ['wrapper', 'candy', 'swirl'], layers)
 }
 
 const CHOCOLATE_BROWN = Color.from_hex_code('#43290f')
 const CHOCOLATE_LIGHT_BROWN = Color.from_hex_code('#805122')
-export const CHOCO_STYLES = [
-  Style.flat(CHOCOLATE_BROWN),
-  Style.flat(Color.RED),
-  Style.lines(CHOCOLATE_LIGHT_BROWN),
-  new Style({ fill: Color.WHITE, stroke: Color.BLACK, width: 1 }),
-  Style.flat(Color.YELLOW),
-]
+export const CHOCOLATE_STYLES: NamedStyles = {
+  chocolate: Style.flat(CHOCOLATE_BROWN),
+  wrapper: Style.flat(Color.RED),
+  squares: Style.lines(CHOCOLATE_LIGHT_BROWN),
+  opened_wrapper: new Style({ fill: Color.WHITE, stroke: Color.BLACK, width: 1 }),
+  ribbon: Style.flat(Color.YELLOW),
+}
 
-export function chocolate_bar(unit_circle: Circle): LayeredDrawable {
+export function chocolate_bar(unit_circle: Circle): StyleLayers {
   const wrapper = new Rect(new Point2P(-2, -0.75), new Direction2P(2.5, 1.5))
   const choco_background = new Rect(new Point2P(0.5, -0.75), new Direction2P(1.5, 1.5))
 
@@ -466,13 +478,17 @@ export function chocolate_bar(unit_circle: Circle): LayeredDrawable {
 
   const squares = group(...choco_squares.map((x) => transform_rect(x, zoom)))
 
-  return {
-    layers: [
-      transform_rect(choco_background, zoom),
-      transform_rect(wrapper, zoom),
-      squares,
-      transform_polyline(opened_wrapper, zoom),
-      transform_polyline(ribbon, zoom),
-    ],
+  const layers = {
+    chocolate: transform_rect(choco_background, zoom),
+    wrapper: transform_rect(wrapper, zoom),
+    squares,
+    opened_wrapper: transform_polyline(opened_wrapper, zoom),
+    ribbon: transform_polyline(ribbon, zoom),
   }
+
+  return new StyleLayers(
+    CHOCOLATE_STYLES,
+    ['chocolate', 'wrapper', 'squares', 'opened_wrapper', 'ribbon'],
+    layers,
+  )
 }
