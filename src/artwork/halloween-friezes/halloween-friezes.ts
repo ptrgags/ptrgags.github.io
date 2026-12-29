@@ -22,7 +22,7 @@ import { Circle } from '../../lib/primitives/Circle.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { group, style, xform } from '../../lib/primitives/shorthand.ts'
-import { StyleLayers, type LayeredDrawable } from '../../lib/primitives/StyleLayers.ts'
+import { StyleLayers } from '../../lib/primitives/StyleLayers.ts'
 import { US_LETTER_INCHES } from '../../lib/printables/dimensions.ts'
 import type { Printable } from '../../lib/printables/Printable.ts'
 import { Color } from '../../lib/styling/Color.ts'
@@ -44,7 +44,7 @@ function p1_witch_hats(): Drawable {
 
 function p1m1_skull_and_bones(): Drawable {
   const unit_circle = new Circle(Point2P.ORIGIN, 32)
-  const head = new StyleLayers(SKULL_STYLES, skull(unit_circle))
+  const head = skull(unit_circle)
   const bone_prim = xform(
     new Rigid({
       translation: new Direction2P(64, 0),

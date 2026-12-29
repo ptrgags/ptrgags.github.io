@@ -1,24 +1,14 @@
-import { ATC_SCREEN } from '../../core/dimensions.ts'
 import type { Animated } from '../../lib/animation/Animated.ts'
 import { TravelingWave } from '../../lib/animation/TravellingWave.ts'
 import { Wave } from '../../lib/animation/Wave.ts'
 import { range } from '../../lib/math/iteration/range.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
-import {
-  BONE_STYLE,
-  skull,
-  skull_jaw,
-  SKULL_JAW_STYLES,
-  SKULL_STYLES,
-  tailbone,
-  vertebra,
-} from '../../lib/motifs/skull.ts'
+import { BONE_STYLE, skull, skull_jaw, tailbone, vertebra } from '../../lib/motifs/skull.ts'
 import type { Circle } from '../../lib/primitives/Circle.ts'
 import type { Drawable } from '../../lib/primitives/Drawable.ts'
 import type { DrawingLibrary } from '../../lib/primitives/DrawingLibrary.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
 import { group, style, xform } from '../../lib/primitives/shorthand.ts'
-import { StyleLayers } from '../../lib/primitives/StyleLayers.ts'
 import type { TransformationOp } from '../../lib/primitives/TransformationOp.ts'
 
 export interface SpineWaveOptions {
@@ -42,7 +32,7 @@ export class SpineWave implements Animated, Drawable {
     this.unit_circle = unit_circle
     this.spacing = options.spacing
 
-    const head = new StyleLayers(SKULL_STYLES, skull(unit_circle))
+    const head = skull(unit_circle)
 
     this.jaw_wave = Wave.sine({
       amp: (3 / 8) * unit_circle.radius,
@@ -55,7 +45,7 @@ export class SpineWave implements Animated, Drawable {
       freq: 0.75,
     })
 
-    const jaw_primitive = new StyleLayers(SKULL_JAW_STYLES, skull_jaw(unit_circle))
+    const jaw_primitive = skull_jaw(unit_circle)
     this.jaw = xform(Rigid.IDENTITY, jaw_primitive) as TransformationOp
 
     const vertebra_primitive = style(BONE_STYLE, vertebra(unit_circle))

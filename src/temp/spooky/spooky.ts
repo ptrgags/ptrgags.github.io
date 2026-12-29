@@ -38,7 +38,6 @@ import {
   tailbone,
   vertebra,
 } from '../../lib/motifs/skull.ts'
-import { ArcConvention, NumberLineArcs } from '../../pattern/number-line-arcs/NumberLineArcs.ts'
 
 class TEMPLATE implements SceneP5 {
   primitive: Drawable
@@ -79,11 +78,8 @@ function skull_stamp(): Drawable {
 
   return group(
     style(Style.flat(Color.CYAN), SKULL_CIRCLE),
-    new StyleLayers(SKULL_STYLES, skull(SKULL_CIRCLE)),
-    xform(
-      Rigid.translation(new Direction2P(128, 128)),
-      new StyleLayers(SKULL_JAW_STYLES, skull_jaw(SKULL_CIRCLE)),
-    ),
+    skull(SKULL_CIRCLE),
+    xform(Rigid.translation(new Direction2P(128, 128)), skull_jaw(SKULL_CIRCLE)),
     xform(
       Rigid.translation(new Direction2P(128, 128 + 32 + 8)),
       style(BONE_STYLE, vertebra(SKULL_CIRCLE)),
