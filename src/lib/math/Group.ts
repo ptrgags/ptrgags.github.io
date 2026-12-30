@@ -6,6 +6,9 @@ export interface GroupOps<G> {
   inv(g: G): G
 }
 
+/**
+ * @deprecated superceded by the class in abstract
+ */
 export class Group<G> {
   ops: GroupOps<G>
 
