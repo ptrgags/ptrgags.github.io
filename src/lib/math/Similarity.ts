@@ -51,6 +51,10 @@ export class Similarity
     return new Similarity({ a: Complex.from_polar(scale, rotation_angle) })
   }
 
+  static spiral_n(scale: number, n: number): Similarity {
+    return new Similarity({ a: Complex.from_polar(scale, (2 * Math.PI) / n) })
+  }
+
   static reflection(theta: number): Similarity {
     return new Similarity({ flip: true, a: Complex.from_polar(1, theta) })
   }
