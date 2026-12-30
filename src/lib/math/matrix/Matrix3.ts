@@ -80,6 +80,16 @@ export class Matrix3 {
     return new Matrix3(result)
   }
 
+  scale(k: number): Matrix3 {
+    const result = zeros3()
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        result[i][j] = k * this.values[i][j]
+      }
+    }
+    return new Matrix3(result)
+  }
+
   mul(other: Matrix3): Matrix3 {
     const result = zeros3()
     for (let i = 0; i < N; i++) {

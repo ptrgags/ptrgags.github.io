@@ -46,6 +46,16 @@ export class Matrix4 {
     return new Matrix4(result)
   }
 
+  scale(k: number): Matrix4 {
+    const result = zeros4()
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        result[i][j] = k * this.values[i][j]
+      }
+    }
+    return new Matrix4(result)
+  }
+
   mul(other: Matrix4): Matrix4 {
     const result = zeros4()
     for (let i = 0; i < N; i++) {
