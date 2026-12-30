@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { VectorSpace } from '../math/vector/VectorSpace.ts'
+import { default_match } from './default_match.ts'
 
 export interface VectorTestOptions<V> {
   // If the default expect(actual).toEqual(expected) won't work for type
@@ -29,10 +30,6 @@ export interface VectorTestOptions<V> {
   sum: [V[], V]
   // (vectors, expected_centroid)
   centroid: [V[], V]
-}
-
-function default_match<V>(actual: V, expected: V): void {
-  expect(actual).toEqual(expected)
 }
 
 /**

@@ -11,6 +11,7 @@ declare module 'vitest' {
     toBeLineSegment: (expected: T) => R
     toBeRect: (expected: T) => R
     toBeRigid: (expected: T) => R
+    toBeSimilarity: (expected: T) => R
     toBeBezier: (expected: T) => R
 
     // 2D Projective Geometric Algebra matchers

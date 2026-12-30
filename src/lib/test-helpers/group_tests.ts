@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import type { Group } from '../math/Group'
+import { default_match } from './default_match.ts'
 
 export interface GroupTestOptions<G> {
+  // If the default expect(actual).toEqual(expected) won't work, override it here
+  match?: (actual: G, expected: G) => void
   label: string
   group: Group<G>
   associativity: [G, G, G, G]
@@ -22,6 +25,7 @@ export interface GroupTestOptions<G> {
 
 export function group_tests<G>(options: GroupTestOptions<G>) {
   const group = options.group
+  const match = options.match ?? default_match<G>
 
   describe(`Group for ${options.label}`, () => {
     it('mul() is associative', () => {
@@ -30,8 +34,8 @@ export function group_tests<G>(options: GroupTestOptions<G>) {
       const ab_c = group.mul(group.mul(a, b), c)
       const a_bc = group.mul(a, group.mul(b, c))
 
-      expect(group.equals(ab_c, a_bc)).toBe(true)
-      expect(group.equals(ab_c, expected)).toBe(true)
+      match(ab_c, a_bc)
+      match(ab_c, expected)
     })
 
     it('identity() is the group identity', () => {
@@ -40,8 +44,8 @@ export function group_tests<G>(options: GroupTestOptions<G>) {
 
       const id_g = group.mul(id, g)
       const g_id = group.mul(g, id)
-      expect(group.equals(id_g, g_id)).toBe(true)
-      expect(group.equals(id_g, g)).toBe(true)
+      match(id_g, g_id)
+      match(id_g, g)
     })
 
     it('inv() computes the inverse of an element', () => {
@@ -49,7 +53,7 @@ export function group_tests<G>(options: GroupTestOptions<G>) {
 
       const result = group.inv(g)
 
-      expect(group.equals(result, expected)).toBe(true)
+      match(result, expected)
     })
 
     it('inv() obeys inverse law', () => {
@@ -60,8 +64,8 @@ export function group_tests<G>(options: GroupTestOptions<G>) {
       const inv_g = group.mul(result, g)
 
       // check that gg^-1 = I = g^-1g
-      expect(group.equals(g_inv, inv_g)).toBe(true)
-      expect(group.equals(g_inv, group.identity())).toBe(true)
+      match(g_inv, inv_g)
+      match(g_inv, group.identity())
     })
 
     it('inv() of product is the reversed inverse of parts', () => {
@@ -70,8 +74,8 @@ export function group_tests<G>(options: GroupTestOptions<G>) {
       const b_inv_a_inv = group.mul(group.inv(b), group.inv(a))
       const ab_inv = group.inv(group.mul(a, b))
 
-      expect(group.equals(b_inv_a_inv, ab_inv)).toBe(true)
-      expect(group.equals(ab_inv, expected)).toBe(true)
+      match(b_inv_a_inv, ab_inv)
+      match(ab_inv, expected)
     })
 
     it('diff() returns ab^-1', () => {
@@ -79,7 +83,7 @@ export function group_tests<G>(options: GroupTestOptions<G>) {
 
       const result = group.diff(a, b)
 
-      expect(group.equals(result, expected)).toBe(true)
+      match(result, expected)
     })
 
     it('sandwich() returns aba^-1', () => {
@@ -87,7 +91,7 @@ export function group_tests<G>(options: GroupTestOptions<G>) {
 
       const result = group.sandwich(a, b)
 
-      expect(group.equals(result, expected)).toBe(true)
+      match(result, expected)
     })
 
     it('commutator() returns aba^-1b^-1', () => {
@@ -95,7 +99,7 @@ export function group_tests<G>(options: GroupTestOptions<G>) {
 
       const result = group.commutator(a, b)
 
-      expect(group.equals(result, expected)).toBe(true)
+      match(result, expected)
     })
 
     if (options.abelian) {
@@ -104,8 +108,8 @@ export function group_tests<G>(options: GroupTestOptions<G>) {
         const ab = group.mul(a, b)
         const ba = group.mul(b, a)
 
-        expect(group.equals(ab, ba)).toBe(true)
-        expect(group.equals(ab, expected)).toBe(true)
+        match(ab, ba)
+        match(ab, expected)
       })
     }
   })
