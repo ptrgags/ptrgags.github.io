@@ -35,7 +35,7 @@ interface BaseOptions<G> {
 }
 
 // Additional tests for non-commutative groups
-export interface NonCommutativeOptions<G> extends BaseOptions<G> {
+export interface NonCommutativeGroupOptions<G> extends BaseOptions<G> {
   sandwich: {
     a: G
     b: G
@@ -48,7 +48,7 @@ export interface NonCommutativeOptions<G> extends BaseOptions<G> {
   }
 }
 
-export interface CommutativeOptions<G> extends BaseOptions<G> {
+export interface CommutativeGroupOptions<G> extends BaseOptions<G> {
   // For abelian groups, ab = ba
   // this data will also be used to check that:
   // - a sandwich b = b
@@ -105,7 +105,7 @@ function basic_tests<G>(group: Group<G>, match: (a: G, b: G) => void, options: B
 function non_commutative_tests<G>(
   group: Group<G>,
   match: (a: G, b: G) => void,
-  options: NonCommutativeOptions<G>,
+  options: NonCommutativeGroupOptions<G>,
 ) {
   describe(`Commutative Group for ${options.label}`, () => {
     it('sandwich() returns aba^-1', () => {
@@ -128,7 +128,7 @@ function non_commutative_tests<G>(
 function commutative_tests<G>(
   group: Group<G>,
   match: (a: G, b: G) => void,
-  options: CommutativeOptions<G>,
+  options: CommutativeGroupOptions<G>,
 ) {
   describe(`Abelian Group for ${options.label}`, () => {
     const { a, b, ab: expected_ab } = options.commutativity
@@ -157,7 +157,9 @@ function commutative_tests<G>(
   })
 }
 
-export function group_tests<G>(options: CommutativeOptions<G> | NonCommutativeOptions<G>) {
+export function group_tests<G>(
+  options: CommutativeGroupOptions<G> | NonCommutativeGroupOptions<G>,
+) {
   const group = options.group
   const default_match = (a: G, b: G) => expect(a).toEqual(b)
   const match = options.match ?? default_match

@@ -35,12 +35,16 @@ export class Ring<R> {
     return this.ops.zero()
   }
 
-  one(): R {
-    return this.ops.one()
+  add(a: R, b: R): R {
+    return this.ops.add(a, b)
   }
 
   sub(a: R, b: R): R {
     return this.ops.add(a, this.ops.neg(b))
+  }
+
+  one(): R {
+    return this.ops.one()
   }
 
   mul(a: R, b: R): R {
