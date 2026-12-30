@@ -3,13 +3,20 @@ import { is_vec2, VSVec2, type Vec2 } from '../math/vector/Vec2.ts'
 import { diff_float_property, format_diff } from './diff_properties.ts'
 import { is_vec3, type Vec3 } from '../math/vector/Vec3.ts'
 
-export function diff_vec2(diffs: string[], received: unknown, expected: unknown): string[] {
+export function diff_vec2(
+  diffs: string[],
+  received: unknown,
+  expected: unknown,
+  label?: string,
+): string[] {
   if (!is_vec2(received)) {
     diffs.push(`received is not a vec2: ${received}`)
   }
 
-  diff_float_property(diffs, received, expected, 'x')
-  diff_float_property(diffs, received, expected, 'y')
+  const prefix = label ? `${label}: ` : ''
+
+  diff_float_property(diffs, received, expected, 'x', `${prefix}x`)
+  diff_float_property(diffs, received, expected, 'y', `${prefix}y`)
 
   return diffs
 }
