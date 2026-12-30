@@ -26,4 +26,8 @@ vector_space_tests({
   combo: [[1, 0.5, -3], [vec2(1, 2), vec2(-3, 4), vec2(5, -6)], vec2(-15.5, 22)],
   sum: [[vec2(1, 2), vec2(2, 3), vec2(3, 1)], { x: 6, y: 6 }],
   centroid: [[vec2(1, 2), vec2(2, 3), vec2(3, 1)], vec2(2, 2)],
+  lerp: [
+    [vec2(-1, 0), vec2(3, 4)],
+    [vec2(-5, -4), vec2(2, 3), vec2(7, 8)],
+  ],
 })
