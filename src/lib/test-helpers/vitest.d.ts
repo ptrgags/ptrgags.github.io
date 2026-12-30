@@ -20,6 +20,7 @@ declare module 'vitest' {
     toBePoint2P: (expected: T) => R
     toBeDirection2P: (expected: T) => R
     toBeLine2P: (expected: T) => R
+    toBeVersor2P: (expected: T) => R
 
     // 3D Projective Geometric Algebra matchers
     toBeEven3P: (expected: T) => R
