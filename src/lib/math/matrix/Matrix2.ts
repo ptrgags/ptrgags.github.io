@@ -3,7 +3,7 @@ import { is_nearly } from '../is_nearly.ts'
 export type Row2 = [number, number]
 export type RowMajor2 = [Row2, Row2]
 
-function zeros(): RowMajor2 {
+function zeros2(): RowMajor2 {
   return [
     [0, 0],
     [0, 0],
@@ -23,13 +23,27 @@ export class Matrix2 implements Matrix2 {
   }
 
   mul(other: Matrix2): Matrix2 {
-    // c[i][j] = sum_k a[i][k] * b[k][i]
-    throw new Error('not implemented')
+    const result = zeros2()
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; i < N; i++) {
+        let sum = 0
+        for (let k = 0; k < N; k++) {
+          sum += this.values[i][k] * other.values[k][j]
+        }
+        result[i][j] = sum
+      }
+    }
+    return new Matrix2(result)
   }
 
   transpose(): Matrix2 {
-    // b[i][j] = a[j][i]
-    throw new Error('not implemented')
+    const result = zeros2()
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        result[i][j] = this.values[j][i]
+      }
+    }
+    return new Matrix2(result)
   }
 
   det(): number {
@@ -41,13 +55,17 @@ export class Matrix2 implements Matrix2 {
     return a * d - b * c
   }
 
+  is_invertible(): boolean {
+    return !is_nearly(this.det(), 0)
+  }
+
   equals(other: Matrix2): boolean {
     return this.values.every((row, i) => {
       row.every((x, j) => is_nearly(x, other.values[i][j]))
     })
   }
 
-  static readonly ZERO = new Matrix2(zeros())
+  static readonly ZERO = new Matrix2(zeros2())
 
   static readonly IDENTITY = new Matrix2([
     [1, 0],

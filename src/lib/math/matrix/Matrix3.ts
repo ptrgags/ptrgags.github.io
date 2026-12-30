@@ -1,7 +1,16 @@
 import { is_nearly } from '../is_nearly.ts'
+import type { Matrix2 } from './Matrix2.ts'
 
 export type Row3 = [number, number, number]
 export type RowMajor3 = [Row3, Row3, Row3]
+
+function zeros3(): RowMajor3 {
+  return [
+    [0, 0, 0],
+    [0, 0, 0],
+    [0, 0, 0],
+  ]
+}
 
 // Exposed so it can be used in Matrix4 version
 export function det3(
@@ -40,23 +49,55 @@ export function det3(
   )
 }
 
+const N = 3
+
 export class Matrix3 {
   values: RowMajor3
   constructor(values: RowMajor3) {
     this.values = values
   }
 
+  static from_mat2(mat2: Matrix2): Matrix3 {
+    const [
+      [a, b], //
+      [c, d], //
+    ] = mat2.values
+
+    return new Matrix3([
+      [a, b, 0],
+      [c, d, 0],
+      [0, 0, 1],
+    ])
+  }
+
   add(other: Matrix3): Matrix3 {
-    throw new Error('not implemented')
+    const result = zeros3()
+
+    return new Matrix3(result)
   }
 
   mul(other: Matrix3): Matrix3 {
-    // c[i][j] = sum_k a[i][k] * b[k][i]
-    throw new Error('not implemented')
+    const result = zeros3()
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; i < N; i++) {
+        let sum = 0
+        for (let k = 0; k < N; k++) {
+          sum += this.values[i][k] * other.values[k][j]
+        }
+        result[i][j] = sum
+      }
+    }
+    return new Matrix3(result)
   }
 
   transpose(): Matrix3 {
-    throw new Error('not implemented')
+    const result = zeros3()
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        result[i][j] = this.values[j][i]
+      }
+    }
+    return new Matrix3(result)
   }
 
   det(): number {
@@ -69,17 +110,17 @@ export class Matrix3 {
     return det3(a, b, c, d, e, f, g, h, i)
   }
 
+  is_invertible(): boolean {
+    return !is_nearly(this.det(), 0)
+  }
+
   equals(other: Matrix3): boolean {
     return this.values.every((row, i) => {
       row.every((x, j) => is_nearly(x, other.values[i][j]))
     })
   }
 
-  static readonly ZERO = new Matrix3([
-    [0, 0, 0],
-    [0, 0, 0],
-    [0, 0, 0],
-  ])
+  static readonly ZERO = new Matrix3(zeros3())
 
   static readonly IDENTITY = new Matrix3([
     [1, 0, 0],
