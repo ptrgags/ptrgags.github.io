@@ -3,7 +3,7 @@ import { monoid_tests, type MonoidTestOptions } from './monoid_tests.ts'
 import type { Ring } from './Ring.ts'
 import { describe, expect, it } from 'vitest'
 
-interface RingOptions<R> {
+interface RingTestOptions<R> {
   match?: (a: R, b: R) => void
   label: string
   ring: Ring<R>
@@ -29,12 +29,12 @@ interface RingOptions<R> {
   }
 }
 
-export function ring_tests<R>(options: RingOptions<R>) {
+export function ring_tests<R>(options: RingTestOptions<R>) {
   const ring = options.ring
   const default_match = (a: R, b: R) => expect(a).toEqual(b)
   const match = options.match ?? default_match
 
-  // (R, +, 0) is an additive group
+  // (R, +, 0) is an Abelian group
   group_tests({
     ...options.add,
     label: `(${options.label}, +)`,
@@ -42,10 +42,10 @@ export function ring_tests<R>(options: RingOptions<R>) {
     group: ring.add_group,
   })
 
-  // (R - {0}, *, 1) is a monoid
+  // (R - {0}, *, 1) is a monoid (not necessarily commutative)
   monoid_tests({
     ...options.mul,
-    label: `(${options.label}, *)`,
+    label: `(${options.label} - {0}, *)`,
     match: options.match,
     monoid: ring.mul_monoid,
   })
