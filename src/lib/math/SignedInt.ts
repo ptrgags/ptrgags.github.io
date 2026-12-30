@@ -1,3 +1,4 @@
+import { Ring } from './abstract/Ring.ts'
 import { mod } from './mod.ts'
 
 /**
@@ -18,6 +19,13 @@ function assert_moduli_match(mod_a: number, mod_b: number, label: string) {
   }
 }
 
+/**
+ * A signed integer with modulus possible values. This is very similar
+ * to UnsignedInt, but values are reduced so about half are negative.
+ *
+ * This works for arbitrary n, not just powers of two like usual integer
+ * types in programming
+ */
 export class SignedInt {
   value: number
   modulus: number
@@ -55,4 +63,19 @@ export class SignedInt {
     const value = reduce_signed(this.value * other.value, this.modulus)
     return new SignedInt(value, this.modulus)
   }
+}
+
+/**
+ * (SignedInt(n), +, *) form a mathematical ring
+ * @param modulus Modulus to determine where the integers loop around
+ * @returns the ring of signed integers with n distinct values
+ */
+export function int_ring(modulus: number): Ring<SignedInt> {
+  return new Ring({
+    add: (a, b) => a.add(b),
+    one: () => SignedInt.one(modulus),
+    neg: (r) => r.neg(),
+    mul: (a, b) => a.mul(b),
+    zero: () => SignedInt.zero(modulus),
+  })
 }

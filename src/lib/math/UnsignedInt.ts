@@ -1,3 +1,4 @@
+import { Ring } from './abstract/Ring.ts'
 import { mod } from './mod.ts'
 
 function assert_moduli_match(mod_a: number, mod_b: number, label: string) {
@@ -6,6 +7,9 @@ function assert_moduli_match(mod_a: number, mod_b: number, label: string) {
   }
 }
 
+/**
+ * Integers modulo m, which is also like an unsigned integer (albeit more general)
+ */
 export class UnsignedInt {
   value: number
   modulus: number
@@ -43,4 +47,19 @@ export class UnsignedInt {
     const value = mod(this.value * other.value, this.modulus)
     return new UnsignedInt(value, this.modulus)
   }
+}
+
+/**
+ * (UnsignedInt(n), +, *) form a mathematical ring
+ * @param modulus Modulus to determine where the integers loop around
+ * @returns the ring of signed integers with n distinct values
+ */
+export function uint_ring(modulus: number): Ring<UnsignedInt> {
+  return new Ring({
+    add: (a, b) => a.add(b),
+    one: () => UnsignedInt.one(modulus),
+    neg: (r) => r.neg(),
+    mul: (a, b) => a.mul(b),
+    zero: () => UnsignedInt.zero(modulus),
+  })
 }
