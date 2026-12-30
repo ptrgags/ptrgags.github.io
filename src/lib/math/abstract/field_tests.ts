@@ -36,7 +36,7 @@ export function field_tests<F>(options: FieldTestOptions<F>) {
   // (R - {0}, *, 1) is also a commutative group
   group_tests({
     ...options.mul,
-    label: `(${options.mul} - {0}, *)`,
+    label: `(${options.label} - {0}, *)`,
     group: field.mul_group,
   })
 
