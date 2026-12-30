@@ -307,18 +307,19 @@ export class DrawPDF implements DrawingLibrary {
     this.text_style_stack.pop()
   }
 
-  begin_xform_rigid(
-    translation_x: number,
-    translation_y: number,
+  begin_xform_similarity(
+    translation: Vec2,
     rotation: number,
+    scale_factor: number,
     flip_y: boolean,
   ): void {
+    const { x, y } = translation
     const scale_y = flip_y ? -1 : 1
     this.page.pushOperators(
       pushGraphicsState(),
-      translate(translation_x, translation_y),
+      translate(x, y),
       rotateRadians(rotation),
-      scale(1, scale_y),
+      scale(scale_factor, scale_factor * scale_y),
     )
   }
 

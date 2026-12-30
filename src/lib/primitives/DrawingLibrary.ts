@@ -109,18 +109,13 @@ export interface DrawingLibrary {
   end_text_style(): void
 
   /**
-   * Start applying a Rigid transformation.
-   * @param translation_x x-coordinate of translation
-   * @param translation_y y-coordinate of translation
+   * Start applying a similarity transformation
+   * @param translation Translation amount
    * @param rotation Angle of rotation in radians
+   * @param scale Scale factor != 1
    * @param flip_y If true, flip the y-coordinate
    */
-  begin_xform_rigid(
-    translation_x: number,
-    translation_y: number,
-    rotation: number,
-    flip_y: boolean,
-  ): void
+  begin_xform_similarity(translation: Vec2, rotation: number, scale: number, flip_y: boolean): void
 
   /**
    * Finish applying the most recent transformation
