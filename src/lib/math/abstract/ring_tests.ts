@@ -19,7 +19,7 @@ interface RingTestOptions<R> {
     // expected_value of a(b + c) = ab + ac
     ab_plus_ac: R
     // expected_value of (b + c)a = ba + ca
-    ba_plus_bc: R
+    ba_plus_ca: R
   }
   commutator: {
     a: R
@@ -66,7 +66,7 @@ export function ring_tests<R>(options: RingTestOptions<R>) {
     })
 
     it('right multiplication distributes over addition', () => {
-      const { a, b, c, ba_plus_bc } = options.distributivity
+      const { a, b, c, ba_plus_ca: ba_plus_bc } = options.distributivity
 
       // compute (b + c)a
       const b_plus_c = ring.add(b, c)

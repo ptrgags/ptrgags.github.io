@@ -51,7 +51,7 @@ ring_tests({
     c: 5,
     // 4(-2 + 5) = 4(3) = 12
     ab_plus_ac: 12,
-    ba_plus_bc: 12,
+    ba_plus_ca: 12,
   },
   commutator: {
     a: 4,
