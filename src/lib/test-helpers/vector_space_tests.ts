@@ -31,6 +31,10 @@ export interface VectorTestOptions<V> {
   centroid: [V[], V]
 }
 
+function default_match<V>(actual: V, expected: V): void {
+  expect(actual).toEqual(expected)
+}
+
 /**
  * Set up vector space tests for a specific type following the VS axioms
  * @see {@link https://mathworld.wolfram.com/VectorSpace.html | Worlfram MathWorld: VectorSpace}

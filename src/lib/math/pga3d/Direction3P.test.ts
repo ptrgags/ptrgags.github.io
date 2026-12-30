@@ -32,6 +32,7 @@ describe('Direction3P', () => {
 
 // see interface definition
 vector_space_tests({
+  match_vectors: (a, b) => expect(a).toBeDirection3P(b),
   label: 'Direction3P',
   vector_space: VS3P,
   add_commutativity: [
