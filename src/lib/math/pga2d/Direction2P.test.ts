@@ -359,6 +359,7 @@ describe('Direction2P', () => {
 
 // see interface definition
 vector_space_tests({
+  match_vectors: (a, b) => expect(a).toBeDirection2P(b),
   label: 'Direction2P',
   vector_space: VS2P,
   add_commutativity: [
