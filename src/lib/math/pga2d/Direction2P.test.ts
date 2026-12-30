@@ -394,4 +394,8 @@ vector_space_tests({
     [new Direction2P(1, 2), new Direction2P(2, 3), new Direction2P(3, 1)],
     new Direction2P(2, 2),
   ],
+  lerp: [
+    [new Direction2P(-1, 0), new Direction2P(3, 4)],
+    [new Direction2P(-5, -4), new Direction2P(2, 3), new Direction2P(7, 8)],
+  ],
 })

@@ -98,4 +98,10 @@ export class VectorSpace<V> {
     }
     return result
   }
+
+  lerp(a: V, b: V, t: number): V {
+    const a_term = this.ops.scale(1 - t, a)
+    const b_term = this.ops.scale(t, b)
+    return this.ops.add(a_term, b_term)
+  }
 }

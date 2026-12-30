@@ -194,4 +194,8 @@ vector_space_tests({
   ],
   sum: [[new Complex(1, 2), new Complex(2, 3), new Complex(3, 1)], new Complex(6, 6)],
   centroid: [[new Complex(1, 2), new Complex(2, 3), new Complex(3, 1)], new Complex(2, 2)],
+  lerp: [
+    [new Complex(-1, 0), new Complex(3, 4)],
+    [new Complex(-5, -4), new Complex(2, 3), new Complex(7, 8)],
+  ],
 })

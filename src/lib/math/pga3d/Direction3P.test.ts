@@ -72,4 +72,8 @@ vector_space_tests({
     [new Direction3P(1, 2, -2), new Direction3P(2, 3, 2), new Direction3P(3, 1, 0)],
     new Direction3P(2, 2, 0),
   ],
+  lerp: [
+    [new Direction3P(-1, 0, -10), new Direction3P(3, 4, -6)],
+    [new Direction3P(-5, -4, -14), new Direction3P(2, 3, -7), new Direction3P(7, 8, -2)],
+  ],
 })
