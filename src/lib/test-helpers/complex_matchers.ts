@@ -3,7 +3,12 @@ import { custom_equality_matcher } from './matchermaking'
 import { Complex } from '../math/complex/Complex'
 import { diff_float_property } from './diff_properties'
 
-function diff_complex(diffs: string[], received: unknown, expected: unknown): string[] {
+export function diff_complex(
+  diffs: string[],
+  received: unknown,
+  expected: unknown,
+  label?: string,
+): string[] {
   if (!(received instanceof Complex)) {
     diffs.push(`received is not a Complex object: ${received}`)
     return diffs
@@ -11,8 +16,9 @@ function diff_complex(diffs: string[], received: unknown, expected: unknown): st
 
   diffs.push(`${received} | ${expected}`)
 
-  diff_float_property(diffs, received, expected, 'real')
-  diff_float_property(diffs, received, expected, 'imag')
+  const prefix = label ? `${label}: ` : ''
+  diff_float_property(diffs, received, expected, 'real', `${prefix}real`)
+  diff_float_property(diffs, received, expected, 'imag', `${prefix}imag`)
 
   return diffs
 }
