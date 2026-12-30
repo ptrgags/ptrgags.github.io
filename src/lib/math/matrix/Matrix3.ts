@@ -72,7 +72,11 @@ export class Matrix3 {
 
   add(other: Matrix3): Matrix3 {
     const result = zeros3()
-
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        result[i][j] = this.values[i][j] + other.values[i][j]
+      }
+    }
     return new Matrix3(result)
   }
 

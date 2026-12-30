@@ -19,7 +19,13 @@ export class Matrix2 implements Matrix2 {
   }
 
   add(other: Matrix2): Matrix2 {
-    throw new Error('not implemented')
+    const result = zeros2()
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        result[i][j] = this.values[i][j] + other.values[i][j]
+      }
+    }
+    return new Matrix2(result)
   }
 
   mul(other: Matrix2): Matrix2 {

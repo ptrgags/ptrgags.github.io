@@ -37,7 +37,13 @@ export class Matrix4 {
   }
 
   add(other: Matrix4): Matrix4 {
-    throw new Error('not implemented')
+    const result = zeros4()
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        result[i][j] = this.values[i][j] + other.values[i][j]
+      }
+    }
+    return new Matrix4(result)
   }
 
   mul(other: Matrix4): Matrix4 {
