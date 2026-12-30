@@ -21,6 +21,12 @@ interface RingOptions<R> {
     // expected_value of (b + c)a = ba + ca
     ba_plus_bc: R
   }
+  commutator: {
+    a: R
+    b: R
+    // ab - ba
+    commutator: R
+  }
 }
 
 export function ring_tests<R>(options: RingOptions<R>) {
@@ -71,6 +77,14 @@ export function ring_tests<R>(options: RingOptions<R>) {
 
       match(bc_a, right_distrib)
       match(bc_a, ba_plus_bc)
+    })
+
+    it('commutator computes ab-ba', () => {
+      const { a, b, commutator } = options.commutator
+
+      const result = ring.commutator(a, b)
+
+      match(result, commutator)
     })
   })
 }
