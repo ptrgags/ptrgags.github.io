@@ -1,3 +1,4 @@
+import { Ring } from '../abstract/Ring.ts'
 import { is_nearly } from '../is_nearly.ts'
 import { det3, Matrix3 } from './Matrix3.ts'
 
@@ -54,6 +55,10 @@ export class Matrix4 {
       }
     }
     return new Matrix4(result)
+  }
+
+  neg(): Matrix4 {
+    return this.scale(-1)
   }
 
   mul(other: Matrix4): Matrix4 {
@@ -118,3 +123,11 @@ export class Matrix4 {
     [0, 0, 0, 1],
   ])
 }
+
+export const RMatrix4 = new Ring<Matrix4>({
+  add: (a, b) => a.add(b),
+  zero: () => Matrix4.ZERO,
+  neg: (a) => a.neg(),
+  mul: (a, b) => a.mul(b),
+  one: () => Matrix4.IDENTITY,
+})
