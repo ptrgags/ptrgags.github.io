@@ -2,6 +2,9 @@ import { describe, it, expect } from 'vitest'
 import type { VectorSpace } from '../math/vector/VectorSpace.ts'
 
 export interface VectorTestOptions<V> {
+  // If the default expect(actual).toEqual(expected) won't work for type
+  // V, you can override it here.
+  match_vectors?: (actual: V, expected: V) => void
   label: string
   vector_space: VectorSpace<V>
   // (a, b, expected_sum)
@@ -35,6 +38,7 @@ export interface VectorTestOptions<V> {
  */
 export function vector_space_tests<V>(options: VectorTestOptions<V>) {
   const vs = options.vector_space
+  const match = options.match_vectors ?? default_match<V>
 
   describe(`Vector Space for ${options.label}`, () => {
     it('addition is commutative', () => {
@@ -43,8 +47,8 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
       const ab = vs.add(a, b)
       const ba = vs.add(b, a)
 
-      expect(vs.equals(ab, ba)).toBe(true)
-      expect(vs.equals(ab, expected_sum)).toBe(true)
+      match(ab, ba)
+      match(ab, expected_sum)
     })
 
     it('addition is associative', () => {
@@ -53,8 +57,8 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
       const ab_c = vs.add(vs.add(a, b), c)
       const a_bc = vs.add(a, vs.add(b, c))
 
-      expect(vs.equals(ab_c, a_bc)).toBe(true)
-      expect(vs.equals(ab_c, expected_sum)).toBe(true)
+      match(ab_c, a_bc)
+      match(ab_c, expected_sum)
     })
 
     it('zero() is the additive identity', () => {
@@ -63,7 +67,7 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
 
       const result = vs.add(zero, a)
 
-      expect(vs.equals(result, a)).toBe(true)
+      match(result, a)
     })
 
     it('neg() returns additive inverse', () => {
@@ -71,7 +75,7 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
 
       const result = vs.neg(a)
 
-      expect(vs.equals(result, expected_neg)).toBe(true)
+      match(result, expected_neg)
     })
 
     it('neg() returns additive inverse', () => {
@@ -81,7 +85,7 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
       const sum = vs.add(a, result)
 
       // a + (-a) = 0
-      expect(vs.equals(sum, vs.zero())).toBe(true)
+      match(sum, vs.zero())
     })
 
     it('sub is the same as adding neg', () => {
@@ -90,8 +94,8 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
       const result_sub = vs.sub(a, b)
       const result_a_neg_b = vs.add(a, vs.neg(b))
 
-      expect(vs.equals(result_sub, result_a_neg_b)).toBe(true)
-      expect(vs.equals(result_sub, expected_diff)).toBe(true)
+      match(result_sub, result_a_neg_b)
+      match(result_sub, expected_diff)
     })
 
     it('scalar multiplication is associative', () => {
@@ -100,8 +104,8 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
       const r_sv = vs.scale(r, vs.scale(s, v))
       const rs_v = vs.scale(r * s, v)
 
-      expect(vs.equals(r_sv, rs_v)).toBe(true)
-      expect(vs.equals(r_sv, expected)).toBe(true)
+      match(r_sv, rs_v)
+      match(r_sv, expected)
     })
 
     it('scalar multiplciation distributes over addition', () => {
@@ -110,8 +114,8 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
       const r_ab = vs.scale(r, vs.add(a, b))
       const ra_rb = vs.add(vs.scale(r, a), vs.scale(r, b))
 
-      expect(vs.equals(r_ab, ra_rb)).toBe(true)
-      expect(vs.equals(r_ab, expected_sum)).toBe(true)
+      match(r_ab, ra_rb)
+      match(r_ab, expected_sum)
     })
 
     it('1 is the scalar identity', () => {
@@ -119,7 +123,7 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
 
       const result = vs.scale(1, v)
 
-      expect(vs.equals(result, v)).toBe(true)
+      match(result, v)
     })
 
     it('combo computes a linear combination', () => {
@@ -127,7 +131,7 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
 
       const result = vs.combo(weights, vectors)
 
-      expect(vs.equals(result, expected_sum)).toBe(true)
+      match(result, expected_sum)
     })
 
     it('sum() adds vectors', () => {
@@ -135,7 +139,7 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
 
       const result = vs.sum(vectors)
 
-      expect(vs.equals(result, expected_sum)).toBe(true)
+      match(result, expected_sum)
     })
 
     it('centroid() computes centroid', () => {
