@@ -6,7 +6,7 @@ import { Ring } from '../abstract/Ring.ts'
 export const RInteger = new Ring<number>({
   add: (a, b) => a + b,
   zero: () => 0,
-  neg: (r) => r,
+  neg: (r) => -r,
 
   mul: (a, b) => a * b,
   one: () => 1,
