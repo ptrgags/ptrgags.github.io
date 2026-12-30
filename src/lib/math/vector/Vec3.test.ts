@@ -1,7 +1,9 @@
+import { expect } from 'vitest'
 import { vector_space_tests } from '../../test-helpers/vector_space_tests.ts'
 import { vec3, VSVec3 } from './Vec3.ts'
 
 vector_space_tests({
+  match_vectors: (a, b) => expect(a).toBeVec3(b),
   label: 'Vec3',
   vector_space: VSVec3,
   add_commutativity: [
@@ -26,4 +28,8 @@ vector_space_tests({
   combo: [[1, 0.5, -3], [vec3(1, 2, 5), vec3(-3, 4, 10), vec3(5, -6, 2)], vec3(-15.5, 22, 4)],
   sum: [[vec3(1, 2, 3), vec3(2, 3, 1), vec3(3, 1, 2)], vec3(6, 6, 6)],
   centroid: [[vec3(1, 2, 3), vec3(2, 3, 1), vec3(3, 1, 2)], vec3(2, 2, 2)],
+  lerp: [
+    [vec3(-1, 0, -10), vec3(3, 4, -6)],
+    [vec3(-5, -4, -14), vec3(2, 3, -7), vec3(7, 8, -2)],
+  ],
 })

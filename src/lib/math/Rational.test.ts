@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { Rational } from './Rational'
+import { FRational, Rational } from './Rational'
+import { field_tests } from './abstract/field_tests.ts'
 
 describe('Rational', () => {
   describe('constructor', () => {
@@ -440,4 +441,79 @@ describe('Rational', () => {
       expect(result).toEqual(expected)
     })
   })
+})
+
+field_tests({
+  label: 'Rational',
+  field: FRational,
+  add: {
+    commutativity: {
+      a: new Rational(3, 5),
+      b: new Rational(4, 5),
+      ab: new Rational(7, 5),
+    },
+    associativity: {
+      a: new Rational(1, 5),
+      b: new Rational(4, 5),
+      c: new Rational(2, 5),
+      abc: new Rational(7, 5),
+    },
+    identity: {
+      a: new Rational(4, 5),
+    },
+    inverse: {
+      a: new Rational(-2, 4),
+      inverse: new Rational(2, 4),
+    },
+    inv_product: {
+      a: new Rational(1, 4),
+      b: new Rational(-8, 2),
+      inv_product: new Rational(15, 4),
+    },
+    diff: {
+      a: new Rational(3, 4),
+      b: new Rational(1, 4),
+      diff: new Rational(1, 2),
+    },
+  },
+  mul: {
+    commutativity: {
+      a: new Rational(4, 2),
+      b: new Rational(2, 3),
+      ab: new Rational(8, 6),
+    },
+    associativity: {
+      a: new Rational(1, 2),
+      b: new Rational(2, 3),
+      c: new Rational(3, 4),
+      abc: new Rational(1, 4),
+    },
+    identity: {
+      a: new Rational(4, 5),
+    },
+    inverse: {
+      a: new Rational(4, 7),
+      inverse: new Rational(7, 4),
+    },
+    inv_product: {
+      a: new Rational(4, 7),
+      b: new Rational(1, 2),
+      inv_product: new Rational(7, 2),
+    },
+    diff: {
+      a: new Rational(3, 4),
+      b: new Rational(7, 4),
+      diff: new Rational(3, 7),
+    },
+  },
+  distributivity: {
+    a: new Rational(3, 4),
+    b: new Rational(-3, 8),
+    c: new Rational(5, 2),
+    // 3/4 * (-3/8 + 5/2)
+    // = 3/4 * (-3/8 + 20/8)
+    // = 3/4 * (17/8)
+    // = 51 / 32
+    ab_plus_ac: new Rational(51, 32),
+  },
 })

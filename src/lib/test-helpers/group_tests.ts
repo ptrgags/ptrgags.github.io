@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import type { Group } from '../math/Group'
 
+/**
+ * @deprecated
+ */
 export interface GroupTestOptions<G> {
   label: string
   group: Group<G>
@@ -20,6 +23,10 @@ export interface GroupTestOptions<G> {
   commutator: [G, G, G]
 }
 
+/**
+ * @deprecated see version in math/abstract/
+ * @param options
+ */
 export function group_tests<G>(options: GroupTestOptions<G>) {
   const group = options.group
 
