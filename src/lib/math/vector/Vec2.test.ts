@@ -1,7 +1,9 @@
+import { expect } from 'vitest'
 import { vector_space_tests } from '../../test-helpers/vector_space_tests.ts'
 import { vec2, VSVec2 } from './Vec2.ts'
 
 vector_space_tests({
+  match_vectors: (a, b) => expect(a).toBeVec3(b),
   label: 'Vec2',
   vector_space: VSVec2,
   add_commutativity: [
