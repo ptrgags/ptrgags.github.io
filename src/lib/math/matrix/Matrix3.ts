@@ -1,5 +1,7 @@
 import { Ring } from '../abstract/Ring.ts'
 import { is_nearly } from '../is_nearly.ts'
+import type { TransformPoints3 } from '../Transformable3.ts'
+import { vec3, type Vec3 } from '../vector/Vec3.ts'
 import type { Matrix2 } from './Matrix2.ts'
 
 export type Row3 = [number, number, number]
@@ -52,7 +54,7 @@ export function det3(
 
 const N = 3
 
-export class Matrix3 {
+export class Matrix3 implements TransformPoints3 {
   values: RowMajor3
   constructor(values: RowMajor3) {
     this.values = values
@@ -129,6 +131,10 @@ export class Matrix3 {
     return det3(a, b, c, d, e, f, g, h, i)
   }
 
+  inv(): Matrix3 {
+    throw new Error('not implemented')
+  }
+
   is_invertible(): boolean {
     return !is_nearly(this.det(), 0)
   }
@@ -137,6 +143,17 @@ export class Matrix3 {
     return this.values.every((row, i) => {
       row.every((x, j) => is_nearly(x, other.values[i][j]))
     })
+  }
+
+  transform_point3(p: Vec3): Vec3 {
+    const [
+      [a, b, c], //
+      [d, e, f], //
+      [g, h, i],
+    ] = this.values
+    const { x, y, z } = p
+
+    return vec3(a * x + b * y + c * z, d * x + e * y + f * z, g * x + h * y + i * z)
   }
 
   static readonly ZERO = new Matrix3(zeros3())
