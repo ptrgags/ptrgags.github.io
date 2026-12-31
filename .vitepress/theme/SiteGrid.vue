@@ -40,7 +40,7 @@ function toggle_menu() {
 /** Banner at the top with my logo and social buttons*/
 .banner {
   grid-area: banner;
-  height: 60px;
+  height: 64px;
   background-color: var(--color-main-dark);
   display: flex;
   flex-direction: row;
@@ -73,7 +73,6 @@ function toggle_menu() {
 }
 
 .main-inner {
-  max-width: 1024px;
   margin: 0 auto;
   padding-top: 16px;
   background-color: var(--color-main-med);
@@ -118,6 +117,26 @@ function toggle_menu() {
   /** navbar is always shown on large screens */
   .collapsed {
     display: block;
+  }
+}
+
+/** Set breakpoints for the inner part of the content */
+
+@media screen and (width < 512px) {
+  .main-inner {
+    width: 256px;
+  }
+}
+
+@media screen and (512px <= width < 1280px) {
+  .main-inner {
+    width: 512px;
+  }
+}
+
+@media screen and (1280px <= width) {
+  .main-inner {
+    width: 1024px;
   }
 }
 </style>
