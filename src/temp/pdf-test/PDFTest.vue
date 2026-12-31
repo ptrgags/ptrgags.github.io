@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type Ref, ref, onMounted } from 'vue'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P'
-import { group, style } from '../../lib/primitives/shorthand'
+import { group, style, xform } from '../../lib/primitives/shorthand'
 import { Style } from '../../lib/styling/Style'
 import { Color } from '../../lib/styling/Color'
 import { Rect } from '../../lib/primitives/Rect'
@@ -21,6 +21,10 @@ import { TradingCard } from '../../lib/printables/TradingCard.ts'
 import { TextStyle } from '../../lib/styling/TextStyle.ts'
 import { ATC3x3 } from '../../lib/printables/ATC3x3.ts'
 import { ImageLibraryPDF } from '../../lib/pdf/ImageLibraryPDF.ts'
+import { Similarity } from '../../lib/math/Similarity.ts'
+import { Rigid } from '../../lib/primitives/Rigid.ts'
+import { vec2 } from '../../lib/math/vector/Vec2.ts'
+import { Polyline } from '../../lib/primitives/Polyline.ts'
 
 const pdf_file: Ref<File | undefined> = ref(undefined)
 
@@ -84,6 +88,28 @@ const DEFAULT_ZINE = new Zine({
   },
 })
 
+const POLYGON = new Polyline({
+  vertices: [vec2(25, 0), vec2(50, 50), vec2(-50, 50), vec2(-25, 0), vec2(-50, -50), vec2(50, -50)],
+  closed: true,
+})
+const SPIRAL = Similarity.spiral(1.5, Math.PI / 4)
+const SPIRAL2 = SPIRAL.compose(SPIRAL)
+const SPIRAL3 = SPIRAL2.compose(SPIRAL)
+
+const SIMILARITY_TEST = group(
+  TradingCard.BLANK,
+  xform(
+    Rigid.translation(ATC_SCREEN.center),
+    style(
+      Style.lines(Color.RED, 4),
+      POLYGON,
+      xform(SPIRAL, POLYGON),
+      xform(SPIRAL2, POLYGON),
+      xform(SPIRAL3, POLYGON),
+    ),
+  ),
+)
+
 const sketch = make_static_sketch(ATC_SCREEN.dimensions, TRADING_CARD_TEST)
 
 const IMAGES = new ImageLibraryPDF({
@@ -110,6 +136,7 @@ onMounted(async () => {
     new Zine({
       pages: {
         page5: img,
+        page6: SIMILARITY_TEST,
       },
     }),
   )
