@@ -33,24 +33,26 @@ function toggle_menu() {
       <NavLinks />
     </nav>
     <main class="main">
-      <template v-if="frontmatter.layout === 'article'">
-        <ArticleLayout></ArticleLayout>
-      </template>
-      <template v-else-if="frontmatter.layout === 'artwork'">
-        <ArtworkLayout></ArtworkLayout>
-      </template>
-      <template v-else-if="frontmatter.layout === 'project'">
-        <ProjectLayout></ProjectLayout>
-      </template>
-      <template v-else-if="frontmatter.layout === 'music-album'">
-        <MusicAlbumLayout></MusicAlbumLayout>
-      </template>
-      <template v-else-if="frontmatter.layout === 'stereo-photo'">
-        <StereoPhotoLayout></StereoPhotoLayout>
-      </template>
-      <template v-else>
-        <h2>--- 404 Not Found ---</h2>
-      </template>
+      <div class="main-inner">
+        <template v-if="frontmatter.layout === 'article'">
+          <ArticleLayout></ArticleLayout>
+        </template>
+        <template v-else-if="frontmatter.layout === 'artwork'">
+          <ArtworkLayout></ArtworkLayout>
+        </template>
+        <template v-else-if="frontmatter.layout === 'project'">
+          <ProjectLayout></ProjectLayout>
+        </template>
+        <template v-else-if="frontmatter.layout === 'music-album'">
+          <MusicAlbumLayout></MusicAlbumLayout>
+        </template>
+        <template v-else-if="frontmatter.layout === 'stereo-photo'">
+          <StereoPhotoLayout></StereoPhotoLayout>
+        </template>
+        <template v-else>
+          <h2>--- 404 Not Found ---</h2>
+        </template>
+      </div>
     </main>
     <footer class="footer">More about me</footer>
   </div>
@@ -86,7 +88,7 @@ function toggle_menu() {
   background-color: var(--color-main-med-dark);
   width: 256px;
   box-sizing: border-box;
-  padding: 20px;
+  padding: 16px;
 }
 
 .collapsed {
@@ -95,6 +97,13 @@ function toggle_menu() {
 
 .main {
   grid-area: main;
+  background-color: var(--color-accent1-dark);
+}
+
+.main-inner {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding-top: 16px;
   background-color: var(--color-main-med);
 }
 
