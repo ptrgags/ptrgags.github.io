@@ -1,7 +1,9 @@
+import { expect } from 'vitest'
 import { ring_tests } from '../abstract/ring_tests.ts'
 import { Matrix4, RMatrix4 } from './Matrix4.ts'
 
 ring_tests({
+  match: (a, b) => expect(a).toBeMatrix4(b),
   label: 'Matrix4',
   ring: RMatrix4,
   add: {

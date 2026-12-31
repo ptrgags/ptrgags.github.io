@@ -6,6 +6,11 @@ declare module 'vitest' {
     toBeVec2: (expected: T) => R
     toBeVec3: (expected: T) => R
 
+    // Matrix Types
+    toBeMatrix2: (expected: T) => R
+    toBeMatrix3: (expected: T) => R
+    toBeMatrix4: (expected: T) => R
+
     // Geometry matchers
     toBeCircle: (expected: T) => R
     toBeLineSegment: (expected: T) => R
