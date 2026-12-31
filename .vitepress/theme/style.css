@@ -24,6 +24,11 @@
   --color-text: #ececec;
 
   scrollbar-color: var(--color-accent2-med) var(--color-main-dark);
+
+  /** Column sizes */
+  --col-quarter: 128px;
+  --col-half: 256px;
+  --col-full: 512px;
 }
 
 html,
