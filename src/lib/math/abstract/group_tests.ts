@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it } from 'vitest'
 import type { Group } from './Group.ts'
 import { monoid_tests } from './monoid_tests.ts'
+import { default_match } from '../../test-helpers/default_match.ts'
 
 // all groups will go through these tests
 interface BaseOptions<G> {
@@ -161,8 +162,7 @@ export function group_tests<G>(
   options: CommutativeGroupOptions<G> | NonCommutativeGroupOptions<G>,
 ) {
   const group = options.group
-  const default_match = (a: G, b: G) => expect(a).toEqual(b)
-  const match = options.match ?? default_match
+  const match = options.match ?? default_match<G>
 
   // Always run the monoid tests
   monoid_tests({

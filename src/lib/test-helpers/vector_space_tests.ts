@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it } from 'vitest'
 import type { VectorSpace } from '../math/vector/VectorSpace.ts'
 import { default_match } from './default_match.ts'
 

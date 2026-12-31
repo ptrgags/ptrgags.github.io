@@ -1,7 +1,8 @@
+import { default_match } from '../../test-helpers/default_match.ts'
 import { group_tests, type CommutativeGroupOptions } from './group_tests.ts'
 import { monoid_tests, type MonoidTestOptions } from './monoid_tests.ts'
 import type { Ring } from './Ring.ts'
-import { describe, expect, it } from 'vitest'
+import { describe, it } from 'vitest'
 
 interface RingTestOptions<R> {
   match?: (a: R, b: R) => void
@@ -31,8 +32,7 @@ interface RingTestOptions<R> {
 
 export function ring_tests<R>(options: RingTestOptions<R>) {
   const ring = options.ring
-  const default_match = (a: R, b: R) => expect(a).toEqual(b)
-  const match = options.match ?? default_match
+  const match = options.match ?? default_match<R>
 
   // (R, +, 0) is an Abelian group
   group_tests({

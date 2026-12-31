@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, it } from 'vitest'
 import type { Field } from './Field.ts'
 import { group_tests, type CommutativeGroupOptions } from './group_tests.ts'
+import { default_match } from '../../test-helpers/default_match.ts'
 
 interface FieldTestOptions<F> {
   match?: (a: F, b: F) => void
@@ -22,8 +23,7 @@ interface FieldTestOptions<F> {
 
 export function field_tests<F>(options: FieldTestOptions<F>) {
   const field = options.field
-  const default_match = (a: F, b: F) => expect(a).toEqual(b)
-  const match = options.match ?? default_match
+  const match = options.match ?? default_match<F>
 
   // (R, +) is a commutative
   group_tests({
