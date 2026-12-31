@@ -82,7 +82,7 @@ export class Matrix2 implements Matrix2 {
 
   equals(other: Matrix2): boolean {
     return this.values.every((row, i) => {
-      row.every((x, j) => is_nearly(x, other.values[i][j]))
+      return row.every((x, j) => is_nearly(x, other.values[i][j]))
     })
   }
 

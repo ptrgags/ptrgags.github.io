@@ -110,7 +110,7 @@ export class Matrix4 {
 
   equals(other: Matrix4): boolean {
     return this.values.every((row, i) => {
-      row.every((x, j) => is_nearly(x, other.values[i][j]))
+      return row.every((x, j) => is_nearly(x, other.values[i][j]))
     })
   }
 
