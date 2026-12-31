@@ -1,4 +1,4 @@
-import { ring_tests } from './abstract/ring_tests.ts'
+import { ring_tests } from '../abstract/ring_tests.ts'
 import { int_ring, SignedInt } from './SignedInt.ts'
 
 function int5(x: number): SignedInt {

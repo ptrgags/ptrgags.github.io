@@ -1,5 +1,5 @@
-import { Ring } from './abstract/Ring.ts'
-import { mod } from './mod.ts'
+import { Ring } from '../abstract/Ring.ts'
+import { mod } from '../mod.ts'
 
 function assert_moduli_match(mod_a: number, mod_b: number, label: string) {
   if (mod_a !== mod_b) {

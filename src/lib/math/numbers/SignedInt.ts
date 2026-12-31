@@ -1,5 +1,5 @@
-import { Ring } from './abstract/Ring.ts'
-import { mod } from './mod.ts'
+import { Ring } from '../abstract/Ring.ts'
+import { mod } from '../mod.ts'
 
 /**
  * Signed integers are actually pretty similar to modular integers, but the

@@ -1,4 +1,4 @@
-import { ring_tests } from './abstract/ring_tests.ts'
+import { ring_tests } from '../abstract/ring_tests.ts'
 import { uint_ring, UnsignedInt } from './UnsignedInt.ts'
 
 function uint5(x: number): UnsignedInt {
