@@ -104,7 +104,7 @@ function toggle_menu() {
 /** For larger screens, put the sidebar on the left and give the rest of the width to the content area */
 @media screen and (width >= 768px) {
   .wrapper {
-    grid-template-columns: var(--col-half) auto;
+    grid-template-columns: 256px auto;
     grid-template-areas:
       'banner banner'
       'sidebar main'
