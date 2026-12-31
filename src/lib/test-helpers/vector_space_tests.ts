@@ -30,6 +30,9 @@ export interface VectorTestOptions<V> {
   sum: [V[], V]
   // (vectors, expected_centroid)
   centroid: [V[], V]
+  // several tests here
+  // (a, b, lerp(-1), lerp(3/4), lerp(2))
+  lerp: [[V, V], [V, V, V]]
 }
 
 /**
@@ -148,7 +151,42 @@ export function vector_space_tests<V>(options: VectorTestOptions<V>) {
 
       const result = vs.centroid(vectors)
 
-      expect(vs.equals(result, expected_centroid)).toBe(true)
+      match(result, expected_centroid)
+    })
+
+    describe('lerp', () => {
+      // data includes values for tests with t = [-1, 0, 3/4, 1, 2]
+      const [[a, b], [neg_1, three_quarters, two]] = options.lerp
+
+      it('with t negative extrapolates', () => {
+        const result = vs.lerp(a, b, -1.0)
+
+        match(result, neg_1)
+      })
+
+      it('with t zero returns first point', () => {
+        const result = vs.lerp(a, b, 0.0)
+
+        match(result, a)
+      })
+
+      it('with t in between interpolates', () => {
+        const result = vs.lerp(a, b, 0.75)
+
+        match(result, three_quarters)
+      })
+
+      it('with t one returns second point', () => {
+        const result = vs.lerp(a, b, 1.0)
+
+        match(result, b)
+      })
+
+      it('with t out of bounds extrapolates', () => {
+        const result = vs.lerp(a, b, 2)
+
+        match(result, two)
+      })
     })
   })
 }

@@ -1,3 +1,4 @@
+import { Field } from './abstract/Field.ts'
 import { gcd, lcm } from './gcd'
 import { mod } from './mod'
 
@@ -90,6 +91,14 @@ export class Rational {
   }
 
   /**
+   * Return the negation of the fraction
+   * @returns -a/b
+   */
+  neg(): Rational {
+    return new Rational(-this.numerator, this.denominator)
+  }
+
+  /**
    * Subtract two rational numbers
    * @param {Rational} other Another rational number
    * @returns {Rational} The difference between the rational numbers
@@ -113,6 +122,15 @@ export class Rational {
     const { numerator: c, denominator: d } = other
 
     return new Rational(a * c, b * d)
+  }
+
+  /**
+   * Compute the reciprocal of the fraction
+   * @returns b/a
+   */
+  inv(): Rational {
+    const { numerator, denominator } = this
+    return new Rational(denominator, numerator)
   }
 
   /**
@@ -239,3 +257,12 @@ export class Rational {
   static readonly INF = new Rational(1, 0)
   static readonly NEG_INF = new Rational(-1, 0)
 }
+
+export const FRational = new Field<Rational>({
+  zero: () => Rational.ZERO,
+  add: (a, b) => a.add(b),
+  neg: (a) => a.neg(),
+  one: () => Rational.ONE,
+  mul: (a, b) => a.mul(b),
+  inv: (a) => a.inv(),
+})

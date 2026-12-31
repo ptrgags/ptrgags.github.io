@@ -2,6 +2,9 @@ import { describe, it, expect } from 'vitest'
 import type { Group } from '../math/Group'
 import { default_match } from './default_match.ts'
 
+/**
+ * @deprecated
+ */
 export interface GroupTestOptions<G> {
   // If the default expect(actual).toEqual(expected) won't work, override it here
   match?: (actual: G, expected: G) => void
@@ -23,6 +26,10 @@ export interface GroupTestOptions<G> {
   commutator: [G, G, G]
 }
 
+/**
+ * @deprecated see version in math/abstract/
+ * @param options
+ */
 export function group_tests<G>(options: GroupTestOptions<G>) {
   const group = options.group
   const match = options.match ?? default_match<G>
