@@ -1,4 +1,4 @@
-import { expect } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { ring_tests } from '../abstract/ring_tests.ts'
 import { Matrix4, RMatrix4 } from './Matrix4.ts'
 
@@ -22,6 +22,27 @@ const MATRIX_C = new Matrix4([
   [0, 0, 3, 0],
   [0, 0, 0, 4],
 ])
+
+describe('Matrix4', () => {
+  it('determinant computes determinant', () => {
+    const result = MATRIX_A.det()
+
+    const expected = 1
+    expect(result).toEqual(expected)
+  })
+
+  it('transpose computes matrix transpose', () => {
+    const result = MATRIX_A.transpose()
+
+    const expected = new Matrix4([
+      [1, 0, 0, 0],
+      [2, 1, 0, 0],
+      [3, 2, 1, 0],
+      [4, 3, 2, 1],
+    ])
+    expect(result).toBeMatrix4(expected)
+  })
+})
 
 ring_tests({
   match: (a, b) => expect(a).toBeMatrix4(b),
