@@ -46,7 +46,7 @@ export class Matrix2 implements Matrix2 {
   mul(other: Matrix2): Matrix2 {
     const result = zeros2()
     for (let i = 0; i < N; i++) {
-      for (let j = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
         let sum = 0
         for (let k = 0; k < N; k++) {
           sum += this.values[i][k] * other.values[k][j]

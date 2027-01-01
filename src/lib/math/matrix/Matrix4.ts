@@ -64,7 +64,7 @@ export class Matrix4 {
   mul(other: Matrix4): Matrix4 {
     const result = zeros4()
     for (let i = 0; i < N; i++) {
-      for (let j = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
         let sum = 0
         for (let k = 0; k < N; k++) {
           sum += this.values[i][k] * other.values[k][j]
