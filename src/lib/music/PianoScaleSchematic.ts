@@ -10,7 +10,7 @@ import type { Vec2 } from '../math/vector/Vec2.ts'
 import { Color } from '../styling/Color.ts'
 import { Oklch } from '../styling/Oklch.ts'
 import { Style } from '../styling/Style.ts'
-import { TextStyle } from '../styling/TextStyle.ts'
+import { LabelStyle } from '../styling/LabelStyle.ts'
 
 const STYLE_BLACK_KEYS = new Style({
   stroke: Oklch.grey(0.5),
@@ -47,7 +47,8 @@ export class PianoScaleSchematic implements Drawable {
     const y_upper = origin.y - spacing.height
     const y_lower = origin.y + spacing.height
     const radius = (7 / 16) * spacing.width
-    const text_style = new TextStyle(radius, 'center', 'center')
+    const upper_label_style = new LabelStyle({ size: radius, color: Color.WHITE })
+    const lower_label_style = new LabelStyle({ size: radius, color: Color.BLACK })
 
     for (let i = 0; i < 7; i++) {
       const [note_name, upper] = notes[i]
@@ -78,20 +79,8 @@ export class PianoScaleSchematic implements Drawable {
       ),
       style(STYLE_BLACK_KEYS, ...upper_circles),
       style(STYLE_WHITE_KEYS, ...lower_circles),
-      style(
-        {
-          style: Style.flat(Color.WHITE),
-          text_style,
-        },
-        ...upper_labels,
-      ),
-      style(
-        {
-          style: Style.flat(Color.BLACK),
-          text_style,
-        },
-        ...lower_labels,
-      ),
+      style(upper_label_style, ...upper_labels),
+      style(lower_label_style, ...lower_labels),
     )
   }
 
