@@ -11,15 +11,17 @@ export function is_vec3(v: any): v is Vec3 {
   return v.x !== undefined && v.y !== undefined && v.z !== undefined
 }
 
-export function vec3(x: number, y: number, z: number): Vec3 {
+export function vec3(x: number): Vec3
+export function vec3(x: number, y: number, z: number): Vec3
+export function vec3(x: number, y?: number, z?: number): Vec3 {
+  y = y ?? x
+  z = z ?? x
   return { x, y, z }
 }
 
 export const VSVec3 = new VectorSpace<Vec3>({
   equals: (a: Vec3, b: Vec3) => is_nearly(a.x, b.x) && is_nearly(a.y, b.y) && is_nearly(a.z, b.z),
-  zero: () => {
-    return vec3(0, 0, 0)
-  },
+  zero: () => vec3(0),
   add: (a: Vec3, b: Vec3) => {
     const { x: ax, y: ay, z: az } = a
     const { x: bx, y: by, z: bz } = b

@@ -17,15 +17,16 @@ export function is_vec2(v: any): v is Vec2 {
   return v.x !== undefined && v.y !== undefined
 }
 
-export function vec2(x: number, y: number): Vec2 {
+export function vec2(x: number): Vec2
+export function vec2(x: number, y: number): Vec2
+export function vec2(x: number, y?: number): Vec2 {
+  y = y ?? x
   return { x, y }
 }
 
 export const VSVec2 = new VectorSpace<Vec2>({
   equals: (a: Vec2, b: Vec2) => is_nearly(a.x, b.x) && is_nearly(a.y, b.y),
-  zero: () => {
-    return vec2(0, 0)
-  },
+  zero: () => vec2(0),
   add: (a: Vec2, b: Vec2) => {
     const { x: ax, y: ay } = a
     const { x: bx, y: by } = b

@@ -1,6 +1,22 @@
-import { expect } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { vector_space_tests } from '../../test-helpers/vector_space_tests.ts'
 import { vec3, VSVec3 } from './Vec3.ts'
+
+describe('vec2 shorthand', () => {
+  it('with one value repeats it', () => {
+    const result = vec3(3)
+
+    const expected = { x: 3, y: 3, z: 3 }
+    expect(result).toEqual(expected)
+  })
+
+  it('with three values makes vector', () => {
+    const result = vec3(1, 2, 3)
+
+    const expected = { x: 1, y: 2, z: 3 }
+    expect(result).toEqual(expected)
+  })
+})
 
 vector_space_tests({
   match_vectors: (a, b) => expect(a).toBeVec3(b),
