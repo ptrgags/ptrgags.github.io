@@ -447,7 +447,7 @@ describe('Rigid', () => {
 
       expect(() => {
         return Rigid.interpolate(a, b, 0.5)
-      }).toThrowError('a and b must have the same orientation')
+      }).toThrow('a and b must have the same orientation')
     })
 
     it('with t=0 returns a', () => {
@@ -701,6 +701,7 @@ describe('Rigid', () => {
 })
 
 group_tests({
+  match: (a, b) => expect(a).toBeRigid(b),
   label: 'Rigid',
   group: GRigid,
   associativity: [

@@ -173,17 +173,19 @@ export class DrawSVG implements DrawingLibrary {
     throw new Error('not implemented')
   }
 
-  begin_xform_rigid(
-    translation_x: number,
-    translation_y: number,
+  begin_xform_similarity(
+    translation: Vec2,
     rotation: number,
+    scale_factor: number,
     flip_y: boolean,
   ): void {
-    const translate = SVGTransformation.translate(translation_x, translation_y)
+    const { x, y } = translation
+    const translate = SVGTransformation.translate(x, y)
+
     const rotate = SVGTransformation.rotate(rotation)
 
-    const scale_factor = flip_y ? -1 : 1
-    const scale = SVGTransformation.scale(1, scale_factor)
+    const scale_y = flip_y ? -1 : 1
+    const scale = SVGTransformation.scale(scale_factor, scale_factor * scale_y)
 
     const g = svg_tag('g', { transform: `${translate} ${rotate} ${scale}` })
     this.begin_group(g as SVGGElement)

@@ -16,6 +16,7 @@ import { encode_svg_file } from '../../lib/svg/encode_svg'
 import { Rect } from '../../lib/primitives/Rect.ts'
 import { Direction2P } from '../../lib/math/pga2d/Direction2P.ts'
 import { Rigid } from '../../lib/primitives/Rigid.ts'
+import { Similarity } from '../../lib/math/Similarity.ts'
 
 const PATH = new Path({
   parts: [
@@ -39,7 +40,7 @@ const PATH = new Path({
 
 const SCENE = group(
   style(Style.flat(Color.RED), PATH),
-
+  xform(Similarity.scale(0.75), style(Style.flat(Color.GREEN), PATH)),
   xform(
     new Rigid({
       translation: new Direction2P(32, 32),

@@ -1,5 +1,6 @@
-import { expect, describe, it } from 'vitest'
+import { describe, it } from 'vitest'
 import type { Semigroup } from './Semigroup.ts'
+import { default_match } from '../../test-helpers/default_match.ts'
 
 export interface SemigroupTestOptions<S> {
   match?: (a: S, b: S) => void
@@ -15,8 +16,7 @@ export interface SemigroupTestOptions<S> {
 
 export function semigroup_tests<S>(options: SemigroupTestOptions<S>) {
   const semi = options.semigroup
-  const default_match = (a: S, b: S) => expect(a).toEqual(b)
-  const match = options.match ?? default_match
+  const match = options.match ?? default_match<S>
 
   describe(`Semigroup for ${options.label}`, () => {
     it('mul() is associative', () => {

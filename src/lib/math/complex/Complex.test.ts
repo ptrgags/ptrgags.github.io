@@ -150,6 +150,7 @@ group_tests({
 })
 
 group_tests({
+  match: (a, b) => expect(a).toBeComplex(b),
   label: '(Complex, *)',
   group: GComplexMul,
   associativity: [new Complex(1, 2), new Complex(-3, 5), new Complex(2, 4), new Complex(-22, -54)],

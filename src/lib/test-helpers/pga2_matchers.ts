@@ -6,6 +6,7 @@ import { custom_equality_matcher } from './matchermaking.ts'
 import { Point2P } from '../math/pga2d/Point2P.ts'
 import { Direction2P } from '../math/pga2d/Direction2P.ts'
 import { Line2P } from '../math/pga2d/Line2P.ts'
+import { Versor2P } from '../math/pga2d/Versor2P.ts'
 
 function diff_even_2p(diffs: string[], received: unknown, expected: unknown): string[] {
   if (!(received instanceof Even2P)) {
@@ -83,6 +84,24 @@ function diff_line_2p(diffs: string[], received: unknown, expected: unknown): st
   return diffs
 }
 
+function diff_versor_2p(diffs: string[], received: unknown, expected: unknown): string[] {
+  if (!(received instanceof Versor2P)) {
+    diffs.push(`recieved is not a Versor2P object: ${received}`)
+    return diffs
+  }
+
+  // A versor is just a wrapper around an Even2P or Odd2P multivector, so compare
+  // the underlying data based on the parity
+  const expected_versor = expected as Versor2P
+  if (expected_versor.versor instanceof Even2P) {
+    diff_even_2p(diffs, received.versor, expected_versor.versor)
+  } else {
+    diff_odd_2p(diffs, received.versor, expected_versor.versor)
+  }
+
+  return diffs
+}
+
 export const PGA2_MATCHERS = {
   toBeEven2P(this: MatcherState, received: unknown, expected: unknown): MatcherResult {
     return custom_equality_matcher(Even2P, diff_even_2p, received, expected)
@@ -98,5 +117,8 @@ export const PGA2_MATCHERS = {
   },
   toBeLine2P(this: MatcherState, received: unknown, expected: unknown): MatcherResult {
     return custom_equality_matcher(Line2P, diff_line_2p, received, expected)
+  },
+  toBeVersor2P(this: MatcherState, received: unknown, expected: unknown): MatcherResult {
+    return custom_equality_matcher(Versor2P, diff_versor_2p, received, expected)
   },
 }
