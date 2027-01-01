@@ -57,7 +57,7 @@ ring_tests({
     b: int5(2),
     c: int5(1),
     ab_plus_ac: int5(-1),
-    ba_plus_bc: int5(-1),
+    ba_plus_ca: int5(-1),
   },
   commutator: {
     a: int5(4),
