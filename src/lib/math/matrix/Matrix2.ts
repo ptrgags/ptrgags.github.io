@@ -83,7 +83,17 @@ export class Matrix2 implements TransformPoints2 {
   }
 
   inv(): Matrix2 {
-    throw new Error('not implemented')
+    const [
+      [a, b], //
+      [c, d],
+    ] = this.values
+
+    const scale = 1 / this.det()
+
+    return new Matrix2([
+      [d * scale, -b * scale],
+      [-c * scale, a * scale],
+    ])
   }
 
   equals(other: Matrix2): boolean {

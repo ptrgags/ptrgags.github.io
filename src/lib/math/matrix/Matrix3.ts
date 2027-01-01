@@ -132,7 +132,31 @@ export class Matrix3 implements TransformPoints3 {
   }
 
   inv(): Matrix3 {
-    throw new Error('not implemented')
+    const [
+      [a, b, c], //
+      [d, e, f], //
+      [g, h, i],
+    ] = this.values
+
+    // compute minor determinants (determinants with 1 row and 1 col removed)
+    const m11 = e * i - f * h
+    const m12 = d * i - f * g
+    const m13 = d * h - e * g
+    const m21 = b * i - c * h
+    const m22 = a * i - c * g
+    const m23 = a * h - b * g
+    const m31 = b * f - c * e
+    const m32 = a * f - c * d
+    const m33 = a * e - b * d
+
+    // the cofactor matrix are these minor determinants with alternating
+    // signs. However, the inverse is the _transpose_ of that divided by 1/det(A)
+    const scale = 1 / this.det()
+    return new Matrix3([
+      [m11 * scale, -m21 * scale, m31 * scale],
+      [-m12 * scale, m22 * scale, -m32 * scale],
+      [m13 * scale, -m23 * scale, m33 * scale],
+    ])
   }
 
   is_invertible(): boolean {
