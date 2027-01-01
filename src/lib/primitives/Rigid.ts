@@ -3,7 +3,6 @@ import { lerp } from '../math/lerp.js'
 import { mod } from '../math/mod.js'
 import { Direction2P } from '../math/pga2d/Direction2P.js'
 import type { DrawingLibrary } from './DrawingLibrary.js'
-import type { Vec2 } from './Vec2.js'
 import type { GraphicsTransformation } from './TransformationOp.js'
 import { Group } from '../math/Group.js'
 import { Versor2P } from '../math/pga2d/Versor2P.js'
@@ -13,6 +12,7 @@ import type {
   TransformPoints2,
   TransformLengths2,
 } from '../math/Transformable2.js'
+import type { Vec2 } from '../math/vector/Vec2.js'
 
 export interface RigidOptions {
   translation?: Vec2
