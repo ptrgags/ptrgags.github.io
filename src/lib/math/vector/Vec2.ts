@@ -17,7 +17,10 @@ export function is_vec2(v: any): v is Vec2 {
   return v.x !== undefined && v.y !== undefined
 }
 
-export function vec2(x: number, y: number): Vec2 {
+export function vec2(x: number): Vec2
+export function vec2(x: number, y: number): Vec2
+export function vec2(x: number, y?: number): Vec2 {
+  y = y ?? x
   return { x, y }
 }
 

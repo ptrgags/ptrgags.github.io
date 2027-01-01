@@ -11,7 +11,11 @@ export function is_vec3(v: any): v is Vec3 {
   return v.x !== undefined && v.y !== undefined && v.z !== undefined
 }
 
-export function vec3(x: number, y: number, z: number): Vec3 {
+export function vec3(x: number): Vec3
+export function vec3(x: number, y: number, z: number): Vec3
+export function vec3(x: number, y?: number, z?: number): Vec3 {
+  y = y ?? x
+  z = z ?? x
   return { x, y, z }
 }
 
