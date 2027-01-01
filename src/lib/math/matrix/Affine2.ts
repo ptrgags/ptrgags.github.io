@@ -129,7 +129,7 @@ export class Affine2 implements TransformPoints2 {
   )
   static readonly FLIP_Y = new Affine2(
     new Matrix2([
-      [0, 0],
+      [1, 0],
       [0, -1],
     ]),
     vec2(0, 0),
