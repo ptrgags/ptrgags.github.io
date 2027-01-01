@@ -1,5 +1,7 @@
 import { Ring } from '../abstract/Ring.ts'
 import { is_nearly } from '../is_nearly.ts'
+import type { TransformPoints2 } from '../Transformable2.ts'
+import { vec2, type Vec2 } from '../vector/Vec2.ts'
 
 export type Row2 = [number, number]
 export type RowMajor2 = [Row2, Row2]
@@ -13,7 +15,7 @@ function zeros2(): RowMajor2 {
 
 const N = 2
 
-export class Matrix2 implements Matrix2 {
+export class Matrix2 implements TransformPoints2 {
   values: RowMajor2
   constructor(values: RowMajor2) {
     this.values = values
@@ -80,10 +82,34 @@ export class Matrix2 implements Matrix2 {
     return !is_nearly(this.det(), 0)
   }
 
+  inv(): Matrix2 {
+    const [
+      [a, b], //
+      [c, d],
+    ] = this.values
+
+    const scale = 1 / this.det()
+
+    return new Matrix2([
+      [d * scale, -b * scale],
+      [-c * scale, a * scale],
+    ])
+  }
+
   equals(other: Matrix2): boolean {
     return this.values.every((row, i) => {
       return row.every((x, j) => is_nearly(x, other.values[i][j]))
     })
+  }
+
+  transform_point(p: Vec2): Vec2 {
+    const [
+      [a, b], //
+      [c, d],
+    ] = this.values
+    const { x, y } = p
+
+    return vec2(a * x + b * y, c * x + d * y)
   }
 
   static readonly ZERO = new Matrix2(zeros2())
