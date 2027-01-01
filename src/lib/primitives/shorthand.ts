@@ -1,8 +1,8 @@
+import { LabelStyle } from '../styling/LabelStyle.ts'
 import { Style } from '../styling/Style.ts'
 import { TextStyle } from '../styling/TextStyle.ts'
 import type { Drawable } from './Drawable.ts'
 import { Group } from './Group.ts'
-import type { Rigid } from './Rigid.ts'
 import { StyleOp } from './StyleOp.ts'
 import { TextStyleOp } from './TextStyleOp.ts'
 import { TransformationOp, type GraphicsTransformation } from './TransformationOp.ts'
@@ -17,8 +17,8 @@ export function group(...children: Drawable[]): Group {
 }
 
 export interface MultipleStyles {
-  style: Style
-  text_style: TextStyle
+  get style(): Style
+  get text_style(): TextStyle
 }
 
 /**
@@ -34,7 +34,14 @@ export function style(style: Style, ...children: Drawable[]): Drawable
  */
 export function style(text_style: TextStyle, ...children: Drawable[]): Drawable
 /**
+ * Apply styling for labels to all the children
+ * @param style_info The style to apply
+ * @param children Child primitives
+ */
+export function style(style_info: LabelStyle, ...children: Drawable[]): Drawable
+/**
  * Apply multiple kinds of styling to a collection of children.
+ * @deprecated
  * @param style_info The style to apply
  * @param children Child primitives
  */
