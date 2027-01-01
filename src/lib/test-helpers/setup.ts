@@ -6,8 +6,10 @@ import { COMPLEX_MATCHERS } from './complex_matchers.ts'
 import { MESH_MATCHERS } from './mesh_matchers.ts'
 import { VECTOR_MATCHERS } from './vec_matchers.ts'
 import { PGA3_MATCHERS } from './pga3_matchers.ts'
+import { MATRIX_MATCHERS } from './matrix_matchers.ts'
 
 expect.extend(VECTOR_MATCHERS)
+expect.extend(MATRIX_MATCHERS)
 expect.extend(PGA2_MATCHERS)
 expect.extend(PGA3_MATCHERS)
 expect.extend(CGA_MATCHERS)

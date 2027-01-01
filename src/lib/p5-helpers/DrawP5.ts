@@ -166,18 +166,21 @@ export class DrawP5 implements DrawingLibrary {
     // nothing to do here
   }
 
-  begin_xform_rigid(
-    translation_x: number,
-    translation_y: number,
+  begin_xform_similarity(
+    translation: Vec2,
     rotation: number,
+    scale: number,
     flip_y: boolean,
   ): void {
     this.p.push()
 
-    this.p.translate(translation_x, translation_y)
+    const { x, y } = translation
+    this.p.translate(x, y)
+
     this.p.rotate(rotation)
+
     const scale_y = flip_y ? -1 : 1
-    this.p.scale(1, scale_y)
+    this.p.scale(scale, scale * scale_y)
   }
 
   end_xform(): void {

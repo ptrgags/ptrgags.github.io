@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it } from 'vitest'
 import type { VectorSpace } from '../math/vector/VectorSpace.ts'
+import { default_match } from './default_match.ts'
 
 export interface VectorTestOptions<V> {
   // If the default expect(actual).toEqual(expected) won't work for type
@@ -32,10 +33,6 @@ export interface VectorTestOptions<V> {
   // several tests here
   // (a, b, lerp(-1), lerp(3/4), lerp(2))
   lerp: [[V, V], [V, V, V]]
-}
-
-function default_match<V>(actual: V, expected: V): void {
-  return expect(actual).toEqual(expected)
 }
 
 /**

@@ -100,7 +100,7 @@ export class Matrix3 implements TransformPoints3 {
   mul(other: Matrix3): Matrix3 {
     const result = zeros3()
     for (let i = 0; i < N; i++) {
-      for (let j = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
         let sum = 0
         for (let k = 0; k < N; k++) {
           sum += this.values[i][k] * other.values[k][j]
@@ -165,7 +165,7 @@ export class Matrix3 implements TransformPoints3 {
 
   equals(other: Matrix3): boolean {
     return this.values.every((row, i) => {
-      row.every((x, j) => is_nearly(x, other.values[i][j]))
+      return row.every((x, j) => is_nearly(x, other.values[i][j]))
     })
   }
 

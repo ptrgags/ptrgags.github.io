@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it } from 'vitest'
 import type { Monoid } from './Monoid.ts'
 import { semigroup_tests } from './semigroup_tests.ts'
+import { default_match } from '../../test-helpers/default_match.ts'
 
 export interface MonoidTestOptions<M> {
   match?: (a: M, b: M) => void
@@ -20,8 +21,7 @@ export interface MonoidTestOptions<M> {
 
 export function monoid_tests<M>(options: MonoidTestOptions<M>) {
   const monoid = options.monoid
-  const default_match = (a: M, b: M) => expect(a).toEqual(b)
-  const match = options.match ?? default_match
+  const match = options.match ?? default_match<M>
 
   // add semigroup tests
   semigroup_tests({

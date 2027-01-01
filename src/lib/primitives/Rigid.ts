@@ -44,6 +44,45 @@ export class Rigid
     this.flip = options.flip ?? false
   }
 
+  /**
+   * Convenience constructor for a translation
+   * @param offset
+   * @returns
+   */
+  static translation(offset: Vec2): Rigid {
+    return new Rigid({ translation: offset })
+  }
+
+  /**
+   * Convenience constructor for a rotation transformation
+   * @param {number} angle Rotation angle in radians
+   * @returns {Rigid}
+   */
+  static rotation(angle: number): Rigid {
+    return new Rigid({ rotation: angle })
+  }
+
+  /**
+   * shorthand for n-fold rotation
+   * @param n How many rotations to complete a circle
+   * @returns A rigid transformation
+   */
+  static rot_n(n: number): Rigid {
+    return new Rigid({ rotation: (2 * Math.PI) / n })
+  }
+
+  /**
+   * Convenience constructor for reflection in a line through the origin
+   * but potentially rotated
+   * @param {number} theta
+   * @returns {Rigid}
+   */
+  static reflection(theta: number): Rigid {
+    // R(theta) * flip_y * R(theta)^(-1)
+    // = R(theta)^2 * flip_y
+    return new Rigid({ flip: true, rotation: 2 * theta })
+  }
+
   equals(other: Rigid) {
     return (
       is_nearly(this.rotation, other.rotation) &&
@@ -133,45 +172,6 @@ export class Rigid
   }
 
   /**
-   * Convenience constructor for a translation
-   * @param offset
-   * @returns
-   */
-  static translation(offset: Vec2): Rigid {
-    return new Rigid({ translation: offset })
-  }
-
-  /**
-   * Convenience constructor for a rotation transformation
-   * @param {number} angle Rotation angle in radians
-   * @returns {Rigid}
-   */
-  static rotation(angle: number): Rigid {
-    return new Rigid({ rotation: angle })
-  }
-
-  /**
-   * shorthand for n-fold rotation
-   * @param n How many rotations to complete a circle
-   * @returns A rigid transformation
-   */
-  static rot_n(n: number): Rigid {
-    return new Rigid({ rotation: (2 * Math.PI) / n })
-  }
-
-  /**
-   * Convenience constructor for reflection in a line through the origin
-   * but potentially rotated
-   * @param {number} theta
-   * @returns {Rigid}
-   */
-  static reflection(theta: number): Rigid {
-    // R(theta) * flip_y * R(theta)^(-1)
-    // = R(theta)^2 * flip_y
-    return new Rigid({ flip: true, rotation: 2 * theta })
-  }
-
-  /**
    * Interpolate between rigid transformations. this interpolates the
    * translation amount and rotation angle separately.
    *
@@ -195,7 +195,8 @@ export class Rigid
   }
 
   apply_transformation(lib: DrawingLibrary): void {
-    lib.begin_xform_rigid(this.translation.x, this.translation.y, this.rotation, this.flip)
+    const scale = 1
+    lib.begin_xform_similarity(this.translation, this.rotation, scale, this.flip)
   }
 
   static readonly IDENTITY = new Rigid({})

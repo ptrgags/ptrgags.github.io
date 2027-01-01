@@ -1,8 +1,10 @@
+import { expect } from 'vitest'
 import { group_tests } from '../../test-helpers/group_tests.ts'
 import { Direction2P } from './Direction2P.ts'
 import { GVersor2P, Versor2P } from './Versor2P.ts'
 
 group_tests({
+  match: (a, b) => expect(a).toBeVersor2P(b),
   label: 'Versor2P',
   group: GVersor2P,
   associativity: [
